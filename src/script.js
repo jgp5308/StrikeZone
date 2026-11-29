@@ -123,35 +123,6 @@ foulLine.position.set(0, LANE_SURFACE_Y - 0.002, LANE_FRONT_Z);
 foulLine.receiveShadow = true;
 scene.add(foulLine);
 
-function createLaneNumber(laneIndex) {
-  const canvas = document.createElement("canvas");
-  canvas.width = 128;
-  canvas.height = 128;
-  const context = canvas.getContext("2d");
-  context.clearRect(0, 0, canvas.width, canvas.height);
-  context.fillStyle = "#ffffff";
-  context.font = "700 88px Arial";
-  context.textAlign = "center";
-  context.textBaseline = "middle";
-  context.fillText(String(laneIndex + 1), canvas.width / 2, canvas.height / 2 + 2);
-
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.colorSpace = THREE.SRGBColorSpace;
-  const laneNumber = new THREE.Sprite(
-    new THREE.SpriteMaterial({
-      map: texture,
-      transparent: true,
-      depthWrite: false,
-    })
-  );
-  laneNumber.position.set(-LANE_WIDTH / 2 + 0.3, LANE_SURFACE_Y + 0.035, LANE_FRONT_Z);
-  laneNumber.scale.set(0.45, 0.45, 1);
-  laneNumber.renderOrder = 2;
-  scene.add(laneNumber);
-}
-
-createLaneNumber(0);
-
 const boardLineMaterial = new THREE.MeshStandardMaterial({
   color: 0x9b673d,
   roughness: 0.8,
@@ -362,6 +333,39 @@ overheadRectangle.position.set(
 overheadRectangle.castShadow = true;
 overheadRectangle.receiveShadow = true;
 scene.add(overheadRectangle);
+
+function createLaneNumber(laneIndex) {
+  const canvas = document.createElement("canvas");
+  canvas.width = 128;
+  canvas.height = 128;
+  const context = canvas.getContext("2d");
+  context.clearRect(0, 0, canvas.width, canvas.height);
+  context.fillStyle = "#ffffff";
+  context.font = "700 88px Arial";
+  context.textAlign = "center";
+  context.textBaseline = "middle";
+  context.fillText(String(laneIndex + 1), canvas.width / 2, canvas.height / 2 + 2);
+
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  const laneNumber = new THREE.Sprite(
+    new THREE.SpriteMaterial({
+      map: texture,
+      transparent: true,
+      depthWrite: false,
+    })
+  );
+  laneNumber.position.set(
+    -WALL_OUTER_EDGE_X + 0.25,
+    overheadRectangle.position.y,
+    overheadRectangle.position.z + 0.1
+  );
+  laneNumber.scale.set(0.45, 0.45, 1);
+  laneNumber.renderOrder = 2;
+  scene.add(laneNumber);
+}
+
+createLaneNumber(0);
 
 const pinsetterCenterZ = PIN_FRONT_Z - PIN_SPACING_WORLD * 1.5;
 const pinsetterShape = new THREE.Shape();
