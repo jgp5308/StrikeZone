@@ -1046,11 +1046,12 @@ function updatePinResetAnimation(deltaSeconds) {
   const animation = pinResetAnimation;
   animation.elapsed += deltaSeconds;
   const phases = [
+    ["setterDown", 0.65],
+    ["setterUp", 0.55],
     ["sweepDown", 0.55],
     ["sweepBack", 0.9],
     ["sweepForward", 0.9],
-    ["setterDown", 0.65],
-    ["setterUp", 0.55],
+    ["sweepUp", 0.55],
     ["setterPlace", 0.65],
     ["setterRaise", 0.55],
   ];
@@ -1078,29 +1079,36 @@ function updatePinResetAnimation(deltaSeconds) {
   const sweepDownY = LANE_SURFACE_Y + 0.18;
   const sweepBackZ = CHANNEL_START_Z - 0.2;
 
-  if (phaseName === "sweepDown") {
-    setSweepPose(THREE.MathUtils.lerp(animation.startSweepY, sweepDownY, easedProgress), animation.startSweepZ);
-  } else if (phaseName === "setterDown") {
-    setSweepPose(sweepDownY, animation.startSweepZ);
+  if (phaseName === "setterDown") {
+    setSweepPose(pinSweep.userData.baseY, animation.startSweepZ);
     setterOffset = THREE.MathUtils.lerp(0, setterDownOffset, easedProgress);
     currentPinLift = THREE.MathUtils.lerp(0, pinLift * 0.35, easedProgress);
   } else if (phaseName === "setterUp") {
-    setSweepPose(sweepDownY, animation.startSweepZ);
+    setSweepPose(pinSweep.userData.baseY, animation.startSweepZ);
     setterOffset = THREE.MathUtils.lerp(setterDownOffset, 0, easedProgress);
     currentPinLift = THREE.MathUtils.lerp(pinLift * 0.35, pinLift, easedProgress);
+  } else if (phaseName === "sweepDown") {
+    setSweepPose(THREE.MathUtils.lerp(animation.startSweepY, sweepDownY, easedProgress), animation.startSweepZ);
+    currentPinLift = pinLift;
   } else if (phaseName === "sweepBack") {
     setSweepPose(sweepDownY, THREE.MathUtils.lerp(animation.startSweepZ, sweepBackZ, easedProgress));
     currentPinLift = pinLift;
   } else if (phaseName === "sweepForward") {
     setSweepPose(sweepDownY, THREE.MathUtils.lerp(sweepBackZ, animation.startSweepZ, easedProgress));
     currentPinLift = pinLift;
+  } else if (phaseName === "sweepUp") {
+    setSweepPose(
+      THREE.MathUtils.lerp(sweepDownY, pinSweep.userData.baseY, easedProgress),
+      animation.startSweepZ
+    );
+    currentPinLift = pinLift;
   } else if (phaseName === "setterPlace") {
-    setSweepPose(sweepDownY, animation.startSweepZ);
+    setSweepPose(pinSweep.userData.baseY, animation.startSweepZ);
     setterOffset = THREE.MathUtils.lerp(0, setterDownOffset, easedProgress);
     currentPinLift = THREE.MathUtils.lerp(pinLift, 0, easedProgress);
   } else {
     setSweepPose(
-      THREE.MathUtils.lerp(sweepDownY, pinSweep.userData.baseY, easedProgress),
+      pinSweep.userData.baseY,
       animation.startSweepZ
     );
     setterOffset = THREE.MathUtils.lerp(setterDownOffset, 0, easedProgress);
