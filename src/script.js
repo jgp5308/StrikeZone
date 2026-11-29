@@ -361,7 +361,7 @@ function createLaneNumber(laneIndex) {
   laneNumber.position.set(
     -WALL_OUTER_EDGE_X + 0.25,
     overheadRectangle.position.y,
-    overheadRectangle.position.z + 0.1
+    overheadRectangle.position.z + 0.16
   );
   laneNumber.scale.set(0.45, 0.45, 1);
   laneNumber.renderOrder = 2;
