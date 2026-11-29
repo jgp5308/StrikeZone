@@ -318,7 +318,7 @@ createWall({
 const overheadRectangle = new THREE.Mesh(
   new THREE.BoxGeometry(
     WALL_OUTER_EDGE_X * 2 + WALL_THICKNESS,
-    0.3,
+    0.42,
     0.16
   ),
   new THREE.MeshBasicMaterial({
@@ -349,7 +349,7 @@ function createLaneNumber(laneIndex) {
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
   const laneNumber = new THREE.Mesh(
-    new THREE.PlaneGeometry(0.45, 0.45),
+    new THREE.PlaneGeometry(0.58, 0.58),
     new THREE.MeshBasicMaterial({
       map: texture,
       color: 0xffffff,
@@ -363,7 +363,7 @@ function createLaneNumber(laneIndex) {
   laneNumber.position.set(
     -WALL_OUTER_EDGE_X + 0.25,
     overheadRectangle.position.y,
-    overheadRectangle.position.z + 0.16
+    overheadRectangle.position.z + 0.081
   );
   laneNumber.renderOrder = 2;
   scene.add(laneNumber);
