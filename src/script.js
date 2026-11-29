@@ -348,14 +348,16 @@ function createLaneNumber(laneIndex) {
 
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
-  const laneNumber = new THREE.Sprite(
-    new THREE.SpriteMaterial({
+  const laneNumber = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.45, 0.45),
+    new THREE.MeshBasicMaterial({
       map: texture,
       color: 0xffffff,
       transparent: true,
       opacity: 1,
       toneMapped: false,
       depthWrite: false,
+      side: THREE.DoubleSide,
     })
   );
   laneNumber.position.set(
@@ -363,7 +365,6 @@ function createLaneNumber(laneIndex) {
     overheadRectangle.position.y,
     overheadRectangle.position.z + 0.16
   );
-  laneNumber.scale.set(0.45, 0.45, 1);
   laneNumber.renderOrder = 2;
   scene.add(laneNumber);
 }
