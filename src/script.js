@@ -351,7 +351,10 @@ function createLaneNumber(laneIndex) {
   const laneNumber = new THREE.Sprite(
     new THREE.SpriteMaterial({
       map: texture,
+      color: 0xffffff,
       transparent: true,
+      opacity: 1,
+      toneMapped: false,
       depthWrite: false,
     })
   );
