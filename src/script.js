@@ -1048,7 +1048,12 @@ function finishRoll() {
   updateShotLights();
   const isStrike = shotNumber === 1 && knockedDown === pins.length;
   frameCompleteAfterRoll = isStrike || shotNumber >= 2;
-  if (followBallDuringRoll && isBallView && !isPinCameraActive) exitBallView();
+  if (followBallDuringRoll && isBallView) {
+    // Keep the follow camera on the pins once the ball reaches them. The
+    // pinsetter reset owns this view until it finishes.
+    isPinCameraActive = true;
+    updatePinCamera();
+  }
   const result = isStrike
     ? "Strike!"
     : knockedDown === pins.length
