@@ -264,7 +264,7 @@ const CHANNEL_MATERIAL = new THREE.MeshStandardMaterial({
   metalness: 0.05,
 });
 
-function createWall({ x, z, width, depth }) {
+function createWall({ x, z, width, depth, friction = 0.35, restitution = 0.8 }) {
   const wall = new THREE.Mesh(
     new THREE.BoxGeometry(width, WALL_HEIGHT, depth),
     WALL_MATERIAL
@@ -292,8 +292,8 @@ function createWall({ x, z, width, depth }) {
   );
   physicsWorld.createCollider(
     RAPIER.ColliderDesc.cuboid(width / 2, WALL_HEIGHT / 2, depth / 2)
-      .setFriction(0.35)
-      .setRestitution(0.8),
+      .setFriction(friction)
+      .setRestitution(restitution),
     physicsBody
   );
 }
@@ -317,6 +317,8 @@ createWall({
   z: WALL_END_Z - BACK_WALL_DEPTH / 2,
   width: LANE_WIDTH + 2 * (GUTTER_WIDTH_WORLD + WALL_THICKNESS),
   depth: BACK_WALL_DEPTH,
+  friction: 0.65,
+  restitution: 0,
 });
 
 const overheadRectangle = new THREE.Mesh(
