@@ -334,6 +334,48 @@ overheadRectangle.castShadow = true;
 overheadRectangle.receiveShadow = true;
 scene.add(overheadRectangle);
 
+const shotLightMaterials = [
+  new THREE.MeshStandardMaterial({
+    color: 0x4a0808,
+    emissive: 0x180000,
+    emissiveIntensity: 0.35,
+    roughness: 0.3,
+  }),
+  new THREE.MeshStandardMaterial({
+    color: 0x4a0808,
+    emissive: 0x180000,
+    emissiveIntensity: 0.35,
+    roughness: 0.3,
+  }),
+];
+const shotLights = shotLightMaterials.map((material, lightIndex) => {
+  const light = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.075, 0.075, 0.018, 24),
+    material
+  );
+  const lightCenterX =
+    overheadRectangle.position.x + WALL_OUTER_EDGE_X - 0.42;
+  light.position.set(
+    lightCenterX + (lightIndex - 0.5) * 0.22,
+    overheadRectangle.position.y,
+    overheadRectangle.position.z + 0.091
+  );
+  light.rotation.x = Math.PI / 2;
+  light.renderOrder = 3;
+  scene.add(light);
+  return light;
+});
+
+function updateShotLights() {
+  const activeLightCount = Math.min(shotsThisFrame + 1, shotLights.length);
+  shotLights.forEach((light, lightIndex) => {
+    const isLit = lightIndex < activeLightCount;
+    light.material.color.setHex(isLit ? 0xff1f1f : 0x4a0808);
+    light.material.emissive.setHex(isLit ? 0xff0000 : 0x180000);
+    light.material.emissiveIntensity = isLit ? 2.4 : 0.35;
+  });
+}
+
 function createLaneNumber(laneIndex) {
   const canvas = document.createElement("canvas");
   canvas.width = 128;
@@ -904,6 +946,7 @@ const FOLLOW_RESET_DELAY_SECONDS = 0.4;
 const NORMAL_RESET_DELAY_SECONDS = 1.2;
 const PIN_SETTLE_GRACE_SECONDS = 0.4;
 syncPhysicsToScene();
+updateShotLights();
 
 function setRollStatus(message) {
   rollStatus.textContent = message;
@@ -1002,6 +1045,7 @@ function finishRoll() {
   const knockedDown = pins.length - standingPinCount();
   const shotNumber = shotsThisFrame + 1;
   shotsThisFrame = shotNumber;
+  updateShotLights();
   const isStrike = shotNumber === 1 && knockedDown === pins.length;
   frameCompleteAfterRoll = isStrike || shotNumber >= 2;
   if (followBallDuringRoll && isBallView && !isPinCameraActive) exitBallView();
@@ -1212,6 +1256,7 @@ function resetRoll() {
   ballPhysicsBody.setAngvel({ x: 0, y: 0, z: 0 }, true);
   if (resetPins) {
     shotsThisFrame = 0;
+    updateShotLights();
     for (const pin of pins) {
       pin.knocked = false;
       pin.physicsBody.setTranslation(
