@@ -1239,10 +1239,21 @@ function updatePinResetAnimation(deltaSeconds) {
     pin.physicsBody.wakeUp();
   }
   for (const pin of animation.fallenPins) {
-    pin.physicsBody.setGravityScale(1, true);
+    // Fallen pins are out of play once the sweep reaches the back channel.
+    // Lock them to the channel floor so they cannot float or drift back onto
+    // the lane while the next shot is being prepared.
+    pin.physicsBody.setTranslation(
+      {
+        x: pin.origin.x,
+        y: CHANNEL_SURFACE_Y + pin.centerOfMassHeight,
+        z: sweepBackZ,
+      },
+      true
+    );
+    pin.physicsBody.setRotation({ x: 0, y: 0, z: 0, w: 1 }, true);
+    pin.physicsBody.setGravityScale(0, true);
     pin.physicsBody.setLinvel({ x: 0, y: 0, z: 0 }, true);
     pin.physicsBody.setAngvel({ x: 0, y: 0, z: 0 }, true);
-    pin.physicsBody.wakeUp();
   }
   pinResetAnimation = null;
   resetBallForNextShot();
