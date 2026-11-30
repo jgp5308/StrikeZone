@@ -1413,7 +1413,7 @@ function updateBall(deltaSeconds) {
 }
 
 function updateBallAim(deltaSeconds) {
-  if (!isBallView || ballInPlay) return;
+  if (!isBallView || ballInPlay || pinResetAnimation || isPinCameraActive) return;
 
   let aimInput = 0;
   if (pressedKeys.has("arrowleft")) aimInput -= 1;
