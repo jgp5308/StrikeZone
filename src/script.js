@@ -1229,8 +1229,16 @@ function updatePinResetAnimation(deltaSeconds) {
     pin.physicsBody.setTranslation(translation, true);
     pin.physicsBody.setRotation(rotation, true);
     pin.physicsBody.setGravityScale(1, true);
+    pin.physicsBody.setLinvel({ x: 0, y: 0, z: 0 }, true);
+    pin.physicsBody.setAngvel({ x: 0, y: 0, z: 0 }, true);
+    pin.physicsBody.wakeUp();
   }
-  for (const pin of animation.fallenPins) pin.physicsBody.setGravityScale(1, true);
+  for (const pin of animation.fallenPins) {
+    pin.physicsBody.setGravityScale(1, true);
+    pin.physicsBody.setLinvel({ x: 0, y: 0, z: 0 }, true);
+    pin.physicsBody.setAngvel({ x: 0, y: 0, z: 0 }, true);
+    pin.physicsBody.wakeUp();
+  }
   pinResetAnimation = null;
   resetBallForNextShot();
   syncPhysicsToScene();
@@ -1273,6 +1281,7 @@ function resetRoll() {
       pin.physicsBody.setRotation({ x: 0, y: 0, z: 0, w: 1 }, true);
       pin.physicsBody.setLinvel({ x: 0, y: 0, z: 0 }, true);
       pin.physicsBody.setAngvel({ x: 0, y: 0, z: 0 }, true);
+      pin.physicsBody.setGravityScale(1, true);
       pin.physicsBody.wakeUp();
     }
   }
