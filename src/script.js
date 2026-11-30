@@ -1140,7 +1140,6 @@ function updatePinResetAnimation(deltaSeconds) {
     ["sweepForward", 0.9],
     ["sweepUp", 0.55],
     ["setterPlace", 0.65],
-    ["setterRaise", 0.55],
   ];
   let phaseStart = 0;
   let phaseName = phases[phases.length - 1][0];
