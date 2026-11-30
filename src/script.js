@@ -258,6 +258,7 @@ const CHANNEL_LENGTH = CHANNEL_START_Z - WALL_END_Z;
 const CHANNEL_FLOOR_Y = -0.22;
 const CHANNEL_FLOOR_HEIGHT = 0.08;
 const CHANNEL_SURFACE_Y = CHANNEL_FLOOR_Y + CHANNEL_FLOOR_HEIGHT / 2;
+const PIN_PIT_Z = CHANNEL_START_Z - 0.2;
 const CHANNEL_MATERIAL = new THREE.MeshStandardMaterial({
   color: 0x030303,
   roughness: 0.8,
@@ -1131,6 +1132,21 @@ function startPinResetAnimation() {
     };
   });
   const fallenPins = pins.filter((pin) => !isPinOnSpot(pin));
+  for (const pin of fallenPins) {
+    // Knocked-down pins leave the lane immediately; only standing pins are
+    // carried through the setter animation for the next shot.
+    setPinOpacity(pin, 0);
+    pin.group.visible = false;
+    pin.physicsBody.setTranslation(
+      {
+        x: pin.origin.x,
+        y: CHANNEL_SURFACE_Y + pin.centerOfMassHeight,
+        z: PIN_PIT_Z,
+      },
+      true
+    );
+    pin.physicsBody.setRotation({ x: 0, y: 0, z: 0, w: 1 }, true);
+  }
   for (const pin of pins) {
     pin.physicsBody.setGravityScale(PIN_GRAVITY_SCALE, true);
     pin.physicsBody.setLinvel({ x: 0, y: 0, z: 0 }, true);
@@ -1140,7 +1156,6 @@ function startPinResetAnimation() {
     elapsed: 0,
     standingPins,
     fallenPins,
-    fallenPinsHidden: false,
     startSweepY: pinSweep.position.y,
     startSweepZ: pinSweep.position.z,
   };
@@ -1184,7 +1199,7 @@ function updatePinResetAnimation(deltaSeconds) {
   let setterOffset = 0;
   let currentPinLift = 0;
   const sweepDownY = LANE_SURFACE_Y + 0.18;
-  const sweepBackZ = CHANNEL_START_Z - 0.2;
+  const sweepBackZ = PIN_PIT_Z;
 
   if (phaseName === "setterDown") {
     setSweepPose(pinSweep.userData.baseY, animation.startSweepZ);
@@ -1232,36 +1247,6 @@ function updatePinResetAnimation(deltaSeconds) {
     );
     pin.physicsBody.setRotation(rotation, true);
   }
-  if (phaseName === "sweepBack" || phaseName === "sweepForward") {
-    const channelProgress = phaseName === "sweepForward" ? easedProgress : 0;
-    const channelZ = THREE.MathUtils.lerp(
-      sweepBackZ,
-      sweepBackZ - 0.45,
-      channelProgress
-    );
-    for (const pin of animation.fallenPins) {
-      pin.physicsBody.setTranslation(
-        {
-          x: pin.origin.x,
-          y: CHANNEL_SURFACE_Y + pin.centerOfMassHeight,
-          z: channelZ,
-        },
-        true
-      );
-      setPinOpacity(pin, 1 - channelProgress);
-    }
-  }
-  if (
-    (phaseName === "sweepUp" || phaseName === "setterPlace") &&
-    !animation.fallenPinsHidden
-  ) {
-    for (const pin of animation.fallenPins) {
-      setPinOpacity(pin, 0);
-      pin.group.visible = false;
-    }
-    animation.fallenPinsHidden = true;
-  }
-
   const totalDuration = phases.reduce((total, [, duration]) => total + duration, 0);
   if (animation.elapsed < totalDuration) return;
 
