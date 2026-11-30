@@ -1163,11 +1163,13 @@ function updatePinResetAnimation(deltaSeconds) {
   if (phaseName === "setterDown") {
     setSweepPose(pinSweep.userData.baseY, animation.startSweepZ);
     setterOffset = THREE.MathUtils.lerp(0, setterDownOffset, easedProgress);
-    currentPinLift = THREE.MathUtils.lerp(0, pinLift * 0.35, easedProgress);
+    // Keep the pins at their starting height until the setter has reached
+    // its lowest point for the first time.
+    currentPinLift = 0;
   } else if (phaseName === "setterUp") {
     setSweepPose(pinSweep.userData.baseY, animation.startSweepZ);
     setterOffset = THREE.MathUtils.lerp(setterDownOffset, 0, easedProgress);
-    currentPinLift = THREE.MathUtils.lerp(pinLift * 0.35, pinLift, easedProgress);
+    currentPinLift = THREE.MathUtils.lerp(0, pinLift, easedProgress);
   } else if (phaseName === "sweepDown") {
     setSweepPose(THREE.MathUtils.lerp(animation.startSweepY, sweepDownY, easedProgress), animation.startSweepZ);
     currentPinLift = pinLift;
