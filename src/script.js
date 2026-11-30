@@ -66,14 +66,16 @@ const BALL_DIAMETER_INCHES = LANE_DESIGN.ballDiameterInches;
 const BALL_DIAMETER_WORLD = (BALL_DIAMETER_INCHES / 12) * WORLD_UNITS_PER_FOOT;
 const BALL_RADIUS_WORLD = BALL_DIAMETER_WORLD / 2;
 const BALL_MASS_KG = 6.804; // 15 lb bowling ball
-const PIN_MASS_KG = 1.53;
+const PIN_MASS_KG = 2.05;
+const PIN_BASE_MASS_KG = 1.53;
+const PIN_MASS_SCALE = PIN_MASS_KG / PIN_BASE_MASS_KG;
 const PIN_GRAVITY_SCALE = 1;
 const PIN_CENTER_OF_MASS_RATIO = 0.58;
 const LANE_FRICTION = 0.55;
 const BALL_FRICTION = 0.35;
 const BALL_RESTITUTION = 0.08;
-const PIN_FRICTION = 0.55;
-const PIN_RESTITUTION = 0.12;
+const PIN_FRICTION = 0.72;
+const PIN_RESTITUTION = 0.06;
 const BALL_START_POSITION = new THREE.Vector3(0, LANE_SURFACE_Y + BALL_RADIUS_WORLD, 5.5);
 const BALL_FOUL_POSITION = new THREE.Vector3(
   0,
@@ -675,8 +677,8 @@ function createPin(x, z) {
   const pinBody = physicsWorld.createRigidBody(
     RAPIER.RigidBodyDesc.dynamic()
       .setTranslation(x, LANE_SURFACE_Y + pinState.centerOfMassHeight, z)
-      .setLinearDamping(0.08)
-      .setAngularDamping(0.08)
+      .setLinearDamping(0.18)
+      .setAngularDamping(0.2)
       .setCanSleep(true)
       .setCcdEnabled(true)
       .setAdditionalSolverIterations(2)
@@ -684,10 +686,10 @@ function createPin(x, z) {
   const pinScale = PIN_HEIGHT_WORLD / PIN_REFERENCE_HEIGHT;
   const pinColliderParts = [
     // These collider masses sum to PIN_MASS_KG so every pin has the same weight.
-    { halfHeight: 0.1 * pinScale, radius: 0.2 * pinScale, center: 0.12 * pinScale, mass: 0.12 },
-    { halfHeight: 0.2 * pinScale, radius: 0.23 * pinScale, center: 0.42 * pinScale, mass: 0.3 },
-    { halfHeight: 0.12 * pinScale, radius: 0.17 * pinScale, center: 0.78 * pinScale, mass: 0.46 },
-    { radius: 0.13 * pinScale, center: 1.25 * pinScale, mass: 0.65 },
+    { halfHeight: 0.1 * pinScale, radius: 0.2 * pinScale, center: 0.12 * pinScale, mass: 0.12 * PIN_MASS_SCALE },
+    { halfHeight: 0.2 * pinScale, radius: 0.23 * pinScale, center: 0.42 * pinScale, mass: 0.3 * PIN_MASS_SCALE },
+    { halfHeight: 0.12 * pinScale, radius: 0.17 * pinScale, center: 0.78 * pinScale, mass: 0.46 * PIN_MASS_SCALE },
+    { radius: 0.13 * pinScale, center: 1.25 * pinScale, mass: 0.65 * PIN_MASS_SCALE },
   ];
   for (const part of pinColliderParts) {
     const collider = part.radius && part.halfHeight
