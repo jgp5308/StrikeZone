@@ -254,6 +254,7 @@ const CHANNEL_START_Z = lane.position.z - LANE_SURFACE_LENGTH_WORLD / 2 - 0.02;
 const CHANNEL_LENGTH = CHANNEL_START_Z - WALL_END_Z;
 const CHANNEL_FLOOR_Y = -0.22;
 const CHANNEL_FLOOR_HEIGHT = 0.08;
+const CHANNEL_SURFACE_Y = CHANNEL_FLOOR_Y + CHANNEL_FLOOR_HEIGHT / 2;
 const CHANNEL_MATERIAL = new THREE.MeshStandardMaterial({
   color: 0x030303,
   roughness: 0.8,
@@ -1214,7 +1215,11 @@ function updatePinResetAnimation(deltaSeconds) {
   if (phaseName === "sweepBack" || phaseName === "sweepForward") {
     for (const pin of animation.fallenPins) {
       pin.physicsBody.setTranslation(
-        { x: pin.origin.x, y: CHANNEL_FLOOR_Y + 0.18, z: sweepBackZ },
+        {
+          x: pin.origin.x,
+          y: CHANNEL_SURFACE_Y + pin.centerOfMassHeight,
+          z: sweepBackZ,
+        },
         true
       );
     }
