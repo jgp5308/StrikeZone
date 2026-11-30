@@ -1122,6 +1122,7 @@ function startPinResetAnimation() {
     elapsed: 0,
     standingPins,
     fallenPins,
+    fallenPinsHidden: false,
     startSweepY: pinSweep.position.y,
     startSweepZ: pinSweep.position.z,
   };
@@ -1225,6 +1226,10 @@ function updatePinResetAnimation(deltaSeconds) {
       );
     }
   }
+  if (phaseName === "sweepForward" && !animation.fallenPinsHidden) {
+    for (const pin of animation.fallenPins) pin.group.visible = false;
+    animation.fallenPinsHidden = true;
+  }
 
   const totalDuration = phases.reduce((total, [, duration]) => total + duration, 0);
   if (animation.elapsed < totalDuration) return;
@@ -1291,6 +1296,7 @@ function resetRoll() {
     updateShotLights();
     for (const pin of pins) {
       pin.knocked = false;
+      pin.group.visible = true;
       pin.physicsBody.setTranslation(
         { x: pin.origin.x, y: pin.origin.y + pin.centerOfMassHeight, z: pin.origin.z },
         true
