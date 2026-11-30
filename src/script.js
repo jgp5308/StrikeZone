@@ -1247,7 +1247,7 @@ function resetRoll() {
     return;
   }
   const resetPins = frameCompleteAfterRoll;
-  if (followBallDuringRoll && isBallView) exitBallView();
+  const shouldExitFollowView = followBallDuringRoll && isBallView;
   followBallDuringRoll = false;
   isPinCameraActive = false;
   resetWaitElapsed = 0;
@@ -1277,6 +1277,7 @@ function resetRoll() {
     }
   }
   syncPhysicsToScene();
+  if (shouldExitFollowView) exitBallView();
   setRollStatus(resetPins ? "Ready to roll" : "Shot 2 ready");
 }
 
