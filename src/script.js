@@ -620,6 +620,20 @@ createGutter(1);
 
 const pins = [];
 
+function setPinOpacity(pin, opacity) {
+  pin.group.traverse((object) => {
+    if (!object.isMesh) return;
+    const materials = Array.isArray(object.material)
+      ? object.material
+      : [object.material];
+    for (const material of materials) {
+      material.transparent = opacity < 1;
+      material.opacity = opacity;
+      material.depthWrite = opacity >= 1;
+    }
+  });
+}
+
 function createPin(x, z) {
   const pin = new THREE.Group();
 
@@ -1219,19 +1233,32 @@ function updatePinResetAnimation(deltaSeconds) {
     pin.physicsBody.setRotation(rotation, true);
   }
   if (phaseName === "sweepBack" || phaseName === "sweepForward") {
+    const channelProgress = phaseName === "sweepForward" ? easedProgress : 0;
+    const channelZ = THREE.MathUtils.lerp(
+      sweepBackZ,
+      sweepBackZ - 0.45,
+      channelProgress
+    );
     for (const pin of animation.fallenPins) {
       pin.physicsBody.setTranslation(
         {
           x: pin.origin.x,
           y: CHANNEL_SURFACE_Y + pin.centerOfMassHeight,
-          z: sweepBackZ,
+          z: channelZ,
         },
         true
       );
+      setPinOpacity(pin, 1 - channelProgress);
     }
   }
-  if (phaseName === "sweepForward" && !animation.fallenPinsHidden) {
-    for (const pin of animation.fallenPins) pin.group.visible = false;
+  if (
+    (phaseName === "sweepUp" || phaseName === "setterPlace") &&
+    !animation.fallenPinsHidden
+  ) {
+    for (const pin of animation.fallenPins) {
+      setPinOpacity(pin, 0);
+      pin.group.visible = false;
+    }
     animation.fallenPinsHidden = true;
   }
 
@@ -1300,6 +1327,7 @@ function resetRoll() {
     updateShotLights();
     for (const pin of pins) {
       pin.knocked = false;
+      setPinOpacity(pin, 1);
       pin.group.visible = true;
       pin.physicsBody.setTranslation(
         { x: pin.origin.x, y: pin.origin.y + pin.centerOfMassHeight, z: pin.origin.z },
