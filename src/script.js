@@ -67,6 +67,7 @@ const BALL_DIAMETER_WORLD = (BALL_DIAMETER_INCHES / 12) * WORLD_UNITS_PER_FOOT;
 const BALL_RADIUS_WORLD = BALL_DIAMETER_WORLD / 2;
 const BALL_MASS_KG = 6.804; // 15 lb bowling ball
 const PIN_MASS_KG = 1.53;
+const PIN_GRAVITY_SCALE = 1;
 const PIN_CENTER_OF_MASS_RATIO = 0.58;
 const LANE_FRICTION = 0.55;
 const BALL_FRICTION = 0.35;
@@ -682,6 +683,7 @@ function createPin(x, z) {
   );
   const pinScale = PIN_HEIGHT_WORLD / PIN_REFERENCE_HEIGHT;
   const pinColliderParts = [
+    // These collider masses sum to PIN_MASS_KG so every pin has the same weight.
     { halfHeight: 0.1 * pinScale, radius: 0.2 * pinScale, center: 0.12 * pinScale, mass: 0.12 },
     { halfHeight: 0.2 * pinScale, radius: 0.23 * pinScale, center: 0.42 * pinScale, mass: 0.3 },
     { halfHeight: 0.12 * pinScale, radius: 0.17 * pinScale, center: 0.78 * pinScale, mass: 0.46 },
@@ -1112,7 +1114,7 @@ function startPinResetAnimation() {
   });
   const fallenPins = pins.filter((pin) => !isPinOnSpot(pin));
   for (const pin of pins) {
-    pin.physicsBody.setGravityScale(0, true);
+    pin.physicsBody.setGravityScale(PIN_GRAVITY_SCALE, true);
     pin.physicsBody.setLinvel({ x: 0, y: 0, z: 0 }, true);
     pin.physicsBody.setAngvel({ x: 0, y: 0, z: 0 }, true);
   }
@@ -1232,7 +1234,7 @@ function updatePinResetAnimation(deltaSeconds) {
   for (const { pin, translation, rotation } of animation.standingPins) {
     pin.physicsBody.setTranslation(translation, true);
     pin.physicsBody.setRotation(rotation, true);
-    pin.physicsBody.setGravityScale(1, true);
+    pin.physicsBody.setGravityScale(PIN_GRAVITY_SCALE, true);
     pin.physicsBody.setLinvel({ x: 0, y: 0, z: 0 }, true);
     pin.physicsBody.setAngvel({ x: 0, y: 0, z: 0 }, true);
     pin.physicsBody.wakeUp();
@@ -1250,7 +1252,7 @@ function updatePinResetAnimation(deltaSeconds) {
       true
     );
     pin.physicsBody.setRotation({ x: 0, y: 0, z: 0, w: 1 }, true);
-    pin.physicsBody.setGravityScale(0, true);
+    pin.physicsBody.setGravityScale(PIN_GRAVITY_SCALE, true);
     pin.physicsBody.setLinvel({ x: 0, y: 0, z: 0 }, true);
     pin.physicsBody.setAngvel({ x: 0, y: 0, z: 0 }, true);
   }
@@ -1296,7 +1298,7 @@ function resetRoll() {
       pin.physicsBody.setRotation({ x: 0, y: 0, z: 0, w: 1 }, true);
       pin.physicsBody.setLinvel({ x: 0, y: 0, z: 0 }, true);
       pin.physicsBody.setAngvel({ x: 0, y: 0, z: 0 }, true);
-      pin.physicsBody.setGravityScale(1, true);
+      pin.physicsBody.setGravityScale(PIN_GRAVITY_SCALE, true);
       pin.physicsBody.wakeUp();
     }
   }
