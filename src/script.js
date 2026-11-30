@@ -75,7 +75,7 @@ const LANE_FRICTION = 0.55;
 const BALL_FRICTION = 0.35;
 const BALL_RESTITUTION = 0.08;
 const PIN_FRICTION = 0.72;
-const PIN_RESTITUTION = 0.06;
+const PIN_RESTITUTION = 0.22;
 const BALL_START_POSITION = new THREE.Vector3(0, LANE_SURFACE_Y + BALL_RADIUS_WORLD, 5.5);
 const BALL_FOUL_POSITION = new THREE.Vector3(
   0,
@@ -292,8 +292,8 @@ function createWall({ x, z, width, depth }) {
   );
   physicsWorld.createCollider(
     RAPIER.ColliderDesc.cuboid(width / 2, WALL_HEIGHT / 2, depth / 2)
-      .setFriction(0.45)
-      .setRestitution(0.55),
+      .setFriction(0.35)
+      .setRestitution(0.8),
     physicsBody
   );
 }
