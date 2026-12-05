@@ -1122,7 +1122,7 @@ function createRightGutterCap() {
   const capBaseY = baseY - 0.025;
   assembly.scale.y = capHeightScale;
   assembly.position.y =
-    LANE_SURFACE_Y - capBaseY * capHeightScale;
+    LANE_SURFACE_Y - capBaseY * capHeightScale - 0.2;
   const middleWallClearance = 0.18;
   for (const part of capMiddleParts) {
     part.position.y += middleWallClearance / capHeightScale;
