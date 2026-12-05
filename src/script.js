@@ -84,6 +84,7 @@ const BALL_FRICTION = 0.35;
 const BALL_RESTITUTION = 0.08;
 const PIN_FRICTION = 0.48;
 const PIN_RESTITUTION = 0.12;
+const LANE_WOOD_BASE_COLOR = 0xd4b16a;
 const BALL_START_POSITION = new THREE.Vector3(0, LANE_SURFACE_Y + BALL_RADIUS_WORLD, 5.5);
 const BALL_FOUL_POSITION = new THREE.Vector3(
   0,
@@ -102,7 +103,7 @@ const followCameraTarget = new THREE.Vector3();
 
 const lane = new THREE.Mesh(
   new THREE.BoxGeometry(LANE_WIDTH, 0.2, LANE_SURFACE_LENGTH_WORLD),
-  new THREE.MeshStandardMaterial({ color: 0xc68b52, roughness: 0.45 })
+  new THREE.MeshStandardMaterial({ color: LANE_WOOD_BASE_COLOR, roughness: 0.48 })
 );
 lane.position.set(
   0,
@@ -136,30 +137,45 @@ scene.add(foulLine);
 
 const approach = new THREE.Mesh(
   new THREE.BoxGeometry(APPROACH_WIDTH_WORLD, 0.2, APPROACH_LENGTH_WORLD),
-  new THREE.MeshStandardMaterial({ color: 0xc68b52, roughness: 0.45 })
+  new THREE.MeshStandardMaterial({ color: LANE_WOOD_BASE_COLOR, roughness: 0.48 })
 );
 approach.position.set(0, 0, APPROACH_CENTER_Z);
 approach.receiveShadow = true;
 scene.add(approach);
 
 const approachWoodMaterials = [
-  new THREE.MeshStandardMaterial({ color: 0xbc804b, roughness: 0.48 }),
-  new THREE.MeshStandardMaterial({ color: 0xd09258, roughness: 0.44 }),
-  new THREE.MeshStandardMaterial({ color: 0xc3874e, roughness: 0.46 }),
-  new THREE.MeshStandardMaterial({ color: 0xce8f55, roughness: 0.45 }),
+  new THREE.MeshStandardMaterial({ color: 0xc29a56, roughness: 0.5 }),
+  new THREE.MeshStandardMaterial({ color: 0xe0c47e, roughness: 0.46 }),
+  new THREE.MeshStandardMaterial({ color: 0xcca661, roughness: 0.48 }),
+  new THREE.MeshStandardMaterial({ color: 0xdab976, roughness: 0.47 }),
+  new THREE.MeshStandardMaterial({ color: 0xb98c49, roughness: 0.52 }),
+  new THREE.MeshStandardMaterial({ color: 0xd6ad65, roughness: 0.49 }),
 ];
-for (let boardIndex = 0; boardIndex < BOARD_COUNT; boardIndex += 1) {
+const approachWoodRunLengths = [2, 1, 1, 2, 1, 2, 1, 1, 2, 1];
+const approachWoodRunMaterials = [0, 1, 2, 0, 3, 1, 4, 2, 0, 5];
+let approachBoardIndex = 0;
+let approachRunIndex = 0;
+while (approachBoardIndex < BOARD_COUNT) {
+  const runLength = Math.min(
+    approachWoodRunLengths[approachRunIndex % approachWoodRunLengths.length],
+    BOARD_COUNT - approachBoardIndex
+  );
+  const runWidth = runLength * APPROACH_BOARD_WIDTH;
   const woodVariation = new THREE.Mesh(
-    new THREE.BoxGeometry(APPROACH_BOARD_WIDTH * 0.96, 0.006, APPROACH_LENGTH_WORLD),
-    approachWoodMaterials[boardIndex % approachWoodMaterials.length]
+    new THREE.BoxGeometry(runWidth * 0.96, 0.006, APPROACH_LENGTH_WORLD),
+    approachWoodMaterials[
+      approachWoodRunMaterials[approachRunIndex % approachWoodRunMaterials.length]
+    ]
   );
   woodVariation.position.set(
-    -APPROACH_WIDTH_WORLD / 2 + (boardIndex + 0.5) * APPROACH_BOARD_WIDTH,
+    -APPROACH_WIDTH_WORLD / 2 + (approachBoardIndex + runLength / 2) * APPROACH_BOARD_WIDTH,
     0.103,
     APPROACH_CENTER_Z
   );
   woodVariation.receiveShadow = true;
   scene.add(woodVariation);
+  approachBoardIndex += runLength;
+  approachRunIndex += 1;
 }
 
 const approachPhysicsBody = physicsWorld.createRigidBody(
