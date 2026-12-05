@@ -53,6 +53,13 @@ const LANE_FRONT_Z = 8;
 const LANE_SURFACE_Y = 0.1;
 const FOUL_LINE_DEPTH_WORLD = LANE_DESIGN.foulLineDepthWorld;
 const LANE_SURFACE_LENGTH_WORLD = LANE_LENGTH_WORLD - FOUL_LINE_DEPTH_WORLD;
+const APPROACH_LENGTH_FEET = 15;
+const APPROACH_LENGTH_WORLD = APPROACH_LENGTH_FEET * WORLD_UNITS_PER_FOOT;
+const APPROACH_WIDTH_INCHES = 41.5;
+const APPROACH_WIDTH_WORLD = (APPROACH_WIDTH_INCHES / 12) * WORLD_UNITS_PER_FOOT;
+const APPROACH_BOARD_WIDTH = APPROACH_WIDTH_WORLD / BOARD_COUNT;
+const APPROACH_START_Z = LANE_FRONT_Z + FOUL_LINE_DEPTH_WORLD / 2;
+const APPROACH_CENTER_Z = APPROACH_START_Z + APPROACH_LENGTH_WORLD / 2;
 const PLAYER_VIEW_HEIGHT_FEET = 4;
 const PLAYER_HEIGHT_WORLD = PLAYER_VIEW_HEIGHT_FEET * WORLD_UNITS_PER_FOOT;
 camera.position.y = PLAYER_HEIGHT_WORLD;
@@ -126,6 +133,77 @@ const foulLine = new THREE.Mesh(
 foulLine.position.set(0, LANE_SURFACE_Y - 0.002, LANE_FRONT_Z);
 foulLine.receiveShadow = true;
 scene.add(foulLine);
+
+const approach = new THREE.Mesh(
+  new THREE.BoxGeometry(APPROACH_WIDTH_WORLD, 0.2, APPROACH_LENGTH_WORLD),
+  new THREE.MeshStandardMaterial({ color: 0xb8794b, roughness: 0.5 })
+);
+approach.position.set(0, 0, APPROACH_CENTER_Z);
+approach.receiveShadow = true;
+scene.add(approach);
+
+const approachPhysicsBody = physicsWorld.createRigidBody(
+  RAPIER.RigidBodyDesc.fixed().setTranslation(0, 0, APPROACH_CENTER_Z)
+);
+physicsWorld.createCollider(
+  RAPIER.ColliderDesc.cuboid(
+    APPROACH_WIDTH_WORLD / 2,
+    0.1,
+    APPROACH_LENGTH_WORLD / 2
+  )
+    .setFriction(LANE_FRICTION)
+    .setRestitution(0.04),
+  approachPhysicsBody
+);
+
+function approachBoardCenter(boardNumber) {
+  return (boardNumber - (BOARD_COUNT + 1) / 2) * APPROACH_BOARD_WIDTH;
+}
+
+const approachBoardLineMaterial = new THREE.MeshStandardMaterial({
+  color: 0x9b673d,
+  roughness: 0.8,
+});
+for (let boardBoundary = 1; boardBoundary < BOARD_COUNT; boardBoundary += 1) {
+  const boardLine = new THREE.Mesh(
+    new THREE.BoxGeometry(0.012, 0.012, APPROACH_LENGTH_WORLD),
+    approachBoardLineMaterial
+  );
+  boardLine.position.set(
+    -APPROACH_WIDTH_WORLD / 2 + boardBoundary * APPROACH_BOARD_WIDTH,
+    0.108,
+    APPROACH_CENTER_Z
+  );
+  scene.add(boardLine);
+}
+
+const approachDotMaterial = new THREE.MeshStandardMaterial({
+  color: 0xf1e2ba,
+  roughness: 0.55,
+});
+const approachDotBoards = [5, 10, 15, 20, 25, 30, 35];
+const approachDotDistancesFeet = [12, 15];
+for (const distanceFeet of approachDotDistancesFeet) {
+  for (const boardNumber of approachDotBoards) {
+    const isCenterDot = boardNumber === 20;
+    const dot = new THREE.Mesh(
+      new THREE.CylinderGeometry(
+        isCenterDot ? 0.075 : 0.055,
+        isCenterDot ? 0.075 : 0.055,
+        0.012,
+        24
+      ),
+      approachDotMaterial
+    );
+    dot.position.set(
+      approachBoardCenter(boardNumber),
+      0.112,
+      LANE_FRONT_Z + distanceFeet * WORLD_UNITS_PER_FOOT
+    );
+    dot.receiveShadow = true;
+    scene.add(dot);
+  }
+}
 
 const boardLineMaterial = new THREE.MeshStandardMaterial({
   color: 0x9b673d,
