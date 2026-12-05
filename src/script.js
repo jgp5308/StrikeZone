@@ -368,6 +368,10 @@ const GUTTER_WIDTH_INCHES = LANE_DESIGN.gutterWidthInches;
 const GUTTER_WIDTH_WORLD = (GUTTER_WIDTH_INCHES / 12) * WORLD_UNITS_PER_FOOT;
 const GUTTER_START_DROP_INCHES = LANE_DESIGN.gutterStartDropInches;
 const GUTTER_MAX_DROP_INCHES = LANE_DESIGN.gutterMaxDropInches;
+const GUTTER_ENTRY_X = LANE_WIDTH / 2 - BALL_RADIUS_WORLD * 0.5;
+const GUTTER_TRACK_X = LANE_WIDTH / 2 + GUTTER_WIDTH_WORLD * 0.55;
+const GUTTER_BALL_Y =
+  LANE_SURFACE_Y - (GUTTER_MAX_DROP_INCHES / 12) * WORLD_UNITS_PER_FOOT + BALL_RADIUS_WORLD;
 
 // Low lane barriers keep pins in the play area and give pin action a visible
 // surface to deflect from without narrowing the lane itself.
@@ -1097,6 +1101,8 @@ patternSelect.addEventListener("change", () => loadPattern(patternSelect.value))
 patternSelect.addEventListener("click", () => loadPattern(patternSelect.value));
 let ballInPlay = false;
 let ballInReturnChannel = false;
+let ballInGutter = false;
+let ballGutterSide = 0;
 let pinResetAnimation = null;
 let shotsThisFrame = 0;
 let frameCompleteAfterRoll = false;
@@ -1156,6 +1162,8 @@ function throwBall() {
   followBallDuringRoll = followBallToggle.checked;
   isPinCameraActive = false;
   ballInReturnChannel = false;
+  ballInGutter = false;
+  ballGutterSide = 0;
   ballPhysicsBody.setGravityScale(0, true);
   ballInPlay = true;
   rollElapsed = 0;
@@ -1179,6 +1187,8 @@ function enterBallView() {
   ballPhysicsBody.setLinvel({ x: 0, y: 0, z: 0 }, true);
   ballPhysicsBody.setAngvel({ x: 0, y: 0, z: 0 }, true);
   ballInReturnChannel = false;
+  ballInGutter = false;
+  ballGutterSide = 0;
   ballPhysicsBody.setGravityScale(0, true);
   launchAngle = 0;
   camera.position.set(0, BALL_FOUL_POSITION.y + 1.1, LANE_FRONT_Z + 1.4);
@@ -1256,6 +1266,8 @@ function setSweepPose(y, z) {
 
 function resetBallForNextShot() {
   ballInReturnChannel = false;
+  ballInGutter = false;
+  ballGutterSide = 0;
   ballPhysicsBody.setGravityScale(0, true);
   ballPhysicsBody.setTranslation(
     { x: BALL_FOUL_POSITION.x, y: BALL_FOUL_POSITION.y, z: BALL_FOUL_POSITION.z },
@@ -1460,6 +1472,8 @@ function resetRoll() {
   resetWaitElapsed = 0;
   frameCompleteAfterRoll = false;
   ballInReturnChannel = false;
+  ballInGutter = false;
+  ballGutterSide = 0;
   ballPhysicsBody.setGravityScale(0, true);
   ballPhysicsBody.setTranslation(
     { x: BALL_FOUL_POSITION.x, y: BALL_FOUL_POSITION.y, z: BALL_FOUL_POSITION.z },
@@ -1515,6 +1529,13 @@ function updatePinCamera() {
   pitch = -Math.atan2(camera.position.y - targetY, PIN_CAMERA_DISTANCE);
 }
 
+function enterGutter(side) {
+  ballInGutter = true;
+  ballGutterSide = side;
+  ballInReturnChannel = false;
+  ballPhysicsBody.setGravityScale(0, true);
+}
+
 function arePinsSettled() {
   return pins.every(
     (pin) => {
@@ -1533,7 +1554,7 @@ function arePinsSettled() {
 
 function syncPhysicsToScene() {
   let ballTranslation = ballPhysicsBody.translation();
-  if (ballInPlay && !ballInReturnChannel && ballTranslation.z <= CHANNEL_START_Z) {
+  if (ballInPlay && !ballInGutter && !ballInReturnChannel && ballTranslation.z <= CHANNEL_START_Z) {
     ballInReturnChannel = true;
     ballPhysicsBody.setGravityScale(1, true);
   }
@@ -1589,24 +1610,45 @@ function updateBall(deltaSeconds) {
 
   rollElapsed += deltaSeconds;
   const ballTranslation = ballPhysicsBody.translation();
-  if (!ballInReturnChannel && ballTranslation.z <= CHANNEL_START_Z) {
+  if (!ballInGutter && Math.abs(ballTranslation.x) >= GUTTER_ENTRY_X) {
+    enterGutter(ballTranslation.x < 0 ? -1 : 1);
+  }
+  if (!ballInGutter && !ballInReturnChannel && ballTranslation.z <= CHANNEL_START_Z) {
     ballInReturnChannel = true;
     ballPhysicsBody.setGravityScale(1, true);
   }
-  const distanceFeet = Math.max(0, (LANE_FRONT_Z - ballTranslation.z) / WORLD_UNITS_PER_FOOT);
-  const oilDensity = getOilDensity(ball.position.x, distanceFeet);
-  const dryLaneFactor = 1 - oilDensity;
-  const revFactor = THREE.MathUtils.clamp(ballSettings.revRateRpm / 300, 0.33, 2);
-  const axisFactor = Math.abs(hookDirection);
-  const hookAcceleration =
-    dryLaneFactor * revFactor * axisFactor * (0.8 + Math.min(distanceFeet / oilPattern.distanceFeet, 1) * 1.6);
-  ballVelocity.x = THREE.MathUtils.clamp(
-    ballVelocity.x + hookDirection * hookAcceleration * deltaSeconds,
-    -3.5,
-    3.5
-  );
+  if (ballInGutter) {
+    // A gutter entry is permanent for this roll. Keep the ball over the
+    // gutter floor and prevent hook acceleration from steering it back.
+    ballVelocity.x = 0;
+    ballPhysicsBody.setTranslation(
+      {
+        x: ballGutterSide * GUTTER_TRACK_X,
+        y: GUTTER_BALL_Y,
+        z: ballTranslation.z,
+      },
+      true
+    );
+  } else {
+    const distanceFeet = Math.max(0, (LANE_FRONT_Z - ballTranslation.z) / WORLD_UNITS_PER_FOOT);
+    const oilDensity = getOilDensity(ball.position.x, distanceFeet);
+    const dryLaneFactor = 1 - oilDensity;
+    const revFactor = THREE.MathUtils.clamp(ballSettings.revRateRpm / 300, 0.33, 2);
+    const axisFactor = Math.abs(hookDirection);
+    const hookAcceleration =
+      dryLaneFactor * revFactor * axisFactor * (0.8 + Math.min(distanceFeet / oilPattern.distanceFeet, 1) * 1.6);
+    ballVelocity.x = THREE.MathUtils.clamp(
+      ballVelocity.x + hookDirection * hookAcceleration * deltaSeconds,
+      -3.5,
+      3.5
+    );
+  }
 
-  const verticalVelocity = ballInReturnChannel ? ballPhysicsBody.linvel().y : 0;
+  const verticalVelocity = ballInGutter
+    ? 0
+    : ballInReturnChannel
+      ? ballPhysicsBody.linvel().y
+      : 0;
   ballPhysicsBody.setLinvel(
     { x: ballVelocity.x, y: verticalVelocity, z: ballVelocity.z },
     true
