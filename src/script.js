@@ -412,9 +412,7 @@ const GUTTER_MAX_DROP_INCHES = LANE_DESIGN.gutterMaxDropInches;
 const GUTTER_RAMP_WIDTH_INCHES = 3;
 const GUTTER_RAMP_LENGTH_WORLD =
   (GUTTER_RAMP_WIDTH_INCHES / 12) * WORLD_UNITS_PER_FOOT;
-const GUTTER_CAP_WIDTH_INCHES = 3.5;
-const GUTTER_CAP_WIDTH_WORLD =
-  (GUTTER_CAP_WIDTH_INCHES / 12) * WORLD_UNITS_PER_FOOT;
+const GUTTER_CAP_WIDTH_WORLD = GUTTER_WIDTH_WORLD * 1.5;
 // The ball may hook until its center passes the center of board 1 or 39.
 const GUTTER_ENTRY_X = LANE_WIDTH / 2 - BOARD_WIDTH / 2;
 const GUTTER_TRACK_X = LANE_WIDTH / 2 + GUTTER_WIDTH_WORLD * 0.55;
@@ -882,7 +880,7 @@ function createRightGutterCap() {
   );
   cap.name = "gutterCap";
   cap.position.set(
-    LANE_WIDTH / 2 + GUTTER_CAP_WIDTH_WORLD / 2 + 0.01,
+    LANE_WIDTH / 2 + GUTTER_WIDTH_WORLD + GUTTER_CAP_WIDTH_WORLD / 2,
     LANE_SURFACE_Y + 0.02,
     (capStartZ + capEndZ) / 2
   );
