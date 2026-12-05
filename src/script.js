@@ -897,8 +897,12 @@ function createRightGutterCap() {
   const capWallOverlap = 0.18;
   const capEndZ = WALL_START_Z - capWallOverlap;
   const capLength = capStartZ - capEndZ;
+  const capGutterOverlap = 0.06;
   const capCenterX =
-    LANE_WIDTH / 2 + GUTTER_WIDTH_WORLD + GUTTER_CAP_WIDTH_WORLD / 2;
+    LANE_WIDTH / 2 +
+    GUTTER_WIDTH_WORLD +
+    GUTTER_CAP_WIDTH_WORLD / 2 -
+    capGutterOverlap;
   const capCenterZ = (capStartZ + capEndZ) / 2;
   const assembly = new THREE.Group();
   assembly.name = "gutterCap";
