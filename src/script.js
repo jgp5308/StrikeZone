@@ -154,6 +154,22 @@ const approachWoodMaterials = [
 ];
 const approachWoodRunLengths = [2, 1, 1, 2, 1, 2, 1, 1, 2, 1];
 const approachWoodRunMaterials = [0, 1, 2, 0, 3, 1, 4, 2, 0, 5];
+const approachBoardMaterialIndices = [];
+let patternBoardIndex = 0;
+let patternRunIndex = 0;
+while (patternBoardIndex < BOARD_COUNT) {
+  const runLength = Math.min(
+    approachWoodRunLengths[patternRunIndex % approachWoodRunLengths.length],
+    BOARD_COUNT - patternBoardIndex
+  );
+  const materialIndex =
+    approachWoodRunMaterials[patternRunIndex % approachWoodRunMaterials.length];
+  for (let runBoardIndex = 0; runBoardIndex < runLength; runBoardIndex += 1) {
+    approachBoardMaterialIndices.push(materialIndex);
+  }
+  patternBoardIndex += runLength;
+  patternRunIndex += 1;
+}
 let approachBoardIndex = 0;
 let approachRunIndex = 0;
 while (approachBoardIndex < BOARD_COUNT) {
@@ -179,12 +195,14 @@ while (approachBoardIndex < BOARD_COUNT) {
   approachRunIndex += 1;
 }
 
-const approachSideMaterialSequence = [0, 1, 1, 2, 0, 3, 3, 1, 4];
 for (const side of [-1, 1]) {
   for (let boardIndex = 0; boardIndex < APPROACH_SIDE_BOARD_COUNT; boardIndex += 1) {
+    const matchingLaneBoardIndex = side < 0
+      ? boardIndex
+      : BOARD_COUNT - 1 - boardIndex;
     const sideWood = new THREE.Mesh(
       new THREE.BoxGeometry(BOARD_WIDTH * 0.96, 0.006, APPROACH_LENGTH_WORLD),
-      approachWoodMaterials[approachSideMaterialSequence[boardIndex]]
+      approachWoodMaterials[approachBoardMaterialIndices[matchingLaneBoardIndex]]
     );
     const distanceFromLaneEdge = (boardIndex + 0.5) * BOARD_WIDTH;
     sideWood.position.set(
@@ -244,13 +262,17 @@ const approachBoardLineMaterial = new THREE.MeshStandardMaterial({
   color: 0xa77e50,
   roughness: 0.82,
 });
-for (let boardBoundary = 1; boardBoundary < BOARD_COUNT; boardBoundary += 1) {
+for (
+  let boardBoundary = 1;
+  boardBoundary < BOARD_COUNT + APPROACH_SIDE_BOARD_COUNT * 2;
+  boardBoundary += 1
+) {
   const boardLine = new THREE.Mesh(
     new THREE.BoxGeometry(0.012, 0.012, APPROACH_LENGTH_WORLD),
     approachBoardLineMaterial
   );
   boardLine.position.set(
-    -LANE_WIDTH / 2 + boardBoundary * APPROACH_BOARD_WIDTH,
+    -APPROACH_WIDTH_WORLD / 2 + boardBoundary * APPROACH_BOARD_WIDTH,
     0.108,
     APPROACH_CENTER_Z
   );
