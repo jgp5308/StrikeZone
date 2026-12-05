@@ -937,7 +937,8 @@ function createRightGutterCap() {
     return geometry;
   };
 
-  const addBox = (width, height, depth, material, x, y, z) => {
+  const capMiddleParts = [];
+  const addBox = (width, height, depth, material, x, y, z, outerWall = false) => {
     const part = new THREE.Mesh(
       createRoundedBoxGeometry(
         width,
@@ -951,6 +952,7 @@ function createRightGutterCap() {
     part.castShadow = true;
     part.receiveShadow = true;
     assembly.add(part);
+    if (!outerWall) capMiddleParts.push(part);
     return part;
   };
 
@@ -1003,7 +1005,16 @@ function createRightGutterCap() {
     capCenterX - GUTTER_CAP_WIDTH_WORLD / 2 + railWidth / 2,
     capCenterX + GUTTER_CAP_WIDTH_WORLD / 2 - railWidth / 2,
   ]) {
-    addBox(railWidth, 0.085, capLength, returnRailMaterial, railX, railY, capCenterZ);
+    addBox(
+      railWidth,
+      0.085,
+      capLength,
+      returnRailMaterial,
+      railX,
+      railY,
+      capCenterZ,
+      true
+    );
   }
 
   const seamDepth = 0.018;
@@ -1032,6 +1043,7 @@ function createRightGutterCap() {
       bolt.castShadow = true;
       bolt.receiveShadow = true;
       assembly.add(bolt);
+      capMiddleParts.push(bolt);
     }
   }
 
@@ -1106,6 +1118,10 @@ function createRightGutterCap() {
   const capBaseY = baseY - 0.025;
   assembly.scale.y = capHeightScale;
   assembly.position.y = capBaseY * (1 - capHeightScale);
+  const middleWallClearance = 0.18;
+  for (const part of capMiddleParts) {
+    part.position.y += middleWallClearance / capHeightScale;
+  }
   scene.add(assembly);
 }
 
