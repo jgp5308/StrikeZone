@@ -957,8 +957,9 @@ function createRightGutterCap() {
   const railWidth = 0.055;
   const centerRubberWidth = GUTTER_CAP_WIDTH_WORLD * 0.58;
   const panelWidth = (GUTTER_CAP_WIDTH_WORLD - centerRubberWidth - railWidth * 2) / 2;
-  const baseY = LANE_SURFACE_Y + 0.02;
-  const deckY = LANE_SURFACE_Y + 0.065;
+  const capLift = 0.04;
+  const baseY = LANE_SURFACE_Y + 0.02 + capLift;
+  const deckY = LANE_SURFACE_Y + 0.065 + capLift;
 
   addBox(
     GUTTER_CAP_WIDTH_WORLD,
@@ -997,7 +998,7 @@ function createRightGutterCap() {
     capCenterZ
   );
 
-  const railY = LANE_SURFACE_Y + 0.105;
+  const railY = LANE_SURFACE_Y + 0.105 + capLift;
   for (const railX of [
     capCenterX - GUTTER_CAP_WIDTH_WORLD / 2 + railWidth / 2,
     capCenterX + GUTTER_CAP_WIDTH_WORLD / 2 - railWidth / 2,
@@ -1038,7 +1039,7 @@ function createRightGutterCap() {
   const housingWidth = GUTTER_CAP_WIDTH_WORLD * 1.12;
   const housingHeight = 0.25;
   const housingCenterZ = capStartZ + housingDepth * 0.34;
-  const housingY = LANE_SURFACE_Y + housingHeight / 2;
+  const housingY = LANE_SURFACE_Y + housingHeight / 2 + capLift;
   addBox(
     housingWidth,
     housingHeight,
@@ -1067,7 +1068,7 @@ function createRightGutterCap() {
     0.018,
     returnRubberMaterial,
     capCenterX,
-    LANE_SURFACE_Y + 0.13,
+    LANE_SURFACE_Y + 0.13 + capLift,
     openingFrontZ
   );
   const frameThickness = 0.035;
@@ -1077,7 +1078,7 @@ function createRightGutterCap() {
     0.03,
     returnPanelMaterial,
     capCenterX - openingWidth / 2 - frameThickness / 2,
-    LANE_SURFACE_Y + 0.13,
+    LANE_SURFACE_Y + 0.13 + capLift,
     openingFrontZ + 0.008
   );
   addBox(
@@ -1086,7 +1087,7 @@ function createRightGutterCap() {
     0.03,
     returnPanelMaterial,
     capCenterX + openingWidth / 2 + frameThickness / 2,
-    LANE_SURFACE_Y + 0.13,
+    LANE_SURFACE_Y + 0.13 + capLift,
     openingFrontZ + 0.008
   );
   addBox(
@@ -1095,7 +1096,7 @@ function createRightGutterCap() {
     0.03,
     returnPanelMaterial,
     capCenterX,
-    LANE_SURFACE_Y + 0.13 + openingHeight / 2 + frameThickness / 2,
+    LANE_SURFACE_Y + 0.13 + capLift + openingHeight / 2 + frameThickness / 2,
     openingFrontZ + 0.008
   );
 
