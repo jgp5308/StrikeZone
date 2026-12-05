@@ -409,6 +409,10 @@ const GUTTER_WIDTH_INCHES = LANE_DESIGN.gutterWidthInches;
 const GUTTER_WIDTH_WORLD = (GUTTER_WIDTH_INCHES / 12) * WORLD_UNITS_PER_FOOT;
 const GUTTER_START_DROP_INCHES = LANE_DESIGN.gutterStartDropInches;
 const GUTTER_MAX_DROP_INCHES = LANE_DESIGN.gutterMaxDropInches;
+const GUTTER_RAMP_WIDTH_INCHES = 6;
+const GUTTER_RAMP_WIDTH_WORLD =
+  (GUTTER_RAMP_WIDTH_INCHES / 12) * WORLD_UNITS_PER_FOOT;
+const GUTTER_RAMP_LENGTH_WORLD = GUTTER_RAMP_WIDTH_WORLD;
 // The ball may hook until its center passes the center of board 1 or 39.
 const GUTTER_ENTRY_X = LANE_WIDTH / 2 - BOARD_WIDTH / 2;
 const GUTTER_TRACK_X = LANE_WIDTH / 2 + GUTTER_WIDTH_WORLD * 0.55;
@@ -799,8 +803,54 @@ function createGutter(side) {
   scene.add(gutter);
 }
 
+const gutterRampMaterial = new THREE.MeshStandardMaterial({
+  color: 0x777b82,
+  roughness: 0.82,
+  metalness: 0.05,
+  side: THREE.DoubleSide,
+});
+
+function createGutterApproachRamp(side) {
+  const innerX = side * (LANE_WIDTH / 2);
+  const outerX = innerX + side * GUTTER_RAMP_WIDTH_WORLD;
+  const topY = LANE_SURFACE_Y + 0.002;
+  const bottomY =
+    LANE_SURFACE_Y - (GUTTER_MAX_DROP_INCHES / 12) * WORLD_UNITS_PER_FOOT;
+  const startZ = APPROACH_START_Z - GUTTER_RAMP_LENGTH_WORLD;
+  const endZ = APPROACH_START_Z;
+  const positions = [
+    innerX, topY, startZ,
+    outerX, bottomY, startZ,
+    innerX, bottomY, startZ,
+    innerX, topY, endZ,
+    outerX, bottomY, endZ,
+    innerX, bottomY, endZ,
+  ];
+  const indices = [
+    0, 1, 2,
+    3, 5, 4,
+    0, 3, 4, 0, 4, 1,
+    1, 4, 5, 1, 5, 2,
+    2, 5, 3, 2, 3, 0,
+  ];
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute(
+    "position",
+    new THREE.Float32BufferAttribute(positions, 3)
+  );
+  geometry.setIndex(indices);
+  geometry.computeVertexNormals();
+
+  const ramp = new THREE.Mesh(geometry, gutterRampMaterial);
+  ramp.receiveShadow = true;
+  ramp.castShadow = true;
+  scene.add(ramp);
+}
+
 createGutter(-1);
 createGutter(1);
+createGutterApproachRamp(-1);
+createGutterApproachRamp(1);
 
 const pins = [];
 
