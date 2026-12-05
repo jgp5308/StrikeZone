@@ -66,16 +66,17 @@ const BALL_DIAMETER_INCHES = LANE_DESIGN.ballDiameterInches;
 const BALL_DIAMETER_WORLD = (BALL_DIAMETER_INCHES / 12) * WORLD_UNITS_PER_FOOT;
 const BALL_RADIUS_WORLD = BALL_DIAMETER_WORLD / 2;
 const BALL_MASS_KG = 6.804; // 15 lb bowling ball
-const PIN_MASS_KG = 2.05;
+const PIN_MASS_KG = 1.6; // Regulation pins are approximately 1.6 kg.
 const PIN_BASE_MASS_KG = 1.53;
 const PIN_MASS_SCALE = PIN_MASS_KG / PIN_BASE_MASS_KG;
 const PIN_GRAVITY_SCALE = 1;
-const PIN_CENTER_OF_MASS_RATIO = 0.58;
+// The broad lower body puts the real pin's balance point below its midpoint.
+const PIN_CENTER_OF_MASS_RATIO = 0.4;
 const LANE_FRICTION = 0.55;
 const BALL_FRICTION = 0.35;
 const BALL_RESTITUTION = 0.08;
-const PIN_FRICTION = 0.72;
-const PIN_RESTITUTION = 0.22;
+const PIN_FRICTION = 0.48;
+const PIN_RESTITUTION = 0.12;
 const BALL_START_POSITION = new THREE.Vector3(0, LANE_SURFACE_Y + BALL_RADIUS_WORLD, 5.5);
 const BALL_FOUL_POSITION = new THREE.Vector3(
   0,
@@ -693,28 +694,34 @@ function createPin(x, z) {
   const pinBody = physicsWorld.createRigidBody(
     RAPIER.RigidBodyDesc.dynamic()
       .setTranslation(x, LANE_SURFACE_Y + pinState.centerOfMassHeight, z)
-      .setLinearDamping(0.18)
-      .setAngularDamping(0.2)
+      .setLinearDamping(0.24)
+      .setAngularDamping(0.42)
       .setCanSleep(true)
       .setCcdEnabled(true)
       .setAdditionalSolverIterations(2)
   );
   const pinScale = PIN_HEIGHT_WORLD / PIN_REFERENCE_HEIGHT;
   const pinColliderParts = [
-    // These collider masses sum to PIN_MASS_KG so every pin has the same weight.
-    { halfHeight: 0.1 * pinScale, radius: 0.2 * pinScale, center: 0.12 * pinScale, mass: 0.12 * PIN_MASS_SCALE },
-    { halfHeight: 0.2 * pinScale, radius: 0.23 * pinScale, center: 0.42 * pinScale, mass: 0.3 * PIN_MASS_SCALE },
-    { halfHeight: 0.12 * pinScale, radius: 0.17 * pinScale, center: 0.78 * pinScale, mass: 0.46 * PIN_MASS_SCALE },
-    { radius: 0.13 * pinScale, center: 1.25 * pinScale, mass: 0.65 * PIN_MASS_SCALE },
+    // Overlapping sections follow the visible LatheGeometry profile from the
+    // foot through the head. The unscaled masses sum to PIN_BASE_MASS_KG.
+    { halfHeight: 0.1, radius: 0.18, center: 0.12, mass: 0.22 },
+    { halfHeight: 0.14, radius: 0.23, center: 0.34, mass: 0.32 },
+    { halfHeight: 0.15, radius: 0.24, center: 0.54, mass: 0.28 },
+    { halfHeight: 0.14, radius: 0.21, center: 0.74, mass: 0.2 },
+    { halfHeight: 0.12, radius: 0.17, center: 0.9, mass: 0.14 },
+    { halfHeight: 0.12, radius: 0.145, center: 1.08, mass: 0.12 },
+    { halfHeight: 0.11, radius: 0.17, center: 1.26, mass: 0.12 },
+    { halfHeight: 0.12, radius: 0.14, center: 1.47, mass: 0.08 },
+    { radius: 0.06, center: 1.6, mass: 0.05 },
   ];
   for (const part of pinColliderParts) {
     const collider = part.radius && part.halfHeight
-      ? RAPIER.ColliderDesc.cylinder(part.halfHeight, part.radius)
-      : RAPIER.ColliderDesc.ball(part.radius);
+      ? RAPIER.ColliderDesc.cylinder(part.halfHeight * pinScale, part.radius * pinScale)
+      : RAPIER.ColliderDesc.ball(part.radius * pinScale);
     physicsWorld.createCollider(
       collider
-        .setTranslation(0, part.center - pinState.centerOfMassHeight, 0)
-        .setMass(part.mass)
+        .setTranslation(0, part.center * pinScale - pinState.centerOfMassHeight, 0)
+        .setMass(part.mass * PIN_MASS_SCALE)
         .setFriction(PIN_FRICTION)
         .setRestitution(PIN_RESTITUTION),
       pinBody
@@ -1608,6 +1615,7 @@ function updateMovement(deltaSeconds) {
 }
 
 let lastFrameTime = 0;
+let physicsAccumulator = 0;
 
 function animate(currentTime = 0) {
   requestAnimationFrame(animate);
@@ -1628,7 +1636,11 @@ function animate(currentTime = 0) {
   updatePinResetAnimation(deltaSeconds);
   updateBall(deltaSeconds);
   updateBallAim(deltaSeconds);
-  physicsWorld.step();
+  physicsAccumulator = Math.min(physicsAccumulator + deltaSeconds, PHYSICS_TIMESTEP * 5);
+  while (physicsAccumulator >= PHYSICS_TIMESTEP) {
+    physicsWorld.step();
+    physicsAccumulator -= PHYSICS_TIMESTEP;
+  }
   syncPhysicsToScene();
 
   if (followBallDuringRoll && isBallView && ballInPlay) {
