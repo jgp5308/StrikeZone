@@ -1100,6 +1100,12 @@ function createRightGutterCap() {
     openingFrontZ + 0.008
   );
 
+  // Scale around the lower edge so the cap grows upward without lifting off
+  // the lane surface.
+  const capHeightScale = 1.3;
+  const capBaseY = baseY - 0.025;
+  assembly.scale.y = capHeightScale;
+  assembly.position.y = capBaseY * (1 - capHeightScale);
   scene.add(assembly);
 }
 
