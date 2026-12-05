@@ -55,9 +55,10 @@ const FOUL_LINE_DEPTH_WORLD = LANE_DESIGN.foulLineDepthWorld;
 const LANE_SURFACE_LENGTH_WORLD = LANE_LENGTH_WORLD - FOUL_LINE_DEPTH_WORLD;
 const APPROACH_LENGTH_FEET = 15;
 const APPROACH_LENGTH_WORLD = APPROACH_LENGTH_FEET * WORLD_UNITS_PER_FOOT;
-const APPROACH_WIDTH_INCHES = 41.5;
-const APPROACH_WIDTH_WORLD = (APPROACH_WIDTH_INCHES / 12) * WORLD_UNITS_PER_FOOT;
-const APPROACH_BOARD_WIDTH = APPROACH_WIDTH_WORLD / BOARD_COUNT;
+const APPROACH_GUTTER_WIDTH_WORLD =
+  (LANE_DESIGN.gutterWidthInches / 12) * WORLD_UNITS_PER_FOOT;
+const APPROACH_WIDTH_WORLD = LANE_WIDTH + 2 * APPROACH_GUTTER_WIDTH_WORLD;
+const APPROACH_BOARD_WIDTH = BOARD_WIDTH;
 const APPROACH_START_Z = LANE_FRONT_Z + FOUL_LINE_DEPTH_WORLD / 2;
 const APPROACH_CENTER_Z = APPROACH_START_Z + APPROACH_LENGTH_WORLD / 2;
 const PLAYER_VIEW_HEIGHT_FEET = 4;
@@ -168,7 +169,7 @@ while (approachBoardIndex < BOARD_COUNT) {
     ]
   );
   woodVariation.position.set(
-    -APPROACH_WIDTH_WORLD / 2 + (approachBoardIndex + runLength / 2) * APPROACH_BOARD_WIDTH,
+    -LANE_WIDTH / 2 + (approachBoardIndex + runLength / 2) * APPROACH_BOARD_WIDTH,
     0.103,
     APPROACH_CENTER_Z
   );
@@ -176,6 +177,24 @@ while (approachBoardIndex < BOARD_COUNT) {
   scene.add(woodVariation);
   approachBoardIndex += runLength;
   approachRunIndex += 1;
+}
+
+for (const side of [-1, 1]) {
+  const sideWood = new THREE.Mesh(
+    new THREE.BoxGeometry(
+      APPROACH_GUTTER_WIDTH_WORLD * 0.96,
+      0.006,
+      APPROACH_LENGTH_WORLD
+    ),
+    approachWoodMaterials[side < 0 ? 0 : approachWoodRunMaterials[approachWoodRunMaterials.length - 1]]
+  );
+  sideWood.position.set(
+    side * (LANE_WIDTH / 2 + APPROACH_GUTTER_WIDTH_WORLD / 2),
+    0.103,
+    APPROACH_CENTER_Z
+  );
+  sideWood.receiveShadow = true;
+  scene.add(sideWood);
 }
 
 let laneBoardIndex = 0;
@@ -218,7 +237,7 @@ physicsWorld.createCollider(
 );
 
 function approachBoardCenter(boardNumber) {
-  return (boardNumber - (BOARD_COUNT + 1) / 2) * APPROACH_BOARD_WIDTH;
+  return (boardNumber - (BOARD_COUNT + 1) / 2) * BOARD_WIDTH;
 }
 
 const approachBoardLineMaterial = new THREE.MeshStandardMaterial({
@@ -231,7 +250,7 @@ for (let boardBoundary = 1; boardBoundary < BOARD_COUNT; boardBoundary += 1) {
     approachBoardLineMaterial
   );
   boardLine.position.set(
-    -APPROACH_WIDTH_WORLD / 2 + boardBoundary * APPROACH_BOARD_WIDTH,
+    -LANE_WIDTH / 2 + boardBoundary * APPROACH_BOARD_WIDTH,
     0.108,
     APPROACH_CENTER_Z
   );
