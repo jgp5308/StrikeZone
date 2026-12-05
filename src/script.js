@@ -803,7 +803,7 @@ function createGutter(side) {
 }
 
 const gutterRampMaterial = new THREE.MeshStandardMaterial({
-  color: 0x292b30,
+  color: 0x08090b,
   roughness: 0.78,
   metalness: 0,
   side: THREE.DoubleSide,
