@@ -1215,6 +1215,8 @@ function exitBallView() {
 
 function finishRoll() {
   ballInPlay = false;
+  if (!ballInGutter) ballPhysicsBody.setGravityScale(1, true);
+  aimControls.classList.remove("visible");
   rollElapsed = 0;
   hookDirection = 0;
   ballSpinRadiansPerSecond = 0;
@@ -1697,7 +1699,13 @@ function updateBall(deltaSeconds) {
 }
 
 function updateBallAim(deltaSeconds) {
-  if (!isBallView || ballInPlay || pinResetAnimation || isPinCameraActive) return;
+  if (
+    !isBallView ||
+    ballInPlay ||
+    resetTimer > 0 ||
+    pinResetAnimation ||
+    isPinCameraActive
+  ) return;
 
   let aimInput = 0;
   if (pressedKeys.has("arrowleft")) aimInput -= 1;
