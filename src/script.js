@@ -368,10 +368,9 @@ const GUTTER_WIDTH_INCHES = LANE_DESIGN.gutterWidthInches;
 const GUTTER_WIDTH_WORLD = (GUTTER_WIDTH_INCHES / 12) * WORLD_UNITS_PER_FOOT;
 const GUTTER_START_DROP_INCHES = LANE_DESIGN.gutterStartDropInches;
 const GUTTER_MAX_DROP_INCHES = LANE_DESIGN.gutterMaxDropInches;
-const GUTTER_ENTRY_X = LANE_WIDTH / 2 - BALL_RADIUS_WORLD * 0.5;
+// The ball may hook until its center passes the center of board 1 or 39.
+const GUTTER_ENTRY_X = LANE_WIDTH / 2 - BOARD_WIDTH / 2;
 const GUTTER_TRACK_X = LANE_WIDTH / 2 + GUTTER_WIDTH_WORLD * 0.55;
-const GUTTER_BALL_Y =
-  LANE_SURFACE_Y - (GUTTER_MAX_DROP_INCHES / 12) * WORLD_UNITS_PER_FOOT + BALL_RADIUS_WORLD;
 
 // Low lane barriers keep pins in the play area and give pin action a visible
 // surface to deflect from without narrowing the lane itself.
@@ -1103,6 +1102,7 @@ let ballInPlay = false;
 let ballInReturnChannel = false;
 let ballInGutter = false;
 let ballGutterSide = 0;
+let ballGutterTransition = 0;
 let pinResetAnimation = null;
 let shotsThisFrame = 0;
 let frameCompleteAfterRoll = false;
@@ -1164,6 +1164,7 @@ function throwBall() {
   ballInReturnChannel = false;
   ballInGutter = false;
   ballGutterSide = 0;
+  ballGutterTransition = 0;
   ballPhysicsBody.setGravityScale(0, true);
   ballInPlay = true;
   rollElapsed = 0;
@@ -1189,6 +1190,7 @@ function enterBallView() {
   ballInReturnChannel = false;
   ballInGutter = false;
   ballGutterSide = 0;
+  ballGutterTransition = 0;
   ballPhysicsBody.setGravityScale(0, true);
   launchAngle = 0;
   camera.position.set(0, BALL_FOUL_POSITION.y + 1.1, LANE_FRONT_Z + 1.4);
@@ -1268,6 +1270,7 @@ function resetBallForNextShot() {
   ballInReturnChannel = false;
   ballInGutter = false;
   ballGutterSide = 0;
+  ballGutterTransition = 0;
   ballPhysicsBody.setGravityScale(0, true);
   ballPhysicsBody.setTranslation(
     { x: BALL_FOUL_POSITION.x, y: BALL_FOUL_POSITION.y, z: BALL_FOUL_POSITION.z },
@@ -1474,6 +1477,7 @@ function resetRoll() {
   ballInReturnChannel = false;
   ballInGutter = false;
   ballGutterSide = 0;
+  ballGutterTransition = 0;
   ballPhysicsBody.setGravityScale(0, true);
   ballPhysicsBody.setTranslation(
     { x: BALL_FOUL_POSITION.x, y: BALL_FOUL_POSITION.y, z: BALL_FOUL_POSITION.z },
@@ -1532,8 +1536,21 @@ function updatePinCamera() {
 function enterGutter(side) {
   ballInGutter = true;
   ballGutterSide = side;
+  ballGutterTransition = 0;
   ballInReturnChannel = false;
   ballPhysicsBody.setGravityScale(0, true);
+}
+
+function gutterSurfaceY(x) {
+  const across = THREE.MathUtils.clamp(
+    (Math.abs(x) - LANE_WIDTH / 2) / GUTTER_WIDTH_WORLD,
+    0,
+    1
+  );
+  const depthInches =
+    GUTTER_START_DROP_INCHES +
+    (GUTTER_MAX_DROP_INCHES - GUTTER_START_DROP_INCHES) * Math.sin(Math.PI * across);
+  return LANE_SURFACE_Y - (depthInches / 12) * WORLD_UNITS_PER_FOOT + BALL_RADIUS_WORLD;
 }
 
 function arePinsSettled() {
@@ -1618,13 +1635,24 @@ function updateBall(deltaSeconds) {
     ballPhysicsBody.setGravityScale(1, true);
   }
   if (ballInGutter) {
-    // A gutter entry is permanent for this roll. Keep the ball over the
-    // gutter floor and prevent hook acceleration from steering it back.
+    // A gutter entry is permanent for this roll. Move the ball across the
+    // visible gutter slope instead of teleporting it to the gutter center.
     ballVelocity.x = 0;
+    ballGutterTransition = THREE.MathUtils.clamp(
+      ballGutterTransition + deltaSeconds * 5,
+      0,
+      1
+    );
+    const transition = THREE.MathUtils.smoothstep(ballGutterTransition, 0, 1);
+    const gutterX = THREE.MathUtils.lerp(
+      ballTranslation.x,
+      ballGutterSide * GUTTER_TRACK_X,
+      transition
+    );
     ballPhysicsBody.setTranslation(
       {
-        x: ballGutterSide * GUTTER_TRACK_X,
-        y: GUTTER_BALL_Y,
+        x: gutterX,
+        y: gutterSurfaceY(gutterX),
         z: ballTranslation.z,
       },
       true
