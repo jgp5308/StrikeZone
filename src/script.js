@@ -1281,7 +1281,7 @@ function resetBallForNextShot() {
   ballPhysicsBody.setAngvel({ x: 0, y: 0, z: 0 }, true);
 }
 
-function startPinResetAnimation() {
+function startPinResetAnimation(cameraOnPins) {
   const standingPins = pins.filter(isPinOnSpot).map((pin) => {
     const translation = pin.physicsBody.translation();
     const rotation = pin.physicsBody.rotation();
@@ -1302,11 +1302,12 @@ function startPinResetAnimation() {
     standingPins,
     fallenPins,
     fallenPinsHidden: false,
+    cameraOnPins,
     startSweepY: pinSweep.position.y,
     startSweepZ: pinSweep.position.z,
   };
-  isPinCameraActive = true;
-  updatePinCamera();
+  isPinCameraActive = cameraOnPins;
+  if (cameraOnPins) updatePinCamera();
   setRollStatus("Pinsetter resetting…");
 }
 
@@ -1384,7 +1385,7 @@ function updatePinResetAnimation(deltaSeconds) {
     setterOffset = THREE.MathUtils.lerp(setterDownOffset, 0, easedProgress);
   }
 
-  updatePinCamera();
+  if (animation.cameraOnPins) updatePinCamera();
   setPinsetterOffset(setterOffset);
   for (const { pin, translation, rotation } of animation.standingPins) {
     pin.physicsBody.setTranslation(
@@ -1463,9 +1464,10 @@ function updatePinResetAnimation(deltaSeconds) {
 
 function resetRoll() {
   if (!frameCompleteAfterRoll) {
+    const cameraOnPins = followBallDuringRoll && isPinCameraActive;
     if (isBallView && (!followBallDuringRoll || !isPinCameraActive)) exitBallView();
     followBallDuringRoll = false;
-    startPinResetAnimation();
+    startPinResetAnimation(cameraOnPins);
     return;
   }
   const resetPins = frameCompleteAfterRoll;
