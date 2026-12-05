@@ -892,7 +892,10 @@ function createGutterApproachRamp(side) {
 
 function createRightGutterCap() {
   const capStartZ = APPROACH_START_Z;
-  const capEndZ = WALL_START_Z;
+  // Let the rounded end of the cap tuck slightly beneath the side walls so
+  // the lined deck reads as one continuous surface all the way to them.
+  const capWallOverlap = 0.18;
+  const capEndZ = WALL_START_Z - capWallOverlap;
   const capLength = capStartZ - capEndZ;
   const capCenterX =
     LANE_WIDTH / 2 + GUTTER_WIDTH_WORLD + GUTTER_CAP_WIDTH_WORLD / 2;
