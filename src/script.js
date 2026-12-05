@@ -956,28 +956,6 @@ function createRightGutterCap() {
     return part;
   };
 
-  const addSemicircularStrip = (width, depth, material, x, y, z) => {
-    const radius = width / 2;
-    const shape = new THREE.Shape();
-    shape.moveTo(-radius, 0);
-    shape.lineTo(radius, 0);
-    shape.absarc(0, 0, radius, 0, Math.PI, false);
-    const geometry = new THREE.ExtrudeGeometry(shape, {
-      depth,
-      bevelEnabled: false,
-      steps: 1,
-      curveSegments: 16,
-    });
-    geometry.translate(0, 0, -depth / 2);
-    const part = new THREE.Mesh(geometry, material);
-    part.position.set(x, y, z);
-    part.castShadow = true;
-    part.receiveShadow = true;
-    assembly.add(part);
-    capMiddleParts.push(part);
-    return part;
-  };
-
   const railWidth = 0.055;
   const centerRubberWidth = GUTTER_CAP_WIDTH_WORLD * 0.58;
   const panelWidth = (GUTTER_CAP_WIDTH_WORLD - centerRubberWidth - railWidth * 2) / 2;
@@ -1012,8 +990,9 @@ function createRightGutterCap() {
     deckY,
     capCenterZ
   );
-  addSemicircularStrip(
+  addBox(
     centerRubberWidth,
+    0.022,
     capLength - 0.04,
     returnRubberMaterial,
     capCenterX,
