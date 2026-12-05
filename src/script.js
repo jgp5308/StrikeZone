@@ -809,10 +809,30 @@ const gutterRampMaterial = new THREE.MeshStandardMaterial({
   metalness: 0,
   side: THREE.DoubleSide,
 });
-const gutterCapMaterial = new THREE.MeshStandardMaterial({
-  color: 0x777a7d,
-  roughness: 0.84,
+const returnBaseMaterial = new THREE.MeshStandardMaterial({
+  color: 0x555a60,
+  roughness: 0.72,
+  metalness: 0.52,
+});
+const returnPanelMaterial = new THREE.MeshStandardMaterial({
+  color: 0x85898d,
+  roughness: 0.62,
+  metalness: 0.62,
+});
+const returnRailMaterial = new THREE.MeshStandardMaterial({
+  color: 0x171a1d,
+  roughness: 0.44,
+  metalness: 0.34,
+});
+const returnRubberMaterial = new THREE.MeshStandardMaterial({
+  color: 0x08090a,
+  roughness: 0.9,
   metalness: 0,
+});
+const returnBoltMaterial = new THREE.MeshStandardMaterial({
+  color: 0xa1a6aa,
+  roughness: 0.38,
+  metalness: 0.82,
 });
 
 function createGutterApproachRamp(side) {
@@ -874,19 +894,170 @@ function createRightGutterCap() {
   const capStartZ = APPROACH_START_Z;
   const capEndZ = WALL_START_Z;
   const capLength = capStartZ - capEndZ;
-  const cap = new THREE.Mesh(
-    new THREE.BoxGeometry(GUTTER_CAP_WIDTH_WORLD, 0.045, capLength),
-    gutterCapMaterial
+  const capCenterX =
+    LANE_WIDTH / 2 + GUTTER_WIDTH_WORLD + GUTTER_CAP_WIDTH_WORLD / 2;
+  const capCenterZ = (capStartZ + capEndZ) / 2;
+  const assembly = new THREE.Group();
+  assembly.name = "gutterCap";
+
+  const addBox = (width, height, depth, material, x, y, z) => {
+    const part = new THREE.Mesh(
+      new THREE.BoxGeometry(width, height, depth),
+      material
+    );
+    part.position.set(x, y, z);
+    part.castShadow = true;
+    part.receiveShadow = true;
+    assembly.add(part);
+    return part;
+  };
+
+  const railWidth = 0.055;
+  const centerRubberWidth = GUTTER_CAP_WIDTH_WORLD * 0.58;
+  const panelWidth = (GUTTER_CAP_WIDTH_WORLD - centerRubberWidth - railWidth * 2) / 2;
+  const baseY = LANE_SURFACE_Y + 0.02;
+  const deckY = LANE_SURFACE_Y + 0.065;
+
+  addBox(
+    GUTTER_CAP_WIDTH_WORLD,
+    0.05,
+    capLength,
+    returnBaseMaterial,
+    capCenterX,
+    baseY,
+    capCenterZ
   );
-  cap.name = "gutterCap";
-  cap.position.set(
-    LANE_WIDTH / 2 + GUTTER_WIDTH_WORLD + GUTTER_CAP_WIDTH_WORLD / 2,
-    LANE_SURFACE_Y + 0.02,
-    (capStartZ + capEndZ) / 2
+  addBox(
+    panelWidth,
+    0.018,
+    capLength - 0.04,
+    returnPanelMaterial,
+    capCenterX - centerRubberWidth / 2 - railWidth - panelWidth / 2,
+    deckY,
+    capCenterZ
   );
-  cap.castShadow = true;
-  cap.receiveShadow = true;
-  scene.add(cap);
+  addBox(
+    panelWidth,
+    0.018,
+    capLength - 0.04,
+    returnPanelMaterial,
+    capCenterX + centerRubberWidth / 2 + railWidth + panelWidth / 2,
+    deckY,
+    capCenterZ
+  );
+  addBox(
+    centerRubberWidth,
+    0.022,
+    capLength - 0.04,
+    returnRubberMaterial,
+    capCenterX,
+    deckY + 0.012,
+    capCenterZ
+  );
+
+  const railY = LANE_SURFACE_Y + 0.105;
+  for (const railX of [
+    capCenterX - GUTTER_CAP_WIDTH_WORLD / 2 + railWidth / 2,
+    capCenterX + GUTTER_CAP_WIDTH_WORLD / 2 - railWidth / 2,
+  ]) {
+    addBox(railWidth, 0.085, capLength, returnRailMaterial, railX, railY, capCenterZ);
+  }
+
+  const seamDepth = 0.018;
+  const seamHeight = 0.024;
+  const seamStartZ = capEndZ + 0.55;
+  const seamSpacing = 0.95;
+  for (let seamZ = seamStartZ; seamZ < capStartZ - 0.35; seamZ += seamSpacing) {
+    addBox(
+      GUTTER_CAP_WIDTH_WORLD - railWidth * 2,
+      seamHeight,
+      seamDepth,
+      returnRailMaterial,
+      capCenterX,
+      deckY + 0.018,
+      seamZ
+    );
+    for (const boltX of [
+      capCenterX - GUTTER_CAP_WIDTH_WORLD / 2 + railWidth * 1.45,
+      capCenterX + GUTTER_CAP_WIDTH_WORLD / 2 - railWidth * 1.45,
+    ]) {
+      const bolt = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.018, 0.018, 0.008, 8),
+        returnBoltMaterial
+      );
+      bolt.position.set(boltX, deckY + 0.034, seamZ);
+      bolt.castShadow = true;
+      bolt.receiveShadow = true;
+      assembly.add(bolt);
+    }
+  }
+
+  const housingDepth = 0.52;
+  const housingWidth = GUTTER_CAP_WIDTH_WORLD * 1.12;
+  const housingHeight = 0.25;
+  const housingCenterZ = capStartZ + housingDepth * 0.34;
+  const housingY = LANE_SURFACE_Y + housingHeight / 2;
+  addBox(
+    housingWidth,
+    housingHeight,
+    housingDepth,
+    returnRailMaterial,
+    capCenterX,
+    housingY,
+    housingCenterZ
+  );
+  addBox(
+    housingWidth * 0.86,
+    0.035,
+    housingDepth * 0.76,
+    returnPanelMaterial,
+    capCenterX,
+    housingY + housingHeight / 2 + 0.018,
+    housingCenterZ - 0.015
+  );
+
+  const openingWidth = housingWidth * 0.55;
+  const openingHeight = 0.12;
+  const openingFrontZ = housingCenterZ + housingDepth / 2 + 0.012;
+  addBox(
+    openingWidth,
+    openingHeight,
+    0.018,
+    returnRubberMaterial,
+    capCenterX,
+    LANE_SURFACE_Y + 0.13,
+    openingFrontZ
+  );
+  const frameThickness = 0.035;
+  addBox(
+    frameThickness,
+    openingHeight + frameThickness * 2,
+    0.03,
+    returnPanelMaterial,
+    capCenterX - openingWidth / 2 - frameThickness / 2,
+    LANE_SURFACE_Y + 0.13,
+    openingFrontZ + 0.008
+  );
+  addBox(
+    frameThickness,
+    openingHeight + frameThickness * 2,
+    0.03,
+    returnPanelMaterial,
+    capCenterX + openingWidth / 2 + frameThickness / 2,
+    LANE_SURFACE_Y + 0.13,
+    openingFrontZ + 0.008
+  );
+  addBox(
+    openingWidth + frameThickness * 2,
+    frameThickness,
+    0.03,
+    returnPanelMaterial,
+    capCenterX,
+    LANE_SURFACE_Y + 0.13 + openingHeight / 2 + frameThickness / 2,
+    openingFrontZ + 0.008
+  );
+
+  scene.add(assembly);
 }
 
 createGutter(-1);
