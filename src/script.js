@@ -1308,6 +1308,7 @@ function startPinResetAnimation(cameraOnPins) {
   };
   isPinCameraActive = cameraOnPins;
   if (cameraOnPins) updatePinCamera();
+  aimControls.classList.remove("visible");
   setRollStatus("Pinsetter resetting…");
 }
 
@@ -1844,9 +1845,9 @@ function animate(currentTime = 0) {
       }
     }
   }
-  updatePinResetAnimation(deltaSeconds);
   updateBall(deltaSeconds);
   updateBallAim(deltaSeconds);
+  updatePinResetAnimation(deltaSeconds);
   physicsAccumulator = Math.min(physicsAccumulator + deltaSeconds, PHYSICS_TIMESTEP * 5);
   while (physicsAccumulator >= PHYSICS_TIMESTEP) {
     physicsWorld.step();
