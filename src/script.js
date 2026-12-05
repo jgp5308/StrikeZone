@@ -136,11 +136,31 @@ scene.add(foulLine);
 
 const approach = new THREE.Mesh(
   new THREE.BoxGeometry(APPROACH_WIDTH_WORLD, 0.2, APPROACH_LENGTH_WORLD),
-  new THREE.MeshStandardMaterial({ color: 0xb8794b, roughness: 0.5 })
+  new THREE.MeshStandardMaterial({ color: 0xc68b52, roughness: 0.45 })
 );
 approach.position.set(0, 0, APPROACH_CENTER_Z);
 approach.receiveShadow = true;
 scene.add(approach);
+
+const approachWoodMaterials = [
+  new THREE.MeshStandardMaterial({ color: 0xbc804b, roughness: 0.48 }),
+  new THREE.MeshStandardMaterial({ color: 0xd09258, roughness: 0.44 }),
+  new THREE.MeshStandardMaterial({ color: 0xc3874e, roughness: 0.46 }),
+  new THREE.MeshStandardMaterial({ color: 0xce8f55, roughness: 0.45 }),
+];
+for (let boardIndex = 0; boardIndex < BOARD_COUNT; boardIndex += 1) {
+  const woodVariation = new THREE.Mesh(
+    new THREE.BoxGeometry(APPROACH_BOARD_WIDTH * 0.96, 0.006, APPROACH_LENGTH_WORLD),
+    approachWoodMaterials[boardIndex % approachWoodMaterials.length]
+  );
+  woodVariation.position.set(
+    -APPROACH_WIDTH_WORLD / 2 + (boardIndex + 0.5) * APPROACH_BOARD_WIDTH,
+    0.103,
+    APPROACH_CENTER_Z
+  );
+  woodVariation.receiveShadow = true;
+  scene.add(woodVariation);
+}
 
 const approachPhysicsBody = physicsWorld.createRigidBody(
   RAPIER.RigidBodyDesc.fixed().setTranslation(0, 0, APPROACH_CENTER_Z)
