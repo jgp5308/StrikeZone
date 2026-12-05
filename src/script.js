@@ -900,9 +900,48 @@ function createRightGutterCap() {
   const assembly = new THREE.Group();
   assembly.name = "gutterCap";
 
+  const createRoundedBoxGeometry = (width, height, depth, radius) => {
+    const cornerRadius = Math.min(
+      radius,
+      width / 2 - 0.001,
+      height / 2 - 0.001
+    );
+    const shape = new THREE.Shape();
+    const left = -width / 2;
+    const right = width / 2;
+    const bottom = -height / 2;
+    const top = height / 2;
+    shape.moveTo(left + cornerRadius, bottom);
+    shape.lineTo(right - cornerRadius, bottom);
+    shape.quadraticCurveTo(right, bottom, right, bottom + cornerRadius);
+    shape.lineTo(right, top - cornerRadius);
+    shape.quadraticCurveTo(right, top, right - cornerRadius, top);
+    shape.lineTo(left + cornerRadius, top);
+    shape.quadraticCurveTo(left, top, left, top - cornerRadius);
+    shape.lineTo(left, bottom + cornerRadius);
+    shape.quadraticCurveTo(left, bottom, left + cornerRadius, bottom);
+
+    const geometry = new THREE.ExtrudeGeometry(shape, {
+      depth,
+      bevelEnabled: true,
+      bevelSegments: 3,
+      bevelSize: cornerRadius * 0.55,
+      bevelThickness: cornerRadius * 0.55,
+      curveSegments: 4,
+      steps: 1,
+    });
+    geometry.translate(0, 0, -depth / 2);
+    return geometry;
+  };
+
   const addBox = (width, height, depth, material, x, y, z) => {
     const part = new THREE.Mesh(
-      new THREE.BoxGeometry(width, height, depth),
+      createRoundedBoxGeometry(
+        width,
+        height,
+        depth,
+        Math.min(width, height, depth) * 0.3
+      ),
       material
     );
     part.position.set(x, y, z);
