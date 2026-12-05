@@ -84,7 +84,7 @@ const BALL_FRICTION = 0.35;
 const BALL_RESTITUTION = 0.08;
 const PIN_FRICTION = 0.48;
 const PIN_RESTITUTION = 0.12;
-const LANE_WOOD_BASE_COLOR = 0xd4b16a;
+const LANE_WOOD_BASE_COLOR = 0xc2a06b;
 const BALL_START_POSITION = new THREE.Vector3(0, LANE_SURFACE_Y + BALL_RADIUS_WORLD, 5.5);
 const BALL_FOUL_POSITION = new THREE.Vector3(
   0,
@@ -144,12 +144,12 @@ approach.receiveShadow = true;
 scene.add(approach);
 
 const approachWoodMaterials = [
-  new THREE.MeshStandardMaterial({ color: 0xc29a56, roughness: 0.5 }),
-  new THREE.MeshStandardMaterial({ color: 0xe0c47e, roughness: 0.46 }),
-  new THREE.MeshStandardMaterial({ color: 0xcca661, roughness: 0.48 }),
-  new THREE.MeshStandardMaterial({ color: 0xdab976, roughness: 0.47 }),
-  new THREE.MeshStandardMaterial({ color: 0xb98c49, roughness: 0.52 }),
-  new THREE.MeshStandardMaterial({ color: 0xd6ad65, roughness: 0.49 }),
+  new THREE.MeshStandardMaterial({ color: 0xb99764, roughness: 0.5 }),
+  new THREE.MeshStandardMaterial({ color: 0xc8a771, roughness: 0.49 }),
+  new THREE.MeshStandardMaterial({ color: 0xbea06b, roughness: 0.5 }),
+  new THREE.MeshStandardMaterial({ color: 0xcaae78, roughness: 0.49 }),
+  new THREE.MeshStandardMaterial({ color: 0xb3905b, roughness: 0.52 }),
+  new THREE.MeshStandardMaterial({ color: 0xc5a36d, roughness: 0.5 }),
 ];
 const approachWoodRunLengths = [2, 1, 1, 2, 1, 2, 1, 1, 2, 1];
 const approachWoodRunMaterials = [0, 1, 2, 0, 3, 1, 4, 2, 0, 5];
@@ -197,8 +197,8 @@ function approachBoardCenter(boardNumber) {
 }
 
 const approachBoardLineMaterial = new THREE.MeshStandardMaterial({
-  color: 0x9b673d,
-  roughness: 0.8,
+  color: 0xa77e50,
+  roughness: 0.82,
 });
 for (let boardBoundary = 1; boardBoundary < BOARD_COUNT; boardBoundary += 1) {
   const boardLine = new THREE.Mesh(
@@ -242,8 +242,8 @@ for (const distanceFeet of approachDotDistancesFeet) {
 }
 
 const boardLineMaterial = new THREE.MeshStandardMaterial({
-  color: 0x9b673d,
-  roughness: 0.8,
+  color: 0xa77e50,
+  roughness: 0.82,
 });
 
 for (let boardBoundary = 1; boardBoundary < BOARD_COUNT; boardBoundary += 1) {
