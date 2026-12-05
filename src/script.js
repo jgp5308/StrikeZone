@@ -178,6 +178,31 @@ while (approachBoardIndex < BOARD_COUNT) {
   approachRunIndex += 1;
 }
 
+let laneBoardIndex = 0;
+let laneRunIndex = 0;
+while (laneBoardIndex < BOARD_COUNT) {
+  const runLength = Math.min(
+    approachWoodRunLengths[laneRunIndex % approachWoodRunLengths.length],
+    BOARD_COUNT - laneBoardIndex
+  );
+  const runWidth = runLength * BOARD_WIDTH;
+  const woodContinuation = new THREE.Mesh(
+    new THREE.BoxGeometry(runWidth * 0.96, 0.006, LANE_SURFACE_LENGTH_WORLD),
+    approachWoodMaterials[
+      approachWoodRunMaterials[laneRunIndex % approachWoodRunMaterials.length]
+    ]
+  );
+  woodContinuation.position.set(
+    -LANE_WIDTH / 2 + (laneBoardIndex + runLength / 2) * BOARD_WIDTH,
+    0.103,
+    lane.position.z
+  );
+  woodContinuation.receiveShadow = true;
+  scene.add(woodContinuation);
+  laneBoardIndex += runLength;
+  laneRunIndex += 1;
+}
+
 const approachPhysicsBody = physicsWorld.createRigidBody(
   RAPIER.RigidBodyDesc.fixed().setTranslation(0, 0, APPROACH_CENTER_Z)
 );
