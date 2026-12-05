@@ -811,27 +811,45 @@ const gutterRampMaterial = new THREE.MeshStandardMaterial({
 
 function createGutterApproachRamp(side) {
   const innerX = side * (LANE_WIDTH / 2);
-  const outerX = innerX + side * GUTTER_WIDTH_WORLD;
-  const topY = LANE_SURFACE_Y + 0.002;
-  const bottomY =
-    LANE_SURFACE_Y - (GUTTER_MAX_DROP_INCHES / 12) * WORLD_UNITS_PER_FOOT;
   const startZ = APPROACH_START_Z - GUTTER_RAMP_LENGTH_WORLD;
   const endZ = APPROACH_START_Z;
-  const positions = [
-    innerX, topY, endZ,
-    innerX, bottomY, startZ,
-    innerX, topY, startZ,
-    outerX, topY, endZ,
-    outerX, bottomY, startZ,
-    outerX, topY, startZ,
-  ];
-  const indices = [
-    0, 1, 2,
-    3, 5, 4,
-    0, 3, 4, 0, 4, 1,
-    1, 4, 5, 1, 5, 2,
-    2, 5, 3, 2, 3, 0,
-  ];
+  const rampLengthSegments = 6;
+  const positions = [];
+  const indices = [];
+  for (let lengthIndex = 0; lengthIndex <= rampLengthSegments; lengthIndex += 1) {
+    const progress = lengthIndex / rampLengthSegments;
+    const z = THREE.MathUtils.lerp(endZ, startZ, progress);
+    for (
+      let crossSectionIndex = 0;
+      crossSectionIndex <= gutterCrossSectionSegments;
+      crossSectionIndex += 1
+    ) {
+      const across = crossSectionIndex / gutterCrossSectionSegments;
+      const gutterDepthInches =
+        GUTTER_START_DROP_INCHES +
+        (GUTTER_MAX_DROP_INCHES - GUTTER_START_DROP_INCHES) *
+          Math.sin(Math.PI * across);
+      const y =
+        LANE_SURFACE_Y -
+        (gutterDepthInches * progress / 12) * WORLD_UNITS_PER_FOOT +
+        0.002;
+      const x = innerX + side * across * GUTTER_WIDTH_WORLD;
+      positions.push(x, y, z);
+    }
+  }
+  for (let lengthIndex = 0; lengthIndex < rampLengthSegments; lengthIndex += 1) {
+    for (
+      let crossSectionIndex = 0;
+      crossSectionIndex < gutterCrossSectionSegments;
+      crossSectionIndex += 1
+    ) {
+      const current =
+        lengthIndex * (gutterCrossSectionSegments + 1) + crossSectionIndex;
+      const nextRow = current + gutterCrossSectionSegments + 1;
+      indices.push(current, nextRow, current + 1);
+      indices.push(current + 1, nextRow, nextRow + 1);
+    }
+  }
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute(
     "position",
