@@ -55,8 +55,8 @@ const FOUL_LINE_DEPTH_WORLD = LANE_DESIGN.foulLineDepthWorld;
 const LANE_SURFACE_LENGTH_WORLD = LANE_LENGTH_WORLD - FOUL_LINE_DEPTH_WORLD;
 const APPROACH_LENGTH_FEET = 15;
 const APPROACH_LENGTH_WORLD = APPROACH_LENGTH_FEET * WORLD_UNITS_PER_FOOT;
-const APPROACH_GUTTER_WIDTH_WORLD =
-  (LANE_DESIGN.gutterWidthInches / 12) * WORLD_UNITS_PER_FOOT;
+const APPROACH_SIDE_BOARD_COUNT = 9;
+const APPROACH_GUTTER_WIDTH_WORLD = APPROACH_SIDE_BOARD_COUNT * BOARD_WIDTH;
 const APPROACH_WIDTH_WORLD = LANE_WIDTH + 2 * APPROACH_GUTTER_WIDTH_WORLD;
 const APPROACH_BOARD_WIDTH = BOARD_WIDTH;
 const APPROACH_START_Z = LANE_FRONT_Z + FOUL_LINE_DEPTH_WORLD / 2;
@@ -179,22 +179,22 @@ while (approachBoardIndex < BOARD_COUNT) {
   approachRunIndex += 1;
 }
 
+const approachSideMaterialSequence = [0, 1, 1, 2, 0, 3, 3, 1, 4];
 for (const side of [-1, 1]) {
-  const sideWood = new THREE.Mesh(
-    new THREE.BoxGeometry(
-      APPROACH_GUTTER_WIDTH_WORLD * 0.96,
-      0.006,
-      APPROACH_LENGTH_WORLD
-    ),
-    approachWoodMaterials[side < 0 ? 0 : approachWoodRunMaterials[approachWoodRunMaterials.length - 1]]
-  );
-  sideWood.position.set(
-    side * (LANE_WIDTH / 2 + APPROACH_GUTTER_WIDTH_WORLD / 2),
-    0.103,
-    APPROACH_CENTER_Z
-  );
-  sideWood.receiveShadow = true;
-  scene.add(sideWood);
+  for (let boardIndex = 0; boardIndex < APPROACH_SIDE_BOARD_COUNT; boardIndex += 1) {
+    const sideWood = new THREE.Mesh(
+      new THREE.BoxGeometry(BOARD_WIDTH * 0.96, 0.006, APPROACH_LENGTH_WORLD),
+      approachWoodMaterials[approachSideMaterialSequence[boardIndex]]
+    );
+    const distanceFromLaneEdge = (boardIndex + 0.5) * BOARD_WIDTH;
+    sideWood.position.set(
+      side * (LANE_WIDTH / 2 + distanceFromLaneEdge),
+      0.103,
+      APPROACH_CENTER_Z
+    );
+    sideWood.receiveShadow = true;
+    scene.add(sideWood);
+  }
 }
 
 let laneBoardIndex = 0;
