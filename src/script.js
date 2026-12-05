@@ -412,6 +412,9 @@ const GUTTER_MAX_DROP_INCHES = LANE_DESIGN.gutterMaxDropInches;
 const GUTTER_RAMP_WIDTH_INCHES = 3;
 const GUTTER_RAMP_LENGTH_WORLD =
   (GUTTER_RAMP_WIDTH_INCHES / 12) * WORLD_UNITS_PER_FOOT;
+const GUTTER_CAP_WIDTH_INCHES = 3.5;
+const GUTTER_CAP_WIDTH_WORLD =
+  (GUTTER_CAP_WIDTH_INCHES / 12) * WORLD_UNITS_PER_FOOT;
 // The ball may hook until its center passes the center of board 1 or 39.
 const GUTTER_ENTRY_X = LANE_WIDTH / 2 - BOARD_WIDTH / 2;
 const GUTTER_TRACK_X = LANE_WIDTH / 2 + GUTTER_WIDTH_WORLD * 0.55;
@@ -808,6 +811,11 @@ const gutterRampMaterial = new THREE.MeshStandardMaterial({
   metalness: 0,
   side: THREE.DoubleSide,
 });
+const gutterCapMaterial = new THREE.MeshStandardMaterial({
+  color: 0x777a7d,
+  roughness: 0.84,
+  metalness: 0,
+});
 
 function createGutterApproachRamp(side) {
   const innerX = side * (LANE_WIDTH / 2);
@@ -864,10 +872,30 @@ function createGutterApproachRamp(side) {
   scene.add(ramp);
 }
 
+function createRightGutterCap() {
+  const capStartZ = APPROACH_START_Z;
+  const capEndZ = WALL_START_Z;
+  const capLength = capStartZ - capEndZ;
+  const cap = new THREE.Mesh(
+    new THREE.BoxGeometry(GUTTER_CAP_WIDTH_WORLD, 0.045, capLength),
+    gutterCapMaterial
+  );
+  cap.name = "gutterCap";
+  cap.position.set(
+    LANE_WIDTH / 2 + GUTTER_CAP_WIDTH_WORLD / 2 + 0.01,
+    LANE_SURFACE_Y + 0.02,
+    (capStartZ + capEndZ) / 2
+  );
+  cap.castShadow = true;
+  cap.receiveShadow = true;
+  scene.add(cap);
+}
+
 createGutter(-1);
 createGutter(1);
 createGutterApproachRamp(-1);
 createGutterApproachRamp(1);
+createRightGutterCap();
 
 const pins = [];
 
