@@ -9,7 +9,8 @@ export const LANE_DESIGN = Object.freeze({
   ballDiameterInches: 8.59,
   gutterWidthInches: 9.25,
   gutterStartDropInches: 0.5,
-  gutterMaxDropInches: 3.5,
+  // A shallower center keeps the gutter rounded instead of forming a deep V.
+  gutterMaxDropInches: 2.25,
   targetBoardNumbers: [5, 10, 15, 20, 25, 30, 35],
   arrowDistancesFeet: [
     12,
