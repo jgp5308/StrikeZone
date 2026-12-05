@@ -825,7 +825,7 @@ const returnRailMaterial = new THREE.MeshStandardMaterial({
   metalness: 0.34,
 });
 const returnRubberMaterial = new THREE.MeshStandardMaterial({
-  color: 0x08090a,
+  color: 0x050505,
   roughness: 0.9,
   metalness: 0,
 });
