@@ -278,29 +278,32 @@ const approachDotMaterial = new THREE.MeshStandardMaterial({
   color: 0xf1e2ba,
   roughness: 0.55,
 });
-const approachDotBoards = [5, 10, 15, 20, 25, 30, 35];
-const approachDotDistancesFeet = [12, 15];
-for (const distanceFeet of approachDotDistancesFeet) {
-  for (const boardNumber of approachDotBoards) {
-    const isCenterDot = boardNumber === 20;
-    const dot = new THREE.Mesh(
-      new THREE.CylinderGeometry(
-        isCenterDot ? 0.075 : 0.055,
-        isCenterDot ? 0.075 : 0.055,
-        0.012,
-        24
-      ),
-      approachDotMaterial
-    );
-    dot.position.set(
-      approachBoardCenter(boardNumber),
-      0.112,
-      LANE_FRONT_Z + distanceFeet * WORLD_UNITS_PER_FOOT
-    );
-    dot.receiveShadow = true;
-    scene.add(dot);
+const approachDotBoards = LANE_TEMPLATE.approachDots.boardNumbers;
+const approachDotDistancesFeet = LANE_TEMPLATE.approachDots.distanceFeet;
+function addApproachDots(centerX = 0) {
+  for (const distanceFeet of approachDotDistancesFeet) {
+    for (const boardNumber of approachDotBoards) {
+      const isCenterDot = boardNumber === 20;
+      const dot = new THREE.Mesh(
+        new THREE.CylinderGeometry(
+          isCenterDot ? 0.075 : 0.055,
+          isCenterDot ? 0.075 : 0.055,
+          0.012,
+          24
+        ),
+        approachDotMaterial
+      );
+      dot.position.set(
+        centerX + approachBoardCenter(boardNumber),
+        0.112,
+        LANE_FRONT_Z + distanceFeet * WORLD_UNITS_PER_FOOT
+      );
+      dot.receiveShadow = true;
+      scene.add(dot);
+    }
   }
 }
+addApproachDots();
 
 const boardLineMaterial = new THREE.MeshStandardMaterial({
   color: 0xa77e50,
@@ -497,7 +500,7 @@ const darkBrownMaterial = new THREE.MeshStandardMaterial({
 });
 const brownSectionLengthFeet = 3;
 
-function addBrownSections(boardNumbers, startFeet) {
+function addBrownSections(boardNumbers, startFeet, centerX = 0) {
   const sectionCenterZ =
     LANE_FRONT_Z - (startFeet + brownSectionLengthFeet / 2) * WORLD_UNITS_PER_FOOT;
 
@@ -510,7 +513,7 @@ function addBrownSections(boardNumbers, startFeet) {
       ),
       darkBrownMaterial
     );
-    brownSection.position.set(boardCenter(boardNumber), 0.12, sectionCenterZ);
+    brownSection.position.set(centerX + boardCenter(boardNumber), 0.12, sectionCenterZ);
     brownSection.receiveShadow = true;
     scene.add(brownSection);
   }
@@ -1388,6 +1391,10 @@ createGutter(1);
 createGutterApproachRamp(-1);
 createGutterApproachRamp(1);
 createAdjacentLaneVisual(SECOND_LANE_CENTER_X);
+addApproachDots(SECOND_LANE_CENTER_X);
+for (const section of LANE_DESIGN.brownSections) {
+  addBrownSections(section.boards, section.startFeet, SECOND_LANE_CENTER_X);
+}
 createGutter(-1, SECOND_LANE_CENTER_X);
 createGutter(1, SECOND_LANE_CENTER_X);
 createGutterApproachRamp(-1, SECOND_LANE_CENTER_X);

@@ -71,6 +71,10 @@ export const LANE_TEMPLATE = Object.freeze({
     targetBoardNumbers: LANE_DESIGN.targetBoardNumbers,
     distanceFeet: LANE_DESIGN.arrowDistancesFeet,
   },
+  approachDots: {
+    boardNumbers: [5, 10, 15, 20, 25, 30, 35],
+    distanceFeet: [12, 15],
+  },
   walls: {
     height: 1.25,
     thickness: 0.14,
