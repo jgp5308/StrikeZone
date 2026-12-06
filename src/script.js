@@ -1169,13 +1169,24 @@ function createFoulLineSensorHousing({
     return part;
   };
 
-  // The red end-to-end light band is taller so it reads clearly from both
-  // sides of the sensor.
-  const redHeight = 0.15;
   const bodyHeight = 0.142;
   const bodyY = bodyHeight / 2;
   addPart(width, bodyHeight, depth, foulSensorBodyMaterial, bodyY, 0, 0.045);
-  addPart(width * 1.015, redHeight, depth * 0.92, foulSensorRedMaterial, redHeight / 2, 0);
+
+  const redPanelHeight = bodyHeight / 4;
+  const redPanelWidth = width * 0.18;
+  const redPanelX = width / 2 - redPanelWidth / 2;
+  for (const panelX of [-redPanelX, redPanelX]) {
+    addPart(
+      redPanelWidth,
+      redPanelHeight,
+      depth * 0.78,
+      foulSensorRedMaterial,
+      bodyHeight / 2,
+      0,
+      0.001
+    ).position.x = panelX;
+  }
 
   const raisedWidth = width * 0.38;
   const raisedHeight = 0.006;
