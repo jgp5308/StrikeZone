@@ -1174,17 +1174,18 @@ function createFoulLineSensorHousing({
   addPart(width, bodyHeight, depth, foulSensorBodyMaterial, bodyY, 0, 0.045);
 
   const redPanelHeight = bodyHeight / 3;
-  const redPanelWidth = width * 0.2;
-  const redPanelDepth = 0.008;
-  const redPanelX = width / 2 - redPanelWidth / 2 - 0.01;
+  const redPanelThickness = 0.02;
+  const redPanelDepth = depth * 0.82;
+  const redPanelY = redPanelHeight / 2 + 0.008;
+  const redPanelX = width / 2 + redPanelThickness / 2 - 0.001;
   for (const panelX of [-redPanelX, redPanelX]) {
     addPart(
-      redPanelWidth,
+      redPanelThickness,
       redPanelHeight,
       redPanelDepth,
       foulSensorRedMaterial,
-      bodyHeight / 2,
-      depth / 2 + redPanelDepth / 2 + 0.002,
+      redPanelY,
+      0,
       0.001
     ).position.x = panelX;
   }
