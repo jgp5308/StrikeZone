@@ -1144,13 +1144,21 @@ function createFoulLineSensorHousing({
     return geometry;
   };
 
-  const addPart = (partWidth, partHeight, partDepth, material, y, partZ) => {
+  const addPart = (
+    partWidth,
+    partHeight,
+    partDepth,
+    material,
+    y,
+    partZ,
+    cornerRadius = Math.min(partWidth, partHeight, partDepth) * 0.28
+  ) => {
     const part = new THREE.Mesh(
       createRoundedBoxGeometry(
         partWidth,
         partHeight,
         partDepth,
-        Math.min(partWidth, partHeight, partDepth) * 0.28
+        cornerRadius
       ),
       material
     );
@@ -1162,17 +1170,17 @@ function createFoulLineSensorHousing({
   };
 
   const redHeight = 0.026;
-  const bodyHeight = 0.072;
-  const bodyY = redHeight + bodyHeight / 2 + 0.004;
+  const bodyHeight = 0.142;
+  const bodyY = bodyHeight / 2;
+  addPart(width, bodyHeight, depth, foulSensorBodyMaterial, bodyY, 0, 0.045);
   addPart(width * 1.015, redHeight, depth * 0.92, foulSensorRedMaterial, redHeight / 2, 0);
-  addPart(width, bodyHeight, depth, foulSensorBodyMaterial, bodyY, 0);
 
   const raisedWidth = width * 0.38;
-  const raisedHeight = 0.026;
-  const topY = redHeight + bodyHeight + raisedHeight / 2 + 0.012;
+  const raisedHeight = 0.006;
+  const topY = bodyHeight - raisedHeight / 2;
   addPart(raisedWidth, raisedHeight, depth * 0.58, foulSensorTopMaterial, topY, -0.012);
 
-  const detailY = redHeight + bodyHeight + raisedHeight + 0.015;
+  const detailY = bodyHeight - 0.001;
   addPart(width * 0.16, 0.006, depth * 0.08, foulSensorDetailMaterial, detailY, -0.04);
   addPart(width * 0.16, 0.006, depth * 0.08, foulSensorDetailMaterial, detailY, 0.04);
 
