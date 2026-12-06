@@ -1057,7 +1057,7 @@ function createRightGutterCap() {
   const housingHeight = 0.25;
   const housingCenterZ = capStartZ + housingDepth * 0.34;
   const housingY = LANE_SURFACE_Y + housingHeight / 2 + capLift;
-  addBox(
+  const foulLineLight = addBox(
     housingWidth,
     housingHeight,
     housingDepth,
@@ -1066,6 +1066,7 @@ function createRightGutterCap() {
     housingY,
     housingCenterZ
   );
+  foulLineLight.name = "foul line light";
   addBox(
     housingWidth * 0.86,
     0.035,
