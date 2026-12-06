@@ -323,7 +323,7 @@ for (let boardBoundary = 1; boardBoundary < BOARD_COUNT; boardBoundary += 1) {
   scene.add(boardLine);
 }
 
-function createAdjacentLaneVisual(centerX) {
+function createAdjacentLaneVisual(centerX, laneIndex = 1) {
   const adjacentLane = new THREE.Mesh(
     new THREE.BoxGeometry(LANE_WIDTH, 0.2, LANE_SURFACE_LENGTH_WORLD),
     lane.material.clone()
@@ -483,6 +483,17 @@ function createAdjacentLaneVisual(centerX) {
     clone.position.x += centerX;
     scene.add(clone);
   }
+
+  const adjacentOverhead = overheadRectangle.clone();
+  adjacentOverhead.position.x += centerX;
+  scene.add(adjacentOverhead);
+  for (const light of shotLights) {
+    const adjacentLight = light.clone();
+    adjacentLight.material = light.material.clone();
+    adjacentLight.position.x += centerX;
+    scene.add(adjacentLight);
+  }
+  createLaneNumber(laneIndex, centerX);
 }
 
 function boardCenter(boardNumber) {
@@ -748,7 +759,7 @@ function updateShotLights() {
   });
 }
 
-function createLaneNumber(laneIndex) {
+function createLaneNumber(laneIndex, centerX = 0) {
   const canvas = document.createElement("canvas");
   canvas.width = 128;
   canvas.height = 128;
@@ -775,7 +786,7 @@ function createLaneNumber(laneIndex) {
     })
   );
   laneNumber.position.set(
-    -WALL_OUTER_EDGE_X + 0.25,
+    centerX - WALL_OUTER_EDGE_X + 0.25,
     overheadRectangle.position.y,
     overheadRectangle.position.z + 0.081
   );
