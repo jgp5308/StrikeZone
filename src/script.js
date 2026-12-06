@@ -1522,6 +1522,14 @@ for (let row = 0; row < 4; row += 1) {
   }
 }
 
+// The adjacent lane mirrors the current pin formation visually. Its pins are
+// display-only until that lane receives its own ball and physics state.
+for (const pin of pins) {
+  const adjacentPin = pin.group.clone();
+  adjacentPin.position.x += SECOND_LANE_CENTER_X;
+  scene.add(adjacentPin);
+}
+
 function sectionOilDensity(section, distanceFeet, boardNumber) {
   const sectionStart = Math.min(section.startFeet, section.endFeet);
   const sectionEnd = Math.max(section.startFeet, section.endFeet);
