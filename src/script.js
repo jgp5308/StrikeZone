@@ -1100,7 +1100,7 @@ function createFoulLineSensorHousing({
     GUTTER_CAP_GUTTER_OVERLAP,
   z = APPROACH_START_Z + 0.3 / 2,
   width = GUTTER_CAP_WIDTH_WORLD,
-  depth = 0.3,
+  depth = 0.225,
 } = {}) {
   const housing = new THREE.Group();
   housing.name = "foul line light";
