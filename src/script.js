@@ -592,6 +592,7 @@ const GUTTER_CAP_RIGHT_EDGE_X =
   GUTTER_CAP_GUTTER_OVERLAP;
 const SECOND_LANE_CENTER_X =
   GUTTER_CAP_RIGHT_EDGE_X + GUTTER_WIDTH_WORLD + LANE_WIDTH / 2;
+const BALL_RETURN_CENTER_X = SECOND_LANE_CENTER_X / 2;
 // The ball may hook until its center passes the center of board 1 or 39.
 const GUTTER_ENTRY_X = LANE_WIDTH / 2 - BOARD_WIDTH / 2;
 const GUTTER_TRACK_X = LANE_WIDTH / 2 + GUTTER_WIDTH_WORLD * 0.55;
@@ -1286,6 +1287,227 @@ function createRightGutterCap() {
   scene.add(assembly);
 }
 
+function createBallReturnSystem() {
+  const system = new THREE.Group();
+  system.name = "ball return system";
+  system.userData.visualOnly = true;
+
+  const housingMaterial = new THREE.MeshStandardMaterial({
+    color: 0x151a20,
+    roughness: 0.28,
+    metalness: 0.42,
+  });
+  const housingEdgeMaterial = new THREE.MeshStandardMaterial({
+    color: 0x2b333c,
+    roughness: 0.25,
+    metalness: 0.58,
+  });
+  const openingMaterial = new THREE.MeshStandardMaterial({
+    color: 0x030507,
+    roughness: 0.5,
+    metalness: 0.2,
+  });
+  const railMaterial = new THREE.MeshStandardMaterial({
+    color: 0x26313b,
+    roughness: 0.22,
+    metalness: 0.82,
+  });
+
+  const roundedBox = (width, height, depth, radius) => {
+    const cornerRadius = Math.min(radius, width / 2 - 0.001, height / 2 - 0.001);
+    const shape = new THREE.Shape();
+    const left = -width / 2;
+    const right = width / 2;
+    const bottom = -height / 2;
+    const top = height / 2;
+    shape.moveTo(left + cornerRadius, bottom);
+    shape.lineTo(right - cornerRadius, bottom);
+    shape.quadraticCurveTo(right, bottom, right, bottom + cornerRadius);
+    shape.lineTo(right, top - cornerRadius);
+    shape.quadraticCurveTo(right, top, right - cornerRadius, top);
+    shape.lineTo(left + cornerRadius, top);
+    shape.quadraticCurveTo(left, top, left, top - cornerRadius);
+    shape.lineTo(left, bottom + cornerRadius);
+    shape.quadraticCurveTo(left, bottom, left + cornerRadius, bottom);
+    const geometry = new THREE.ExtrudeGeometry(shape, {
+      depth,
+      bevelEnabled: true,
+      bevelSegments: 4,
+      bevelSize: cornerRadius * 0.45,
+      bevelThickness: cornerRadius * 0.45,
+      curveSegments: 8,
+    });
+    geometry.translate(0, 0, -depth / 2);
+    return geometry;
+  };
+
+  const addBox = (geometry, material, position) => {
+    const mesh = new THREE.Mesh(geometry, material);
+    mesh.position.copy(position);
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    system.add(mesh);
+    return mesh;
+  };
+
+  const housingWidth = 0.78;
+  const housingHeight = 0.42;
+  const housingDepth = 0.7;
+  const housingZ = APPROACH_START_Z + 0.48;
+  const housingY = LANE_SURFACE_Y + housingHeight / 2;
+  addBox(
+    roundedBox(housingWidth, housingHeight, housingDepth, 0.09),
+    housingMaterial,
+    new THREE.Vector3(BALL_RETURN_CENTER_X, housingY, housingZ)
+  );
+
+  // Front opening and its raised trim make the housing read as a machine,
+  // rather than a solid block.
+  addBox(
+    new THREE.BoxGeometry(0.52, 0.25, 0.025),
+    openingMaterial,
+    new THREE.Vector3(
+      BALL_RETURN_CENTER_X,
+      housingY - 0.03,
+      housingZ + housingDepth / 2 + 0.012
+    )
+  );
+  addBox(
+    roundedBox(0.64, 0.055, 0.07, 0.018),
+    housingEdgeMaterial,
+    new THREE.Vector3(
+      BALL_RETURN_CENTER_X,
+      housingY + 0.18,
+      housingZ + housingDepth / 2 + 0.035
+    )
+  );
+  for (const side of [-1, 1]) {
+    addBox(
+      roundedBox(0.055, 0.26, 0.07, 0.016),
+      housingEdgeMaterial,
+      new THREE.Vector3(
+        BALL_RETURN_CENTER_X + side * 0.3,
+        housingY - 0.02,
+        housingZ + housingDepth / 2 + 0.035
+      )
+    );
+  }
+
+  // Ventilation slots and a center seam add small manufactured details.
+  for (let slotIndex = -2; slotIndex <= 2; slotIndex += 1) {
+    addBox(
+      new THREE.BoxGeometry(0.045, 0.018, 0.24),
+      openingMaterial,
+      new THREE.Vector3(
+        BALL_RETURN_CENTER_X + slotIndex * 0.09,
+        housingY + housingHeight / 2 + 0.012,
+        housingZ - 0.06
+      )
+    );
+  }
+  addBox(
+    new THREE.BoxGeometry(0.012, 0.25, 0.012),
+    housingEdgeMaterial,
+    new THREE.Vector3(
+      BALL_RETURN_CENTER_X,
+      housingY - 0.03,
+      housingZ + housingDepth / 2 + 0.05
+    )
+  );
+
+  const housingFrontZ = housingZ + housingDepth / 2;
+  const trayCenterZ = APPROACH_START_Z + APPROACH_LENGTH_WORLD * 0.72;
+  const railStartZ = housingFrontZ + 0.22;
+  const railEndZ = trayCenterZ - 0.42;
+  const railLength = railEndZ - railStartZ;
+  const railY = LANE_SURFACE_Y + 0.16;
+  for (const railOffset of [-0.27, -0.09, 0.09, 0.27]) {
+    const rail = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.025, 0.032, railLength, 16),
+      railMaterial
+    );
+    rail.rotation.x = Math.PI / 2;
+    rail.position.set(
+      BALL_RETURN_CENTER_X + railOffset,
+      railY,
+      (railStartZ + railEndZ) / 2
+    );
+    rail.castShadow = true;
+    rail.receiveShadow = true;
+    system.add(rail);
+  }
+
+  for (const supportZ of [railStartZ + 0.25, railEndZ - 0.2]) {
+    addBox(
+      new THREE.BoxGeometry(0.68, 0.045, 0.06),
+      railMaterial,
+      new THREE.Vector3(BALL_RETURN_CENTER_X, LANE_SURFACE_Y + 0.08, supportZ)
+    );
+  }
+
+  // The tray uses a curved cross-section with raised side and front lips.
+  const trayWidth = 0.82;
+  const trayDepth = 0.86;
+  const trayShape = new THREE.Shape();
+  trayShape.moveTo(-trayWidth / 2, 0);
+  trayShape.lineTo(-trayWidth / 2, 0.12);
+  trayShape.quadraticCurveTo(-trayWidth * 0.32, 0.07, 0, 0.035);
+  trayShape.quadraticCurveTo(trayWidth * 0.32, 0.07, trayWidth / 2, 0.12);
+  trayShape.lineTo(trayWidth / 2, 0);
+  trayShape.closePath();
+  const trayGeometry = new THREE.ExtrudeGeometry(trayShape, {
+    depth: trayDepth,
+    bevelEnabled: true,
+    bevelSegments: 3,
+    bevelSize: 0.012,
+    bevelThickness: 0.012,
+  });
+  trayGeometry.translate(0, 0, -trayDepth / 2);
+  addBox(
+    trayGeometry,
+    housingMaterial,
+    new THREE.Vector3(BALL_RETURN_CENTER_X, LANE_SURFACE_Y + 0.08, trayCenterZ)
+  );
+  for (const side of [-1, 1]) {
+    addBox(
+      roundedBox(0.055, 0.13, trayDepth, 0.018),
+      housingEdgeMaterial,
+      new THREE.Vector3(
+        BALL_RETURN_CENTER_X + side * (trayWidth / 2 - 0.025),
+        LANE_SURFACE_Y + 0.15,
+        trayCenterZ
+      )
+    );
+  }
+  addBox(
+    roundedBox(trayWidth, 0.06, 0.065, 0.018),
+    housingEdgeMaterial,
+    new THREE.Vector3(
+      BALL_RETURN_CENTER_X,
+      LANE_SURFACE_Y + 0.15,
+      trayCenterZ + trayDepth / 2 - 0.025
+    )
+  );
+
+  for (const side of [-1, 1]) {
+    const bolt = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.018, 0.018, 0.012, 12),
+      returnBoltMaterial
+    );
+    bolt.rotation.x = Math.PI / 2;
+    bolt.position.set(
+      BALL_RETURN_CENTER_X + side * 0.25,
+      housingY - 0.11,
+      housingZ + housingDepth / 2 + 0.055
+    );
+    bolt.castShadow = true;
+    system.add(bolt);
+  }
+
+  scene.add(system);
+  return system;
+}
+
 function createFoulLineSensorHousing({
   x =
     LANE_WIDTH / 2 +
@@ -1425,6 +1647,7 @@ createWall({
   physics: false,
 });
 createRightGutterCap();
+createBallReturnSystem();
 createFoulLineSensorHousing();
 
 const pins = [];
