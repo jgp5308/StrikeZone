@@ -1291,6 +1291,7 @@ function createBallReturnSystem() {
   const system = new THREE.Group();
   system.name = "ball return system";
   system.userData.visualOnly = true;
+  system.position.y = 0.45;
 
   const housingMaterial = new THREE.MeshStandardMaterial({
     color: 0x151a20,
