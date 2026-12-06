@@ -964,12 +964,13 @@ function createRightGutterCap() {
   const centerRubberWidth = GUTTER_CAP_WIDTH_WORLD * 0.58;
   const panelWidth = (GUTTER_CAP_WIDTH_WORLD - centerRubberWidth - railWidth * 2) / 2;
   const capLift = 0.04;
+  const baseHeight = 0.1;
   const baseY = LANE_SURFACE_Y + 0.02 + capLift;
   const deckY = LANE_SURFACE_Y + 0.065 + capLift;
 
   addBox(
     GUTTER_CAP_WIDTH_WORLD,
-    0.05,
+    baseHeight,
     capLength,
     returnBaseMaterial,
     capCenterX,
@@ -1120,10 +1121,11 @@ function createRightGutterCap() {
   // the lane surface.
   // Add about five inches of height at the game's 0.6 world-units-per-foot scale.
   const capHeightScale = 3.0;
+  const oneInchWorld = (1 / 12) * WORLD_UNITS_PER_FOOT;
   const capBaseY = baseY - 0.025;
   assembly.scale.y = capHeightScale;
   assembly.position.y =
-    LANE_SURFACE_Y - capBaseY * capHeightScale - 0.2;
+    LANE_SURFACE_Y - capBaseY * capHeightScale - 0.2 - oneInchWorld;
   const middleWallClearance = 0.18;
   for (const part of capMiddleParts) {
     part.position.y += middleWallClearance / capHeightScale;
