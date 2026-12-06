@@ -1106,6 +1106,9 @@ function createFoulLineSensorHousing({
   housing.name = "foul line light";
   housing.userData.visualOnly = true;
   housing.position.set(x, LANE_SURFACE_Y, z);
+  // Match the taller profile of the adjacent gutter cap while keeping the
+  // light's layered proportions intact.
+  housing.scale.y = 1.35;
 
   const createRoundedBoxGeometry = (boxWidth, boxHeight, boxDepth, radius) => {
     const cornerRadius = Math.min(
