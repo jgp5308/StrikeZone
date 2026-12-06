@@ -975,7 +975,7 @@ function createRightGutterCap() {
       curveSegments: 4,
       steps: 1,
     });
-    geometry.translate(0, 0, -depth / 2);
+    geometry.translate(0, 0, -thickness / 2);
     return geometry;
   };
 
