@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { LANE_DESIGN } from "./lane-design.js";
+import { LANE_DESIGN, LANE_TEMPLATE } from "./lane-design.js";
 import RAPIER from "@dimforge/rapier3d-compat";
 
 // Initialize Rapier
@@ -49,13 +49,13 @@ const BOARD_WIDTH_INCHES = LANE_DESIGN.boardWidthInches;
 const LANE_WIDTH_FEET = (BOARD_COUNT * BOARD_WIDTH_INCHES) / 12;
 const LANE_WIDTH = LANE_WIDTH_FEET * WORLD_UNITS_PER_FOOT;
 const BOARD_WIDTH = LANE_WIDTH / BOARD_COUNT;
-const LANE_FRONT_Z = 8;
-const LANE_SURFACE_Y = 0.1;
+const LANE_FRONT_Z = LANE_TEMPLATE.startZ;
+const LANE_SURFACE_Y = LANE_TEMPLATE.surfaceY;
 const FOUL_LINE_DEPTH_WORLD = LANE_DESIGN.foulLineDepthWorld;
 const LANE_SURFACE_LENGTH_WORLD = LANE_LENGTH_WORLD - FOUL_LINE_DEPTH_WORLD;
-const APPROACH_LENGTH_FEET = 15;
+const APPROACH_LENGTH_FEET = LANE_TEMPLATE.approachLengthFeet;
 const APPROACH_LENGTH_WORLD = APPROACH_LENGTH_FEET * WORLD_UNITS_PER_FOOT;
-const APPROACH_SIDE_BOARD_COUNT = 9;
+const APPROACH_SIDE_BOARD_COUNT = LANE_TEMPLATE.approachSideBoardCount;
 const APPROACH_GUTTER_WIDTH_WORLD = APPROACH_SIDE_BOARD_COUNT * BOARD_WIDTH;
 const APPROACH_WIDTH_WORLD = LANE_WIDTH + 2 * APPROACH_GUTTER_WIDTH_WORLD;
 const APPROACH_BOARD_WIDTH = BOARD_WIDTH;
@@ -85,7 +85,7 @@ const BALL_FRICTION = 0.35;
 const BALL_RESTITUTION = 0.08;
 const PIN_FRICTION = 0.48;
 const PIN_RESTITUTION = 0.12;
-const LANE_WOOD_BASE_COLOR = 0xc2a06b;
+const LANE_WOOD_BASE_COLOR = LANE_TEMPLATE.laneWoodBaseColor;
 const BALL_START_POSITION = new THREE.Vector3(0, LANE_SURFACE_Y + BALL_RADIUS_WORLD, 5.5);
 const BALL_FOUL_POSITION = new THREE.Vector3(
   0,
@@ -144,16 +144,11 @@ approach.position.set(0, 0, APPROACH_CENTER_Z);
 approach.receiveShadow = true;
 scene.add(approach);
 
-const approachWoodMaterials = [
-  new THREE.MeshStandardMaterial({ color: 0xb99764, roughness: 0.5 }),
-  new THREE.MeshStandardMaterial({ color: 0xc8a771, roughness: 0.49 }),
-  new THREE.MeshStandardMaterial({ color: 0xbea06b, roughness: 0.5 }),
-  new THREE.MeshStandardMaterial({ color: 0xcaae78, roughness: 0.49 }),
-  new THREE.MeshStandardMaterial({ color: 0xb3905b, roughness: 0.52 }),
-  new THREE.MeshStandardMaterial({ color: 0xc5a36d, roughness: 0.5 }),
-];
-const approachWoodRunLengths = [2, 1, 1, 2, 1, 2, 1, 1, 2, 1];
-const approachWoodRunMaterials = [0, 1, 2, 0, 3, 1, 4, 2, 0, 5];
+const approachWoodMaterials = LANE_TEMPLATE.approachWoodMaterials.map((color) =>
+  new THREE.MeshStandardMaterial({ color, roughness: 0.5 })
+);
+const approachWoodRunLengths = LANE_TEMPLATE.approachWoodRunLengths;
+const approachWoodRunMaterials = LANE_TEMPLATE.approachWoodRunMaterials;
 const approachBoardMaterialIndices = [];
 let patternBoardIndex = 0;
 let patternRunIndex = 0;
@@ -420,10 +415,10 @@ const GUTTER_TRACK_X = LANE_WIDTH / 2 + GUTTER_WIDTH_WORLD * 0.55;
 
 // Low lane barriers keep pins in the play area and give pin action a visible
 // surface to deflect from without narrowing the lane itself.
-const WALL_HEIGHT = 1.25;
-const WALL_THICKNESS = 0.14;
-const WALL_TOP_HEIGHT = 0.08;
-const WALL_BASE_Y = -0.02;
+const WALL_HEIGHT = LANE_TEMPLATE.walls.height;
+const WALL_THICKNESS = LANE_TEMPLATE.walls.thickness;
+const WALL_TOP_HEIGHT = LANE_TEMPLATE.walls.topHeight;
+const WALL_BASE_Y = LANE_TEMPLATE.walls.baseY;
 const PIN_DECK_FRONT_Z = PIN_FRONT_Z + PIN_SPACING_WORLD * 0.9;
 const PIN_DECK_BACK_Z =
   PIN_FRONT_Z - PIN_SPACING_WORLD * 3 - PIN_SPACING_WORLD * 0.75;
@@ -610,9 +605,11 @@ createLaneNumber(0);
 
 const pinsetterCenterZ = PIN_FRONT_Z - PIN_SPACING_WORLD * 1.5;
 const pinsetterShape = new THREE.Shape();
-const pinsetterTriangleHalfWidth = PIN_SPACING_WORLD * 2.05;
-const pinsetterTriangleFront = PIN_SPACING_WORLD * 2.05;
-const pinsetterTriangleBack = -PIN_SPACING_WORLD * 2.05;
+const pinsetterTriangleHalfWidth =
+  PIN_SPACING_WORLD * LANE_TEMPLATE.pinsetter.triangleHalfWidthSpacingMultiplier;
+const pinsetterTriangleFront =
+  PIN_SPACING_WORLD * LANE_TEMPLATE.pinsetter.triangleDepthSpacingMultiplier;
+const pinsetterTriangleBack = -PIN_SPACING_WORLD * LANE_TEMPLATE.pinsetter.triangleDepthSpacingMultiplier;
 pinsetterShape.moveTo(0, pinsetterTriangleFront);
 pinsetterShape.lineTo(
   -pinsetterTriangleHalfWidth,
@@ -641,8 +638,8 @@ for (let row = 0; row < 4; row += 1) {
   }
 }
 
-const PINSETTER_THICKNESS = 0.12;
-const PINSETTER_GAP = 0.08;
+const PINSETTER_THICKNESS = LANE_TEMPLATE.pinsetter.thickness;
+const PINSETTER_GAP = LANE_TEMPLATE.pinsetter.gap;
 const pinsetterGeometry = new THREE.ExtrudeGeometry(pinsetterShape, {
   depth: PINSETTER_THICKNESS,
   bevelEnabled: true,
@@ -657,7 +654,8 @@ const pinsetterMaterial = new THREE.MeshStandardMaterial({
   roughness: 0.24,
   metalness: 0.92,
 });
-const pinsetterBaseY = LANE_SURFACE_Y + PIN_HEIGHT_WORLD + 0.55;
+const pinsetterBaseY =
+  LANE_SURFACE_Y + PIN_HEIGHT_WORLD + LANE_TEMPLATE.pinsetter.baseHeightAbovePins;
 const pinsetterPieces = [];
 for (let pieceIndex = 0; pieceIndex < 2; pieceIndex += 1) {
   const pinsetterPiece = new THREE.Mesh(pinsetterGeometry, pinsetterMaterial);
@@ -675,7 +673,10 @@ for (let pieceIndex = 0; pieceIndex < 2; pieceIndex += 1) {
   scene.add(pinsetterPiece);
 }
 
-const SWEEP_HALF_WIDTH = LANE_WIDTH / 2 + GUTTER_WIDTH_WORLD - 0.24;
+const SWEEP_HALF_WIDTH =
+  LANE_WIDTH / 2 +
+  GUTTER_WIDTH_WORLD -
+  LANE_TEMPLATE.pinsetter.sweepInset;
 const pinSweep = new THREE.Mesh(
   new THREE.BoxGeometry(
     SWEEP_HALF_WIDTH * 2,
@@ -1564,9 +1565,9 @@ let launchAngle = 0;
 let followBallDuringRoll = false;
 let isPinCameraActive = false;
 const ballVelocity = new THREE.Vector3();
-const FOLLOW_RESET_DELAY_SECONDS = 0.4;
-const NORMAL_RESET_DELAY_SECONDS = 1.2;
-const PIN_SETTLE_GRACE_SECONDS = 0.4;
+const FOLLOW_RESET_DELAY_SECONDS = LANE_TEMPLATE.animations.followResetDelaySeconds;
+const NORMAL_RESET_DELAY_SECONDS = LANE_TEMPLATE.animations.normalResetDelaySeconds;
+const PIN_SETTLE_GRACE_SECONDS = LANE_TEMPLATE.animations.pinSettleGraceSeconds;
 syncPhysicsToScene();
 updateShotLights();
 
@@ -1767,15 +1768,7 @@ function updatePinResetAnimation(deltaSeconds) {
   if (!pinResetAnimation) return;
   const animation = pinResetAnimation;
   animation.elapsed += deltaSeconds;
-  const phases = [
-    ["setterDown", 0.65],
-    ["setterUp", 0.55],
-    ["sweepDown", 0.55],
-    ["sweepBack", 0.9],
-    ["sweepForward", 0.9],
-    ["sweepUp", 0.55],
-    ["setterPlace", 0.65],
-  ];
+  const phases = LANE_TEMPLATE.animations.resetPhases;
   let phaseStart = 0;
   let phaseName = phases[phases.length - 1][0];
   let phaseProgress = 1;
@@ -1793,12 +1786,14 @@ function updatePinResetAnimation(deltaSeconds) {
   }
   const ease = (value) => value * value * (3 - 2 * value);
   const easedProgress = ease(phaseProgress);
-  const setterDownOffset = -0.58;
-  const pinLift = PIN_HEIGHT_WORLD * 0.6;
+  const setterDownOffset = LANE_TEMPLATE.animations.setterDownOffset;
+  const pinLift = PIN_HEIGHT_WORLD * LANE_TEMPLATE.animations.pinLiftRatio;
   let setterOffset = 0;
   let currentPinLift = 0;
-  const sweepDownY = LANE_SURFACE_Y + 0.18;
-  const sweepBackZ = CHANNEL_START_Z - 0.2;
+  const sweepDownY =
+    LANE_SURFACE_Y + LANE_TEMPLATE.animations.sweepDownHeight;
+  const sweepBackZ =
+    CHANNEL_START_Z - LANE_TEMPLATE.animations.sweepBackOffset;
 
   if (phaseName === "setterDown") {
     setSweepPose(pinSweep.userData.baseY, animation.startSweepZ);

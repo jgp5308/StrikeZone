@@ -48,3 +48,56 @@ export const LANE_DESIGN = Object.freeze({
     ],
   },
 });
+
+// Shared lane template for duplicating a lane. The gutter cap is intentionally
+// not part of this template because it is a lane-specific return assembly.
+export const LANE_TEMPLATE = Object.freeze({
+  startZ: 8,
+  surfaceY: 0.1,
+  laneWoodBaseColor: 0xc2a06b,
+  approachLengthFeet: 15,
+  approachSideBoardCount: 9,
+  approachWoodMaterials: [
+    0xb99764,
+    0xc8a771,
+    0xbea06b,
+    0xcaae78,
+    0xb3905b,
+    0xc5a36d,
+  ],
+  approachWoodRunLengths: [2, 1, 1, 2, 1, 2, 1, 1, 2, 1],
+  approachWoodRunMaterials: [0, 1, 2, 0, 3, 1, 4, 2, 0, 5],
+  walls: {
+    height: 1.25,
+    thickness: 0.14,
+    topHeight: 0.08,
+    baseY: -0.02,
+  },
+  pinsetter: {
+    thickness: 0.12,
+    gap: 0.08,
+    triangleHalfWidthSpacingMultiplier: 2.05,
+    triangleDepthSpacingMultiplier: 2.05,
+    baseHeightAbovePins: 0.55,
+    sweepInset: 0.24,
+  },
+  animations: {
+    followResetDelaySeconds: 0.4,
+    normalResetDelaySeconds: 1.2,
+    pinSettleGraceSeconds: 0.4,
+    resetPhases: [
+      ["setterDown", 0.65],
+      ["setterUp", 0.55],
+      ["sweepDown", 0.55],
+      ["sweepBack", 0.9],
+      ["sweepForward", 0.9],
+      ["sweepUp", 0.55],
+      ["setterPlace", 0.65],
+    ],
+    setterDownOffset: -0.58,
+    pinLiftRatio: 0.6,
+    sweepDownHeight: 0.18,
+    sweepBackOffset: 0.2,
+  },
+  excludedFeatures: ["gutterCap"],
+});
