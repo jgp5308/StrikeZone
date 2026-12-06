@@ -829,10 +829,29 @@ const returnRubberMaterial = new THREE.MeshStandardMaterial({
   roughness: 0.9,
   metalness: 0,
 });
-const foulLineLightMaterial = new THREE.MeshStandardMaterial({
-  color: 0x000000,
-  roughness: 0.72,
+const foulSensorBodyMaterial = new THREE.MeshStandardMaterial({
+  color: 0x111417,
+  roughness: 0.28,
+  metalness: 0.58,
+});
+const foulSensorTopMaterial = new THREE.MeshStandardMaterial({
+  color: 0x252a2e,
+  roughness: 0.34,
+  metalness: 0.5,
+});
+const foulSensorDetailMaterial = new THREE.MeshStandardMaterial({
+  color: 0x080a0c,
+  roughness: 0.42,
+  metalness: 0.32,
+});
+const foulSensorRedMaterial = new THREE.MeshStandardMaterial({
+  color: 0x9d1118,
+  emissive: 0x3a0004,
+  emissiveIntensity: 0.45,
+  roughness: 0.3,
   metalness: 0.08,
+  transparent: true,
+  opacity: 0.78,
 });
 const returnBoltMaterial = new THREE.MeshStandardMaterial({
   color: 0xa1a6aa,
@@ -943,39 +962,6 @@ function createRightGutterCap() {
       steps: 1,
     });
     geometry.translate(0, 0, -depth / 2);
-    return geometry;
-  };
-
-  const createFoulLineLightGeometry = (slopeLength, height, thickness) => {
-    const shape = new THREE.Shape();
-    const left = -slopeLength / 2;
-    const right = slopeLength / 2;
-    const bottom = -height / 2;
-    const minimumTopHeight = 0.05;
-    const archSegments = 16;
-    shape.moveTo(left, bottom);
-    shape.lineTo(right, bottom);
-    shape.lineTo(right, bottom + height);
-    for (let segment = archSegments - 1; segment >= 0; segment -= 1) {
-      const progress = segment / archSegments;
-      const topHeight =
-        minimumTopHeight +
-        (height - minimumTopHeight) *
-          Math.sin(((1 - progress) * Math.PI) / 2);
-      shape.lineTo(left + progress * slopeLength, bottom + topHeight);
-    }
-    shape.closePath();
-
-    const geometry = new THREE.ExtrudeGeometry(shape, {
-      depth: thickness,
-      bevelEnabled: true,
-      bevelSegments: 3,
-      bevelSize: 0.02,
-      bevelThickness: 0.02,
-      curveSegments: 4,
-      steps: 1,
-    });
-    geometry.translate(0, 0, -thickness / 2);
     return geometry;
   };
 
@@ -1090,23 +1076,6 @@ function createRightGutterCap() {
     }
   }
 
-  const housingDepth = 0.52;
-  const housingWidth = GUTTER_CAP_WIDTH_WORLD * 1.12;
-  const housingHeight = 0.16;
-  const housingCenterZ = capStartZ + housingDepth * 0.34;
-  const housingY = LANE_SURFACE_Y + housingHeight / 2 + capLift;
-  const foulLineLight = new THREE.Mesh(
-    createFoulLineLightGeometry(housingDepth, housingHeight, housingWidth),
-    foulLineLightMaterial
-  );
-  foulLineLight.position.set(capCenterX, housingY, housingCenterZ);
-  foulLineLight.rotation.y = -Math.PI / 2;
-  foulLineLight.castShadow = true;
-  foulLineLight.receiveShadow = true;
-  assembly.add(foulLineLight);
-  capMiddleParts.push(foulLineLight);
-  foulLineLight.name = "foul line light";
-
   // Scale around the lower edge so the cap grows upward without lifting off
   // the lane surface.
   // Add about five inches of height at the game's 0.6 world-units-per-foot scale.
@@ -1123,11 +1092,93 @@ function createRightGutterCap() {
   scene.add(assembly);
 }
 
+function createFoulLineSensorHousing({
+  x = 0,
+  z = LANE_FRONT_Z,
+  width = LANE_WIDTH + 0.04,
+  depth = 0.3,
+} = {}) {
+  const housing = new THREE.Group();
+  housing.name = "foul line light";
+  housing.userData.visualOnly = true;
+  housing.position.set(x, LANE_SURFACE_Y, z);
+
+  const createRoundedBoxGeometry = (boxWidth, boxHeight, boxDepth, radius) => {
+    const cornerRadius = Math.min(
+      radius,
+      boxWidth / 2 - 0.001,
+      boxHeight / 2 - 0.001
+    );
+    const shape = new THREE.Shape();
+    const left = -boxWidth / 2;
+    const right = boxWidth / 2;
+    const bottom = -boxHeight / 2;
+    const top = boxHeight / 2;
+    shape.moveTo(left + cornerRadius, bottom);
+    shape.lineTo(right - cornerRadius, bottom);
+    shape.quadraticCurveTo(right, bottom, right, bottom + cornerRadius);
+    shape.lineTo(right, top - cornerRadius);
+    shape.quadraticCurveTo(right, top, right - cornerRadius, top);
+    shape.lineTo(left + cornerRadius, top);
+    shape.quadraticCurveTo(left, top, left, top - cornerRadius);
+    shape.lineTo(left, bottom + cornerRadius);
+    shape.quadraticCurveTo(left, bottom, left + cornerRadius, bottom);
+
+    const geometry = new THREE.ExtrudeGeometry(shape, {
+      depth: boxDepth,
+      bevelEnabled: true,
+      bevelSegments: 4,
+      bevelSize: cornerRadius * 0.5,
+      bevelThickness: cornerRadius * 0.5,
+      curveSegments: 6,
+      steps: 1,
+    });
+    geometry.translate(0, 0, -boxDepth / 2);
+    return geometry;
+  };
+
+  const addPart = (partWidth, partHeight, partDepth, material, y, partZ) => {
+    const part = new THREE.Mesh(
+      createRoundedBoxGeometry(
+        partWidth,
+        partHeight,
+        partDepth,
+        Math.min(partWidth, partHeight, partDepth) * 0.28
+      ),
+      material
+    );
+    part.position.set(0, y, partZ);
+    part.castShadow = true;
+    part.receiveShadow = true;
+    housing.add(part);
+    return part;
+  };
+
+  const redHeight = 0.026;
+  const bodyHeight = 0.072;
+  const bodyY = redHeight + bodyHeight / 2 + 0.004;
+  addPart(width * 1.015, redHeight, depth * 0.92, foulSensorRedMaterial, redHeight / 2, 0);
+  addPart(width, bodyHeight, depth, foulSensorBodyMaterial, bodyY, 0);
+
+  const raisedWidth = width * 0.38;
+  const raisedHeight = 0.026;
+  const topY = redHeight + bodyHeight + raisedHeight / 2 + 0.012;
+  addPart(raisedWidth, raisedHeight, depth * 0.58, foulSensorTopMaterial, topY, -0.012);
+
+  const detailY = redHeight + bodyHeight + raisedHeight + 0.015;
+  addPart(width * 0.16, 0.006, depth * 0.08, foulSensorDetailMaterial, detailY, -0.04);
+  addPart(width * 0.16, 0.006, depth * 0.08, foulSensorDetailMaterial, detailY, 0.04);
+
+  scene.add(housing);
+  return housing;
+}
+
 createGutter(-1);
 createGutter(1);
 createGutterApproachRamp(-1);
 createGutterApproachRamp(1);
 createRightGutterCap();
+createFoulLineSensorHousing();
 
 const pins = [];
 
