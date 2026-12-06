@@ -413,6 +413,7 @@ const GUTTER_RAMP_WIDTH_INCHES = 3;
 const GUTTER_RAMP_LENGTH_WORLD =
   (GUTTER_RAMP_WIDTH_INCHES / 12) * WORLD_UNITS_PER_FOOT;
 const GUTTER_CAP_WIDTH_WORLD = GUTTER_WIDTH_WORLD * 1.5;
+const GUTTER_CAP_GUTTER_OVERLAP = 0.06;
 // The ball may hook until its center passes the center of board 1 or 39.
 const GUTTER_ENTRY_X = LANE_WIDTH / 2 - BOARD_WIDTH / 2;
 const GUTTER_TRACK_X = LANE_WIDTH / 2 + GUTTER_WIDTH_WORLD * 0.55;
@@ -921,12 +922,11 @@ function createRightGutterCap() {
   const capWallOverlap = 0.18;
   const capEndZ = WALL_START_Z - capWallOverlap;
   const capLength = capStartZ - capEndZ;
-  const capGutterOverlap = 0.06;
   const capCenterX =
     LANE_WIDTH / 2 +
     GUTTER_WIDTH_WORLD +
     GUTTER_CAP_WIDTH_WORLD / 2 -
-    capGutterOverlap;
+    GUTTER_CAP_GUTTER_OVERLAP;
   const capCenterZ = (capStartZ + capEndZ) / 2;
   const assembly = new THREE.Group();
   assembly.name = "gutterCap";
@@ -1093,9 +1093,13 @@ function createRightGutterCap() {
 }
 
 function createFoulLineSensorHousing({
-  x = 0,
-  z = LANE_FRONT_Z,
-  width = LANE_WIDTH + 0.04,
+  x =
+    LANE_WIDTH / 2 +
+    GUTTER_WIDTH_WORLD +
+    GUTTER_CAP_WIDTH_WORLD / 2 -
+    GUTTER_CAP_GUTTER_OVERLAP,
+  z = APPROACH_START_Z + 0.3 / 2,
+  width = GUTTER_CAP_WIDTH_WORLD,
   depth = 0.3,
 } = {}) {
   const housing = new THREE.Group();
