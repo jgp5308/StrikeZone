@@ -829,6 +829,11 @@ const returnRubberMaterial = new THREE.MeshStandardMaterial({
   roughness: 0.9,
   metalness: 0,
 });
+const foulLineLightMaterial = new THREE.MeshStandardMaterial({
+  color: 0x000000,
+  roughness: 0.72,
+  metalness: 0.08,
+});
 const returnBoltMaterial = new THREE.MeshStandardMaterial({
   color: 0xa1a6aa,
   roughness: 0.38,
@@ -934,6 +939,38 @@ function createRightGutterCap() {
       bevelSegments: 3,
       bevelSize: cornerRadius * 0.55,
       bevelThickness: cornerRadius * 0.55,
+      curveSegments: 4,
+      steps: 1,
+    });
+    geometry.translate(0, 0, -depth / 2);
+    return geometry;
+  };
+
+  const createFoulLineLightGeometry = (width, height, depth) => {
+    const shape = new THREE.Shape();
+    const left = -width / 2;
+    const right = width / 2;
+    const bottom = -height / 2;
+    const minimumTopHeight = 0.06;
+    const archSegments = 16;
+    shape.moveTo(left, bottom);
+    shape.lineTo(right, bottom);
+    shape.lineTo(right, bottom + height);
+    for (let segment = archSegments - 1; segment >= 0; segment -= 1) {
+      const progress = segment / archSegments;
+      const topHeight =
+        minimumTopHeight +
+        (height - minimumTopHeight) * Math.sin((progress * Math.PI) / 2);
+      shape.lineTo(left + progress * width, bottom + topHeight);
+    }
+    shape.closePath();
+
+    const geometry = new THREE.ExtrudeGeometry(shape, {
+      depth,
+      bevelEnabled: true,
+      bevelSegments: 3,
+      bevelSize: 0.012,
+      bevelThickness: 0.012,
       curveSegments: 4,
       steps: 1,
     });
@@ -1057,15 +1094,15 @@ function createRightGutterCap() {
   const housingHeight = 0.25;
   const housingCenterZ = capStartZ + housingDepth * 0.34;
   const housingY = LANE_SURFACE_Y + housingHeight / 2 + capLift;
-  const foulLineLight = addBox(
-    housingWidth,
-    housingHeight,
-    housingDepth,
-    returnRailMaterial,
-    capCenterX,
-    housingY,
-    housingCenterZ
+  const foulLineLight = new THREE.Mesh(
+    createFoulLineLightGeometry(housingWidth, housingHeight, housingDepth),
+    foulLineLightMaterial
   );
+  foulLineLight.position.set(capCenterX, housingY, housingCenterZ);
+  foulLineLight.castShadow = true;
+  foulLineLight.receiveShadow = true;
+  assembly.add(foulLineLight);
+  capMiddleParts.push(foulLineLight);
   foulLineLight.name = "foul line light";
   addBox(
     housingWidth * 0.86,
