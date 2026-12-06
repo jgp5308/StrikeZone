@@ -951,7 +951,7 @@ function createRightGutterCap() {
     const left = -slopeLength / 2;
     const right = slopeLength / 2;
     const bottom = -height / 2;
-    const minimumTopHeight = 0.06;
+    const minimumTopHeight = 0.05;
     const archSegments = 16;
     shape.moveTo(left, bottom);
     shape.lineTo(right, bottom);
@@ -970,8 +970,8 @@ function createRightGutterCap() {
       depth: thickness,
       bevelEnabled: true,
       bevelSegments: 3,
-      bevelSize: 0.012,
-      bevelThickness: 0.012,
+      bevelSize: 0.02,
+      bevelThickness: 0.02,
       curveSegments: 4,
       steps: 1,
     });
@@ -1092,7 +1092,7 @@ function createRightGutterCap() {
 
   const housingDepth = 0.52;
   const housingWidth = GUTTER_CAP_WIDTH_WORLD * 1.12;
-  const housingHeight = 0.25;
+  const housingHeight = 0.16;
   const housingCenterZ = capStartZ + housingDepth * 0.34;
   const housingY = LANE_SURFACE_Y + housingHeight / 2 + capLift;
   const foulLineLight = new THREE.Mesh(
