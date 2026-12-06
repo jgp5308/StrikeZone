@@ -445,6 +445,14 @@ function createAdjacentLaneVisual(centerX) {
     scene.add(laneLine);
   }
 
+  for (let arrowIndex = 0; arrowIndex < targetBoardNumbers.length; arrowIndex += 1) {
+    addTargetArrow(
+      targetBoardNumbers[arrowIndex],
+      arrowDistancesFeet[arrowIndex],
+      centerX
+    );
+  }
+
   for (
     let boundary = 1;
     boundary < BOARD_COUNT + APPROACH_SIDE_BOARD_COUNT * 2;
@@ -512,15 +520,15 @@ for (const section of LANE_DESIGN.brownSections) {
   addBrownSections(section.boards, section.startFeet);
 }
 
-const targetBoardNumbers = LANE_DESIGN.targetBoardNumbers;
-const arrowDistancesFeet = LANE_DESIGN.arrowDistancesFeet;
+const targetBoardNumbers = LANE_TEMPLATE.arrows.targetBoardNumbers;
+const arrowDistancesFeet = LANE_TEMPLATE.arrows.distanceFeet;
 const arrowMaterial = new THREE.MeshStandardMaterial({
   color: 0xf3e5bd,
   roughness: 0.5,
   side: THREE.DoubleSide,
 });
 
-function addTargetArrow(boardNumber, distanceFeet) {
+function addTargetArrow(boardNumber, distanceFeet, centerX = 0) {
   const arrowShape = new THREE.Shape();
   arrowShape.moveTo(-0.1, -0.16);
   arrowShape.lineTo(0.1, -0.16);
@@ -530,7 +538,7 @@ function addTargetArrow(boardNumber, distanceFeet) {
   const arrow = new THREE.Mesh(new THREE.ShapeGeometry(arrowShape), arrowMaterial);
   arrow.rotation.x = -Math.PI / 2;
   arrow.position.set(
-    boardCenter(boardNumber),
+    centerX + boardCenter(boardNumber),
     0.12,
     LANE_FRONT_Z - distanceFeet * WORLD_UNITS_PER_FOOT
   );

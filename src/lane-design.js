@@ -67,6 +67,10 @@ export const LANE_TEMPLATE = Object.freeze({
   ],
   approachWoodRunLengths: [2, 1, 1, 2, 1, 2, 1, 1, 2, 1],
   approachWoodRunMaterials: [0, 1, 2, 0, 3, 1, 4, 2, 0, 5],
+  arrows: {
+    targetBoardNumbers: LANE_DESIGN.targetBoardNumbers,
+    distanceFeet: LANE_DESIGN.arrowDistancesFeet,
+  },
   walls: {
     height: 1.25,
     thickness: 0.14,
