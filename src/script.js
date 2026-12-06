@@ -946,10 +946,10 @@ function createRightGutterCap() {
     return geometry;
   };
 
-  const createFoulLineLightGeometry = (width, height, depth) => {
+  const createFoulLineLightGeometry = (slopeLength, height, thickness) => {
     const shape = new THREE.Shape();
-    const left = -width / 2;
-    const right = width / 2;
+    const left = -slopeLength / 2;
+    const right = slopeLength / 2;
     const bottom = -height / 2;
     const minimumTopHeight = 0.06;
     const archSegments = 16;
@@ -960,13 +960,14 @@ function createRightGutterCap() {
       const progress = segment / archSegments;
       const topHeight =
         minimumTopHeight +
-        (height - minimumTopHeight) * Math.sin((progress * Math.PI) / 2);
-      shape.lineTo(left + progress * width, bottom + topHeight);
+        (height - minimumTopHeight) *
+          Math.sin(((1 - progress) * Math.PI) / 2);
+      shape.lineTo(left + progress * slopeLength, bottom + topHeight);
     }
     shape.closePath();
 
     const geometry = new THREE.ExtrudeGeometry(shape, {
-      depth,
+      depth: thickness,
       bevelEnabled: true,
       bevelSegments: 3,
       bevelSize: 0.012,
@@ -1095,65 +1096,16 @@ function createRightGutterCap() {
   const housingCenterZ = capStartZ + housingDepth * 0.34;
   const housingY = LANE_SURFACE_Y + housingHeight / 2 + capLift;
   const foulLineLight = new THREE.Mesh(
-    createFoulLineLightGeometry(housingWidth, housingHeight, housingDepth),
+    createFoulLineLightGeometry(housingDepth, housingHeight, housingWidth),
     foulLineLightMaterial
   );
   foulLineLight.position.set(capCenterX, housingY, housingCenterZ);
+  foulLineLight.rotation.y = -Math.PI / 2;
   foulLineLight.castShadow = true;
   foulLineLight.receiveShadow = true;
   assembly.add(foulLineLight);
   capMiddleParts.push(foulLineLight);
   foulLineLight.name = "foul line light";
-  addBox(
-    housingWidth * 0.86,
-    0.035,
-    housingDepth * 0.76,
-    returnPanelMaterial,
-    capCenterX,
-    housingY + housingHeight / 2 + 0.018,
-    housingCenterZ - 0.015
-  );
-
-  const openingWidth = housingWidth * 0.55;
-  const openingHeight = 0.12;
-  const openingFrontZ = housingCenterZ + housingDepth / 2 + 0.012;
-  addBox(
-    openingWidth,
-    openingHeight,
-    0.018,
-    returnRubberMaterial,
-    capCenterX,
-    LANE_SURFACE_Y + 0.13 + capLift,
-    openingFrontZ
-  );
-  const frameThickness = 0.035;
-  addBox(
-    frameThickness,
-    openingHeight + frameThickness * 2,
-    0.03,
-    returnPanelMaterial,
-    capCenterX - openingWidth / 2 - frameThickness / 2,
-    LANE_SURFACE_Y + 0.13 + capLift,
-    openingFrontZ + 0.008
-  );
-  addBox(
-    frameThickness,
-    openingHeight + frameThickness * 2,
-    0.03,
-    returnPanelMaterial,
-    capCenterX + openingWidth / 2 + frameThickness / 2,
-    LANE_SURFACE_Y + 0.13 + capLift,
-    openingFrontZ + 0.008
-  );
-  addBox(
-    openingWidth + frameThickness * 2,
-    frameThickness,
-    0.03,
-    returnPanelMaterial,
-    capCenterX,
-    LANE_SURFACE_Y + 0.13 + capLift + openingHeight / 2 + frameThickness / 2,
-    openingFrontZ + 0.008
-  );
 
   // Scale around the lower edge so the cap grows upward without lifting off
   // the lane surface.
