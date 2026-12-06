@@ -320,6 +320,160 @@ for (let boardBoundary = 1; boardBoundary < BOARD_COUNT; boardBoundary += 1) {
   scene.add(boardLine);
 }
 
+function createAdjacentLaneVisual(centerX) {
+  const adjacentLane = new THREE.Mesh(
+    new THREE.BoxGeometry(LANE_WIDTH, 0.2, LANE_SURFACE_LENGTH_WORLD),
+    lane.material.clone()
+  );
+  adjacentLane.position.set(centerX, 0, lane.position.z);
+  adjacentLane.receiveShadow = true;
+  scene.add(adjacentLane);
+
+  const adjacentApproach = new THREE.Mesh(
+    new THREE.BoxGeometry(APPROACH_WIDTH_WORLD, 0.2, APPROACH_LENGTH_WORLD),
+    approach.material.clone()
+  );
+  adjacentApproach.position.set(centerX, 0, APPROACH_CENTER_Z);
+  adjacentApproach.receiveShadow = true;
+  scene.add(adjacentApproach);
+
+  const approachBoardMaterialIndices = [];
+  let approachPatternIndex = 0;
+  let approachPatternRunIndex = 0;
+  while (approachPatternIndex < BOARD_COUNT) {
+    const runLength = Math.min(
+      approachWoodRunLengths[
+        approachPatternRunIndex % approachWoodRunLengths.length
+      ],
+      BOARD_COUNT - approachPatternIndex
+    );
+    const materialIndex =
+      approachWoodRunMaterials[
+        approachPatternRunIndex % approachWoodRunMaterials.length
+      ];
+    for (let index = 0; index < runLength; index += 1) {
+      approachBoardMaterialIndices.push(materialIndex);
+    }
+    approachPatternIndex += runLength;
+    approachPatternRunIndex += 1;
+  }
+
+  let approachBoardIndex = 0;
+  let approachRunIndex = 0;
+  while (approachBoardIndex < BOARD_COUNT) {
+    const runLength = Math.min(
+      approachWoodRunLengths[approachRunIndex % approachWoodRunLengths.length],
+      BOARD_COUNT - approachBoardIndex
+    );
+    const runWidth = runLength * APPROACH_BOARD_WIDTH;
+    const woodRun = new THREE.Mesh(
+      new THREE.BoxGeometry(runWidth * 0.96, 0.006, APPROACH_LENGTH_WORLD),
+      approachWoodMaterials[
+        approachWoodRunMaterials[approachRunIndex % approachWoodRunMaterials.length]
+      ]
+    );
+    woodRun.position.set(
+      centerX - LANE_WIDTH / 2 + (approachBoardIndex + runLength / 2) * APPROACH_BOARD_WIDTH,
+      0.103,
+      APPROACH_CENTER_Z
+    );
+    scene.add(woodRun);
+    approachBoardIndex += runLength;
+    approachRunIndex += 1;
+  }
+
+  for (const side of [-1, 1]) {
+    for (let boardIndex = 0; boardIndex < APPROACH_SIDE_BOARD_COUNT; boardIndex += 1) {
+      const matchingLaneBoardIndex = side < 0
+        ? boardIndex
+        : BOARD_COUNT - 1 - boardIndex;
+      const sideWood = new THREE.Mesh(
+        new THREE.BoxGeometry(BOARD_WIDTH * 0.96, 0.006, APPROACH_LENGTH_WORLD),
+        approachWoodMaterials[approachBoardMaterialIndices[matchingLaneBoardIndex]]
+      );
+      const distanceFromLaneEdge = (boardIndex + 0.5) * BOARD_WIDTH;
+      sideWood.position.set(
+        centerX + side * (LANE_WIDTH / 2 + distanceFromLaneEdge),
+        0.103,
+        APPROACH_CENTER_Z
+      );
+      scene.add(sideWood);
+    }
+  }
+
+  const adjacentFoulLine = new THREE.Mesh(
+    new THREE.BoxGeometry(LANE_WIDTH + 0.02, 0.004, FOUL_LINE_DEPTH_WORLD),
+    foulLine.material.clone()
+  );
+  adjacentFoulLine.position.set(centerX, LANE_SURFACE_Y - 0.002, LANE_FRONT_Z);
+  scene.add(adjacentFoulLine);
+
+  let boardIndex = 0;
+  let runIndex = 0;
+  while (boardIndex < BOARD_COUNT) {
+    const runLength = Math.min(
+      approachWoodRunLengths[runIndex % approachWoodRunLengths.length],
+      BOARD_COUNT - boardIndex
+    );
+    const runWidth = runLength * BOARD_WIDTH;
+    const woodRun = new THREE.Mesh(
+      new THREE.BoxGeometry(runWidth * 0.96, 0.006, LANE_SURFACE_LENGTH_WORLD),
+      approachWoodMaterials[
+        approachWoodRunMaterials[runIndex % approachWoodRunMaterials.length]
+      ]
+    );
+    woodRun.position.set(
+      centerX - LANE_WIDTH / 2 + (boardIndex + runLength / 2) * BOARD_WIDTH,
+      0.103,
+      lane.position.z
+    );
+    scene.add(woodRun);
+    boardIndex += runLength;
+    runIndex += 1;
+  }
+
+  for (let boundary = 1; boundary < BOARD_COUNT; boundary += 1) {
+    const laneLine = new THREE.Mesh(
+      new THREE.BoxGeometry(0.012, 0.012, LANE_SURFACE_LENGTH_WORLD),
+      boardLineMaterial
+    );
+    laneLine.position.set(
+      centerX - LANE_WIDTH / 2 + boundary * BOARD_WIDTH,
+      0.108,
+      lane.position.z
+    );
+    scene.add(laneLine);
+  }
+
+  for (
+    let boundary = 1;
+    boundary < BOARD_COUNT + APPROACH_SIDE_BOARD_COUNT * 2;
+    boundary += 1
+  ) {
+    const approachLine = new THREE.Mesh(
+      new THREE.BoxGeometry(0.012, 0.012, APPROACH_LENGTH_WORLD),
+      approachBoardLineMaterial
+    );
+    approachLine.position.set(
+      centerX - APPROACH_WIDTH_WORLD / 2 + boundary * APPROACH_BOARD_WIDTH,
+      0.108,
+      APPROACH_CENTER_Z
+    );
+    scene.add(approachLine);
+  }
+
+  for (const piece of pinsetterPieces) {
+    const clone = piece.clone();
+    clone.position.x += centerX;
+    scene.add(clone);
+  }
+  for (const part of [pinSweep, ...sweepArms]) {
+    const clone = part.clone();
+    clone.position.x += centerX;
+    scene.add(clone);
+  }
+}
+
 function boardCenter(boardNumber) {
   return (boardNumber - (BOARD_COUNT + 1) / 2) * BOARD_WIDTH;
 }
@@ -409,6 +563,12 @@ const GUTTER_RAMP_LENGTH_WORLD =
   (GUTTER_RAMP_WIDTH_INCHES / 12) * WORLD_UNITS_PER_FOOT;
 const GUTTER_CAP_WIDTH_WORLD = GUTTER_WIDTH_WORLD * 1.5;
 const GUTTER_CAP_GUTTER_OVERLAP = 0.06;
+const GUTTER_CAP_RIGHT_EDGE_X =
+  LANE_WIDTH / 2 +
+  GUTTER_WIDTH_WORLD +
+  GUTTER_CAP_WIDTH_WORLD -
+  GUTTER_CAP_GUTTER_OVERLAP;
+const SECOND_LANE_CENTER_X = GUTTER_CAP_RIGHT_EDGE_X + LANE_WIDTH / 2;
 // The ball may hook until its center passes the center of board 1 or 39.
 const GUTTER_ENTRY_X = LANE_WIDTH / 2 - BOARD_WIDTH / 2;
 const GUTTER_TRACK_X = LANE_WIDTH / 2 + GUTTER_WIDTH_WORLD * 0.55;
@@ -448,7 +608,15 @@ const CHANNEL_MATERIAL = new THREE.MeshStandardMaterial({
   metalness: 0.05,
 });
 
-function createWall({ x, z, width, depth, friction = 0.35, restitution = 0.8 }) {
+function createWall({
+  x,
+  z,
+  width,
+  depth,
+  friction = 0.35,
+  restitution = 0.8,
+  physics = true,
+}) {
   const wall = new THREE.Mesh(
     new THREE.BoxGeometry(width, WALL_HEIGHT, depth),
     WALL_MATERIAL
@@ -467,19 +635,21 @@ function createWall({ x, z, width, depth, friction = 0.35, restitution = 0.8 }) 
   topCap.receiveShadow = true;
   scene.add(topCap);
 
-  const physicsBody = physicsWorld.createRigidBody(
-    RAPIER.RigidBodyDesc.fixed().setTranslation(
-      x,
-      WALL_BASE_Y + WALL_HEIGHT / 2,
-      z
-    )
-  );
-  physicsWorld.createCollider(
-    RAPIER.ColliderDesc.cuboid(width / 2, WALL_HEIGHT / 2, depth / 2)
-      .setFriction(friction)
-      .setRestitution(restitution),
-    physicsBody
-  );
+  if (physics) {
+    const physicsBody = physicsWorld.createRigidBody(
+      RAPIER.RigidBodyDesc.fixed().setTranslation(
+        x,
+        WALL_BASE_Y + WALL_HEIGHT / 2,
+        z
+      )
+    );
+    physicsWorld.createCollider(
+      RAPIER.ColliderDesc.cuboid(width / 2, WALL_HEIGHT / 2, depth / 2)
+        .setFriction(friction)
+        .setRestitution(restitution),
+      physicsBody
+    );
+  }
 }
 
 createWall({
@@ -752,10 +922,10 @@ physicsWorld.createCollider(
 
 const gutterCrossSectionSegments = 24;
 const gutterLengthSegments = 1;
-function createGutter(side) {
+function createGutter(side, centerX = 0) {
   const gutterPositions = [];
   const gutterIndices = [];
-  const gutterInnerEdgeX = side * (LANE_WIDTH / 2);
+  const gutterInnerEdgeX = centerX + side * (LANE_WIDTH / 2);
 
   for (let lengthIndex = 0; lengthIndex <= gutterLengthSegments; lengthIndex += 1) {
     const z =
@@ -861,8 +1031,8 @@ const returnBoltMaterial = new THREE.MeshStandardMaterial({
   metalness: 0.82,
 });
 
-function createGutterApproachRamp(side) {
-  const innerX = side * (LANE_WIDTH / 2);
+function createGutterApproachRamp(side, centerX = 0) {
+  const innerX = centerX + side * (LANE_WIDTH / 2);
   const startZ = APPROACH_START_Z - GUTTER_RAMP_LENGTH_WORLD;
   const endZ = APPROACH_START_Z;
   const rampLengthSegments = 6;
@@ -1208,6 +1378,25 @@ createGutter(-1);
 createGutter(1);
 createGutterApproachRamp(-1);
 createGutterApproachRamp(1);
+createAdjacentLaneVisual(SECOND_LANE_CENTER_X);
+createGutter(-1, SECOND_LANE_CENTER_X);
+createGutter(1, SECOND_LANE_CENTER_X);
+createGutterApproachRamp(-1, SECOND_LANE_CENTER_X);
+createGutterApproachRamp(1, SECOND_LANE_CENTER_X);
+createWall({
+  x: SECOND_LANE_CENTER_X - WALL_OUTER_EDGE_X,
+  z: (WALL_START_Z + WALL_END_Z) / 2,
+  width: WALL_THICKNESS,
+  depth: WALL_LENGTH,
+  physics: false,
+});
+createWall({
+  x: SECOND_LANE_CENTER_X + WALL_OUTER_EDGE_X,
+  z: (WALL_START_Z + WALL_END_Z) / 2,
+  width: WALL_THICKNESS,
+  depth: WALL_LENGTH,
+  physics: false,
+});
 createRightGutterCap();
 createFoulLineSensorHousing();
 
