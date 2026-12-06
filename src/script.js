@@ -846,13 +846,13 @@ const foulSensorDetailMaterial = new THREE.MeshStandardMaterial({
   metalness: 0.32,
 });
 const foulSensorRedMaterial = new THREE.MeshStandardMaterial({
-  color: 0x9d1118,
-  emissive: 0x3a0004,
-  emissiveIntensity: 0.45,
+  color: 0xdc1d27,
+  emissive: 0x5c0006,
+  emissiveIntensity: 0.9,
   roughness: 0.3,
   metalness: 0.08,
   transparent: true,
-  opacity: 0.78,
+  opacity: 1,
 });
 const returnBoltMaterial = new THREE.MeshStandardMaterial({
   color: 0xa1a6aa,
@@ -1175,7 +1175,7 @@ function createFoulLineSensorHousing({
 
   const redPanelHeight = bodyHeight / 3;
   const redPanelWidth = width * 0.24;
-  const redPanelX = width / 2 - redPanelWidth / 2;
+  const redPanelX = width / 2 + redPanelWidth / 2 - 0.01;
   for (const panelX of [-redPanelX, redPanelX]) {
     addPart(
       redPanelWidth,
