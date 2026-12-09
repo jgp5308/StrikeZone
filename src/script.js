@@ -1542,29 +1542,10 @@ function createBallReturnSystem() {
     }
   }
 
-  // The tray uses a curved cross-section with raised side and front lips.
+  // Keep only the raised outside pieces; the solid surface beneath the rails
+  // is intentionally open so the return reads as an exposed rail assembly.
   const trayWidth = 0.82;
   const trayDepth = railLength;
-  const trayShape = new THREE.Shape();
-  trayShape.moveTo(-trayWidth / 2, 0);
-  trayShape.lineTo(-trayWidth / 2, 0.12);
-  trayShape.quadraticCurveTo(-trayWidth * 0.32, 0.07, 0, 0.035);
-  trayShape.quadraticCurveTo(trayWidth * 0.32, 0.07, trayWidth / 2, 0.12);
-  trayShape.lineTo(trayWidth / 2, 0);
-  trayShape.closePath();
-  const trayGeometry = new THREE.ExtrudeGeometry(trayShape, {
-    depth: trayDepth,
-    bevelEnabled: true,
-    bevelSegments: 3,
-    bevelSize: 0.012,
-    bevelThickness: 0.012,
-  });
-  trayGeometry.translate(0, 0, -trayDepth / 2);
-  addBox(
-    trayGeometry,
-    housingMaterial,
-    new THREE.Vector3(BALL_RETURN_CENTER_X, railY - 0.08, trayCenterZ)
-  );
   for (const side of [-1, 1]) {
     addBox(
       roundedBox(0.055, 0.13, trayDepth, 0.018),
