@@ -1413,15 +1413,13 @@ function createBallReturnSystem() {
       }
     }
 
-    // Close both ends so the housing reads as one enclosed, solid shell.
-    const frontCenter = positions.length / 3;
-    positions.push(0, heights[0] * 0.45, 0);
+    // Close the rear end. The lane-facing cap is replaced by a recessed
+    // outlet ring below so the U-frame can sit flush inside the shell.
     const backStart = (sectionCount - 1) * sectionPoints;
     const backCenter = positions.length / 3;
     positions.push(0, heights[sectionCount - 1] * 0.45, housingDepth);
     for (let pointIndex = 0; pointIndex < sectionPoints; pointIndex += 1) {
       const nextPoint = (pointIndex + 1) % sectionPoints;
-      indices.push(frontCenter, nextPoint, pointIndex);
       indices.push(backCenter, backStart + pointIndex, backStart + nextPoint);
     }
 
@@ -1438,6 +1436,35 @@ function createBallReturnSystem() {
     new THREE.Vector3(BALL_RETURN_CENTER_X, floorTopY, housingBaseZ)
   );
 
+  const frontHalfWidth = (housingWidth / 2) * 0.78;
+  const frontHeight = 1.24;
+  const frontRingShape = new THREE.Shape();
+  frontRingShape.moveTo(-frontHalfWidth * 0.78, 0);
+  frontRingShape.lineTo(frontHalfWidth * 0.78, 0);
+  frontRingShape.quadraticCurveTo(frontHalfWidth, frontHeight * 0.12, frontHalfWidth, frontHeight * 0.7);
+  frontRingShape.quadraticCurveTo(frontHalfWidth * 0.98, frontHeight, frontHalfWidth * 0.78, frontHeight);
+  frontRingShape.lineTo(-frontHalfWidth * 0.78, frontHeight);
+  frontRingShape.quadraticCurveTo(-frontHalfWidth * 0.98, frontHeight, -frontHalfWidth, frontHeight * 0.7);
+  frontRingShape.quadraticCurveTo(-frontHalfWidth, frontHeight * 0.12, -frontHalfWidth * 0.78, 0);
+  const outletHole = new THREE.Path();
+  const holeHalfWidth = 0.58 / 2;
+  const holeBottom = outletY - floorTopY - 0.46 / 2;
+  const holeTop = outletY - floorTopY + 0.46 / 2;
+  outletHole.moveTo(-holeHalfWidth, holeBottom);
+  outletHole.lineTo(holeHalfWidth, holeBottom);
+  outletHole.lineTo(holeHalfWidth, holeTop);
+  outletHole.lineTo(-holeHalfWidth, holeTop);
+  outletHole.closePath();
+  frontRingShape.holes.push(outletHole);
+  const frontRing = new THREE.Mesh(
+    new THREE.ShapeGeometry(frontRingShape),
+    housingMaterial
+  );
+  frontRing.position.set(BALL_RETURN_CENTER_X, floorTopY, housingBaseZ + housingDepth - 0.002);
+  frontRing.castShadow = true;
+  frontRing.receiveShadow = true;
+  system.add(frontRing);
+
   // Front opening and its raised trim make the housing read as a machine,
   // rather than a solid block. The opening is wider and taller than the
   // modeled bowling ball (BALL_DIAMETER_WORLD) with room to spare.
@@ -1447,7 +1474,7 @@ function createBallReturnSystem() {
     new THREE.Vector3(
       BALL_RETURN_CENTER_X,
       outletY,
-      housingBaseZ + housingDepth + 0.012
+      housingBaseZ + housingDepth - 0.012
     )
   );
   const frameWidth = 0.72;
@@ -1479,17 +1506,7 @@ function createBallReturnSystem() {
     new THREE.Vector3(
       BALL_RETURN_CENTER_X,
       outletY + 0.03,
-      housingBaseZ + housingDepth + 0.035
-    )
-  );
-
-  addBox(
-    new THREE.BoxGeometry(0.012, 0.25, 0.012),
-    housingEdgeMaterial,
-    new THREE.Vector3(
-      BALL_RETURN_CENTER_X,
-      outletY,
-      housingZ + housingDepth / 2 + 0.05
+      housingBaseZ + housingDepth - 0.035
     )
   );
 
