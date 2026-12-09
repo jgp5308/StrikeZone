@@ -1499,7 +1499,7 @@ function createBallReturnSystem() {
 
   const housingFrontZ = housingBaseZ + housingDepth;
   const railStartZ = housingFrontZ;
-  const railLength = BALL_DIAMETER_WORLD * 4;
+  const railLength = BALL_DIAMETER_WORLD * 6;
   const railEndZ = railStartZ + railLength;
   const trayCenterZ = (railStartZ + railEndZ) / 2;
   // Set the rail tops just beneath the bottom edge of the ball outlet.
