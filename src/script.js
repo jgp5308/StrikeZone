@@ -1469,18 +1469,8 @@ function createBallReturnSystem() {
   frontRing.receiveShadow = true;
   system.add(frontRing);
 
-  // Front opening and its raised trim make the housing read as a machine,
-  // rather than a solid block. The opening is wider and taller than the
-  // modeled bowling ball (BALL_DIAMETER_WORLD) with room to spare.
-  addBox(
-    new THREE.BoxGeometry(0.58, 0.46, 0.025),
-    openingMaterial,
-    new THREE.Vector3(
-      BALL_RETURN_CENTER_X,
-      outletY,
-      housingBaseZ + housingDepth - 0.012
-    )
-  );
+  // Leave the outlet cavity open so the ball has a clear path through the
+  // return instead of placing a dark solid panel behind the gray frame.
   const frameWidth = 0.72;
   const frameHeight = 0.55;
   const frameThickness = 0.07;
