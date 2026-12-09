@@ -1523,6 +1523,15 @@ function createBallReturnSystem() {
     system.add(rail);
   }
 
+  // Join the two middle rails at each end to form a rectangular inner frame.
+  for (const frameZ of [railStartZ, railEndZ]) {
+    addBox(
+      new THREE.BoxGeometry(0.11, 0.05, 0.06),
+      railMaterial,
+      new THREE.Vector3(BALL_RETURN_CENTER_X, railY, frameZ)
+    );
+  }
+
   for (const supportZ of [railStartZ + 0.25, railEndZ - 0.2]) {
     addBox(
       new THREE.BoxGeometry(0.78, 0.045, 0.06),
