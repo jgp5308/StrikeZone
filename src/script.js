@@ -1354,10 +1354,12 @@ function createBallReturnSystem() {
   // in the reference.  Keep the opening comfortably larger than the ball so
   // it reads as functional instead of decorative.
   const housingWidth = 0.92;
-  const housingHeight = 0.78;
+  const housingHeight = 2.24;
   const housingDepth = 0.74;
   const housingZ = APPROACH_START_Z + 0.48;
   const floorTopY = floor.position.y + 0.1;
+  const returnHeight = 3 * WORLD_UNITS_PER_FOOT;
+  const returnDeckY = floorTopY + returnHeight;
   const housingY = floorTopY + housingHeight / 2;
   addBox(
     roundedBox(housingWidth, housingHeight, housingDepth, 0.09),
@@ -1373,7 +1375,7 @@ function createBallReturnSystem() {
     openingMaterial,
     new THREE.Vector3(
       BALL_RETURN_CENTER_X,
-      floorTopY + 0.29,
+      returnDeckY,
       housingZ + housingDepth / 2 + 0.012
     )
   );
@@ -1382,7 +1384,7 @@ function createBallReturnSystem() {
     housingEdgeMaterial,
     new THREE.Vector3(
       BALL_RETURN_CENTER_X,
-      floorTopY + 0.57,
+      returnDeckY + 0.29,
       housingZ + housingDepth / 2 + 0.035
     )
   );
@@ -1392,7 +1394,7 @@ function createBallReturnSystem() {
       housingEdgeMaterial,
       new THREE.Vector3(
         BALL_RETURN_CENTER_X + side * 0.345,
-        floorTopY + 0.29,
+        returnDeckY,
         housingZ + housingDepth / 2 + 0.035
       )
     );
@@ -1405,7 +1407,7 @@ function createBallReturnSystem() {
       openingMaterial,
       new THREE.Vector3(
         BALL_RETURN_CENTER_X + slotIndex * 0.09,
-        floorTopY + housingHeight - 0.02,
+        housingY + housingHeight / 2 - 0.02,
         housingZ - 0.06
       )
     );
@@ -1415,7 +1417,7 @@ function createBallReturnSystem() {
     housingEdgeMaterial,
     new THREE.Vector3(
       BALL_RETURN_CENTER_X,
-      floorTopY + 0.29,
+      returnDeckY,
       housingZ + housingDepth / 2 + 0.05
     )
   );
@@ -1425,7 +1427,7 @@ function createBallReturnSystem() {
   const railStartZ = housingFrontZ + 0.22;
   const railEndZ = trayCenterZ - 0.42;
   const railLength = railEndZ - railStartZ;
-  const railY = floorTopY + 0.22;
+  const railY = returnDeckY + 0.12;
   for (const railOffset of [-0.27, -0.09, 0.09, 0.27]) {
     const rail = new THREE.Mesh(
       new THREE.CylinderGeometry(0.025, 0.032, railLength, 16),
@@ -1446,8 +1448,19 @@ function createBallReturnSystem() {
     addBox(
       new THREE.BoxGeometry(0.68, 0.045, 0.06),
       railMaterial,
-      new THREE.Vector3(BALL_RETURN_CENTER_X, LANE_SURFACE_Y + 0.08, supportZ)
+      new THREE.Vector3(BALL_RETURN_CENTER_X, returnDeckY - 0.08, supportZ)
     );
+    for (const supportOffset of [-0.24, 0.24]) {
+      addBox(
+        new THREE.BoxGeometry(0.06, returnHeight, 0.06),
+        railMaterial,
+        new THREE.Vector3(
+          BALL_RETURN_CENTER_X + supportOffset,
+          floorTopY + returnHeight / 2,
+          supportZ
+        )
+      );
+    }
   }
 
   // The tray uses a curved cross-section with raised side and front lips.
@@ -1471,7 +1484,7 @@ function createBallReturnSystem() {
   addBox(
     trayGeometry,
     housingMaterial,
-    new THREE.Vector3(BALL_RETURN_CENTER_X, LANE_SURFACE_Y + 0.08, trayCenterZ)
+    new THREE.Vector3(BALL_RETURN_CENTER_X, returnDeckY - 0.08, trayCenterZ)
   );
   for (const side of [-1, 1]) {
     addBox(
@@ -1479,7 +1492,7 @@ function createBallReturnSystem() {
       housingEdgeMaterial,
       new THREE.Vector3(
         BALL_RETURN_CENTER_X + side * (trayWidth / 2 - 0.025),
-        LANE_SURFACE_Y + 0.15,
+        returnDeckY,
         trayCenterZ
       )
     );
@@ -1489,7 +1502,7 @@ function createBallReturnSystem() {
     housingEdgeMaterial,
     new THREE.Vector3(
       BALL_RETURN_CENTER_X,
-      LANE_SURFACE_Y + 0.15,
+      returnDeckY,
       trayCenterZ + trayDepth / 2 - 0.025
     )
   );
@@ -1502,7 +1515,7 @@ function createBallReturnSystem() {
     bolt.rotation.x = Math.PI / 2;
     bolt.position.set(
       BALL_RETURN_CENTER_X + side * 0.25,
-      housingY - 0.11,
+      returnDeckY - 0.11,
       housingZ + housingDepth / 2 + 0.055
     );
     bolt.castShadow = true;
