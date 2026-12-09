@@ -1470,18 +1470,6 @@ function createBallReturnSystem() {
     );
   }
 
-  // Ventilation slots and a center seam add small manufactured details.
-  for (let slotIndex = -2; slotIndex <= 2; slotIndex += 1) {
-    addBox(
-      new THREE.BoxGeometry(0.045, 0.018, 0.24),
-      openingMaterial,
-      new THREE.Vector3(
-        BALL_RETURN_CENTER_X + slotIndex * 0.09,
-        housingY + housingHeight / 2 - 0.02,
-        housingZ - 0.06
-      )
-    );
-  }
   addBox(
     new THREE.BoxGeometry(0.012, 0.25, 0.012),
     housingEdgeMaterial,
