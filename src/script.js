@@ -1295,14 +1295,14 @@ function createBallReturnSystem() {
   system.userData.visualOnly = true;
 
   const housingMaterial = new THREE.MeshStandardMaterial({
-    color: 0xd8d6cf,
-    roughness: 0.38,
-    metalness: 0.03,
+    color: 0x151a20,
+    roughness: 0.28,
+    metalness: 0.42,
   });
   const housingEdgeMaterial = new THREE.MeshStandardMaterial({
-    color: 0xf0eee8,
-    roughness: 0.32,
-    metalness: 0.02,
+    color: 0x2b333c,
+    roughness: 0.25,
+    metalness: 0.58,
   });
   const openingMaterial = new THREE.MeshStandardMaterial({
     color: 0x030507,
@@ -1313,21 +1313,6 @@ function createBallReturnSystem() {
     color: 0x26313b,
     roughness: 0.22,
     metalness: 0.82,
-  });
-  const housingBaseMaterial = new THREE.MeshStandardMaterial({
-    color: 0x17191a,
-    roughness: 0.64,
-    metalness: 0.22,
-  });
-  const housingGrooveMaterial = new THREE.MeshStandardMaterial({
-    color: 0xb9b8b2,
-    roughness: 0.48,
-    metalness: 0.02,
-  });
-  const housingSeamMaterial = new THREE.MeshStandardMaterial({
-    color: 0x292b2b,
-    roughness: 0.52,
-    metalness: 0.1,
   });
 
   const roundedBox = (width, height, depth, radius) => {
@@ -1379,98 +1364,11 @@ function createBallReturnSystem() {
   const returnHeight = 1.5 * WORLD_UNITS_PER_FOOT;
   const returnDeckY = floorTopY + returnHeight;
   const housingY = floorTopY + housingHeight / 2;
-
-  const createHousingProfile = (width, height, depth) => {
-    const halfWidth = width / 2;
-    const bottom = -height / 2;
-    const top = height / 2;
-    const shape = new THREE.Shape();
-    shape.moveTo(-halfWidth * 0.78, bottom);
-    shape.lineTo(halfWidth * 0.78, bottom);
-    shape.quadraticCurveTo(halfWidth, bottom, halfWidth, bottom + height * 0.16);
-    shape.lineTo(halfWidth * 0.98, top - height * 0.28);
-    shape.quadraticCurveTo(halfWidth * 0.96, top - height * 0.04, halfWidth * 0.68, top);
-    shape.lineTo(-halfWidth * 0.68, top);
-    shape.quadraticCurveTo(-halfWidth * 0.96, top - height * 0.04, -halfWidth * 0.98, top - height * 0.28);
-    shape.lineTo(-halfWidth, bottom + height * 0.16);
-    shape.quadraticCurveTo(-halfWidth, bottom, -halfWidth * 0.78, bottom);
-    const geometry = new THREE.ExtrudeGeometry(shape, {
-      depth,
-      bevelEnabled: true,
-      bevelSegments: 5,
-      bevelSize: Math.min(0.045, height * 0.06),
-      bevelThickness: Math.min(0.035, height * 0.045),
-      curveSegments: 10,
-    });
-    geometry.translate(0, 0, -depth / 2);
-    return geometry;
-  };
-
   addBox(
-    createHousingProfile(housingWidth, housingHeight, housingDepth),
+    roundedBox(housingWidth, housingHeight, housingDepth, 0.09),
     housingMaterial,
     new THREE.Vector3(BALL_RETURN_CENTER_X, housingY, housingZ)
   );
-  addBox(
-    createHousingProfile(housingWidth * 0.99, 0.15, housingDepth + 0.04),
-    housingBaseMaterial,
-    new THREE.Vector3(BALL_RETURN_CENTER_X, floorTopY + 0.075, housingZ)
-  );
-
-  const housingFrontZ = housingZ + housingDepth / 2;
-  // Shallow molded ribs soften the lower front and follow the housing's
-  // curved commercial-plastic profile.
-  for (const grooveIndex of [0, 1, 2]) {
-    addBox(
-      roundedBox(0.7 - grooveIndex * 0.035, 0.018, 0.022, 0.006),
-      housingGrooveMaterial,
-      new THREE.Vector3(
-        BALL_RETURN_CENTER_X,
-        floorTopY + 0.24 + grooveIndex * 0.09,
-        housingFrontZ + 0.026
-      )
-    );
-  }
-
-  // A dark rear seam breaks up the side panel without turning the cover into
-  // a boxy collection of separate pieces.
-  addBox(
-    roundedBox(0.025, 1.02, 0.045, 0.008),
-    housingSeamMaterial,
-    new THREE.Vector3(
-      BALL_RETURN_CENTER_X + housingWidth * 0.485,
-      floorTopY + 0.72,
-      housingZ - housingDepth * 0.27
-    )
-  );
-
-  const logoCanvas = document.createElement("canvas");
-  logoCanvas.width = 320;
-  logoCanvas.height = 96;
-  const logoContext = logoCanvas.getContext("2d");
-  logoContext.clearRect(0, 0, logoCanvas.width, logoCanvas.height);
-  logoContext.fillStyle = "#242525";
-  logoContext.font = "700 42px Arial";
-  logoContext.textBaseline = "middle";
-  logoContext.fillText("Brunswick", 8, 48);
-  logoContext.strokeStyle = "#242525";
-  logoContext.lineWidth = 5;
-  logoContext.strokeRect(260, 27, 42, 42);
-  const logoTexture = new THREE.CanvasTexture(logoCanvas);
-  logoTexture.colorSpace = THREE.SRGBColorSpace;
-  const logo = new THREE.Mesh(
-    new THREE.PlaneGeometry(0.3, 0.09),
-    new THREE.MeshBasicMaterial({ map: logoTexture, transparent: true })
-  );
-  logo.rotation.y = Math.PI / 2;
-  logo.position.set(
-    BALL_RETURN_CENTER_X + housingWidth * 0.5 + 0.012,
-    floorTopY + 0.77,
-    housingZ - 0.2
-  );
-  logo.renderOrder = 3;
-  system.add(logo);
-
 
   // Front opening and its raised trim make the housing read as a machine,
   // rather than a solid block. The opening is wider and taller than the
@@ -1527,6 +1425,7 @@ function createBallReturnSystem() {
     )
   );
 
+  const housingFrontZ = housingZ + housingDepth / 2;
   const trayCenterZ = APPROACH_START_Z + APPROACH_LENGTH_WORLD * 0.72;
   const railStartZ = housingFrontZ + 0.22;
   const railEndZ = trayCenterZ - 0.42;
