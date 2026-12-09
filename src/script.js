@@ -1372,7 +1372,9 @@ function createBallReturnSystem() {
     const sectionPoints = 8;
     const positions = [];
     const indices = [];
-    const heights = [1.6, 1.59, 1.55, 1.49, 1.42, 1.35, 1.29, 1.24];
+    // The lane-facing end is the low end; the shell rises back toward its
+    // housing base instead of lifting as it approaches the lane.
+    const heights = [1.24, 1.29, 1.35, 1.42, 1.49, 1.55, 1.59, 1.6];
     const widthScales = [0.78, 0.9, 0.97, 1, 1, 0.98, 0.94, 0.88];
 
     for (let sectionIndex = 0; sectionIndex < sectionCount; sectionIndex += 1) {
