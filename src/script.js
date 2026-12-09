@@ -1416,11 +1416,14 @@ function createBallReturnSystem() {
 
     // Close the rear end. The lane-facing cap is replaced by a recessed
     // outlet ring below so the U-frame can sit flush inside the shell.
+    const rearCenter = positions.length / 3;
+    positions.push(0, heights[0] * 0.45, 0);
     const backStart = (sectionCount - 1) * sectionPoints;
     const backCenter = positions.length / 3;
     positions.push(0, heights[sectionCount - 1] * 0.45, housingDepth);
     for (let pointIndex = 0; pointIndex < sectionPoints; pointIndex += 1) {
       const nextPoint = (pointIndex + 1) % sectionPoints;
+      indices.push(rearCenter, pointIndex, nextPoint);
       indices.push(backCenter, backStart + pointIndex, backStart + nextPoint);
     }
 
