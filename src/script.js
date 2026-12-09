@@ -1359,7 +1359,7 @@ function createBallReturnSystem() {
   // it reads as functional instead of decorative.
   const housingWidth = 0.92;
   const housingHeight = 1.6;
-  const housingDepth = 4 * WORLD_UNITS_PER_FOOT;
+  const housingDepth = 3.5 * WORLD_UNITS_PER_FOOT;
   // Place the rear of the cover five feet back from the foul line, then let
   // its smooth shell slope four feet toward the lane.
   const housingBaseZ = LANE_FRONT_Z + 5 * WORLD_UNITS_PER_FOOT;
