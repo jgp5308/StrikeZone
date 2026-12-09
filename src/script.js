@@ -1366,6 +1366,7 @@ function createBallReturnSystem() {
   const floorTopY = floor.position.y + 0.1;
   const returnHeight = 1.5 * WORLD_UNITS_PER_FOOT;
   const returnDeckY = floorTopY + returnHeight;
+  const outletY = returnDeckY + 0.14;
   const housingY = floorTopY + housingHeight / 2;
 
   const createSlopedHousingGeometry = () => {
@@ -1445,7 +1446,7 @@ function createBallReturnSystem() {
     openingMaterial,
     new THREE.Vector3(
       BALL_RETURN_CENTER_X,
-      returnDeckY,
+      outletY,
       housingBaseZ + housingDepth + 0.012
     )
   );
@@ -1454,7 +1455,7 @@ function createBallReturnSystem() {
     housingEdgeMaterial,
     new THREE.Vector3(
       BALL_RETURN_CENTER_X,
-      returnDeckY + 0.29,
+      outletY + 0.29,
       housingBaseZ + housingDepth + 0.035
     )
   );
@@ -1464,7 +1465,7 @@ function createBallReturnSystem() {
       housingEdgeMaterial,
       new THREE.Vector3(
         BALL_RETURN_CENTER_X + side * 0.345,
-        returnDeckY,
+        outletY,
         housingBaseZ + housingDepth + 0.035
       )
     );
@@ -1475,7 +1476,7 @@ function createBallReturnSystem() {
     housingEdgeMaterial,
     new THREE.Vector3(
       BALL_RETURN_CENTER_X,
-      returnDeckY,
+      outletY,
       housingZ + housingDepth / 2 + 0.05
     )
   );
@@ -1486,7 +1487,7 @@ function createBallReturnSystem() {
   const railEndZ = trayCenterZ - 0.42;
   const railLength = railEndZ - railStartZ;
   // Set the rail tops just beneath the bottom edge of the ball outlet.
-  const railY = returnDeckY - 0.24;
+  const railY = outletY - 0.24;
   // Keep the center pair close together, while spreading the outside pair
   // far enough to form a stable bowling-ball channel. The largest gap
   // between neighboring rails remains smaller than BALL_DIAMETER_WORLD.
@@ -1577,7 +1578,7 @@ function createBallReturnSystem() {
     bolt.rotation.x = Math.PI / 2;
     bolt.position.set(
       BALL_RETURN_CENTER_X + side * 0.25,
-      returnDeckY - 0.11,
+      outletY - 0.11,
       housingZ + housingDepth / 2 + 0.055
     );
     bolt.castShadow = true;
