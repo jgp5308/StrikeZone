@@ -1617,6 +1617,20 @@ function createBallReturnSystem() {
   outerRailArc.receiveShadow = true;
   system.add(outerRailArc);
 
+  const outerTurnaroundFill = new THREE.Mesh(
+    new THREE.CircleGeometry(outerRailRadius - 0.035, 32, Math.PI, Math.PI),
+    railMaterial
+  );
+  outerTurnaroundFill.rotation.x = -Math.PI / 2;
+  outerTurnaroundFill.position.set(
+    BALL_RETURN_CENTER_X,
+    railY + 0.002,
+    railEndZ
+  );
+  outerTurnaroundFill.castShadow = true;
+  outerTurnaroundFill.receiveShadow = true;
+  system.add(outerTurnaroundFill);
+
   const postTopY = railY - 0.08;
   const postHeight = postTopY - floorTopY;
   for (const supportZ of [railStartZ + 0.25, railEndZ - 0.2]) {
