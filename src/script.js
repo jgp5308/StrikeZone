@@ -1356,18 +1356,70 @@ function createBallReturnSystem() {
   // in the reference.  Keep the opening comfortably larger than the ball so
   // it reads as functional instead of decorative.
   const housingWidth = 0.92;
-  const housingHeight = 1.44;
-  const housingDepth = 0.74;
-  // Place the return five feet back from the foul line toward the approach.
-  const housingZ = LANE_FRONT_Z + 5 * WORLD_UNITS_PER_FOOT;
+  const housingHeight = 1.6;
+  const housingDepth = 4 * WORLD_UNITS_PER_FOOT;
+  // Place the rear of the cover five feet back from the foul line, then let
+  // its smooth shell slope four feet toward the lane.
+  const housingBaseZ = LANE_FRONT_Z + 5 * WORLD_UNITS_PER_FOOT;
+  const housingZ = housingBaseZ + housingDepth / 2;
   const floorTopY = floor.position.y + 0.1;
   const returnHeight = 1.5 * WORLD_UNITS_PER_FOOT;
   const returnDeckY = floorTopY + returnHeight;
   const housingY = floorTopY + housingHeight / 2;
+
+  const createSlopedHousingGeometry = () => {
+    const sectionCount = 8;
+    const sectionPoints = 8;
+    const positions = [];
+    const indices = [];
+    const heights = [1.6, 1.59, 1.55, 1.49, 1.42, 1.35, 1.29, 1.24];
+    const widthScales = [0.78, 0.9, 0.97, 1, 1, 0.98, 0.94, 0.88];
+
+    for (let sectionIndex = 0; sectionIndex < sectionCount; sectionIndex += 1) {
+      const progress = sectionIndex / (sectionCount - 1);
+      const height = heights[sectionIndex];
+      const halfWidth = (housingWidth / 2) * widthScales[sectionIndex];
+      const z = progress * housingDepth;
+      const points = [
+        [-halfWidth * 0.78, 0],
+        [halfWidth * 0.78, 0],
+        [halfWidth * 0.98, height * 0.12],
+        [halfWidth, height * 0.7],
+        [halfWidth * 0.78, height],
+        [-halfWidth * 0.78, height],
+        [-halfWidth, height * 0.7],
+        [-halfWidth * 0.98, height * 0.12],
+      ];
+      for (const [x, y] of points) positions.push(x, y, z);
+    }
+
+    for (let sectionIndex = 0; sectionIndex < sectionCount - 1; sectionIndex += 1) {
+      const currentStart = sectionIndex * sectionPoints;
+      const nextStart = currentStart + sectionPoints;
+      for (let pointIndex = 0; pointIndex < sectionPoints; pointIndex += 1) {
+        const nextPoint = (pointIndex + 1) % sectionPoints;
+        indices.push(
+          currentStart + pointIndex,
+          nextStart + pointIndex,
+          currentStart + nextPoint,
+          currentStart + nextPoint,
+          nextStart + pointIndex,
+          nextStart + nextPoint
+        );
+      }
+    }
+
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+    geometry.setIndex(indices);
+    geometry.computeVertexNormals();
+    return geometry;
+  };
+
   addBox(
-    roundedBox(housingWidth, housingHeight, housingDepth, 0.09),
+    createSlopedHousingGeometry(),
     housingMaterial,
-    new THREE.Vector3(BALL_RETURN_CENTER_X, housingY, housingZ)
+    new THREE.Vector3(BALL_RETURN_CENTER_X, floorTopY, housingBaseZ)
   );
 
   // Front opening and its raised trim make the housing read as a machine,
@@ -1379,7 +1431,7 @@ function createBallReturnSystem() {
     new THREE.Vector3(
       BALL_RETURN_CENTER_X,
       returnDeckY,
-      housingZ + housingDepth / 2 + 0.012
+      housingBaseZ + housingDepth + 0.012
     )
   );
   addBox(
@@ -1388,7 +1440,7 @@ function createBallReturnSystem() {
     new THREE.Vector3(
       BALL_RETURN_CENTER_X,
       returnDeckY + 0.29,
-      housingZ + housingDepth / 2 + 0.035
+      housingBaseZ + housingDepth + 0.035
     )
   );
   for (const side of [-1, 1]) {
@@ -1398,7 +1450,7 @@ function createBallReturnSystem() {
       new THREE.Vector3(
         BALL_RETURN_CENTER_X + side * 0.345,
         returnDeckY,
-        housingZ + housingDepth / 2 + 0.035
+        housingBaseZ + housingDepth + 0.035
       )
     );
   }
@@ -1425,7 +1477,7 @@ function createBallReturnSystem() {
     )
   );
 
-  const housingFrontZ = housingZ + housingDepth / 2;
+  const housingFrontZ = housingBaseZ + housingDepth;
   const trayCenterZ = APPROACH_START_Z + APPROACH_LENGTH_WORLD * 0.72;
   const railStartZ = housingFrontZ + 0.22;
   const railEndZ = trayCenterZ - 0.42;
