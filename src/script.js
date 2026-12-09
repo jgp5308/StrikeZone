@@ -1354,11 +1354,11 @@ function createBallReturnSystem() {
   // in the reference.  Keep the opening comfortably larger than the ball so
   // it reads as functional instead of decorative.
   const housingWidth = 0.92;
-  const housingHeight = 2.24;
+  const housingHeight = 1.44;
   const housingDepth = 0.74;
   const housingZ = APPROACH_START_Z + 0.48;
   const floorTopY = floor.position.y + 0.1;
-  const returnHeight = 3 * WORLD_UNITS_PER_FOOT;
+  const returnHeight = 1.5 * WORLD_UNITS_PER_FOOT;
   const returnDeckY = floorTopY + returnHeight;
   const housingY = floorTopY + housingHeight / 2;
   addBox(
