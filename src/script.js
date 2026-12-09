@@ -1291,7 +1291,6 @@ function createBallReturnSystem() {
   const system = new THREE.Group();
   system.name = "ball return system";
   system.userData.visualOnly = true;
-  system.position.y = 0.45;
 
   const housingMaterial = new THREE.MeshStandardMaterial({
     color: 0x151a20,
@@ -1351,11 +1350,15 @@ function createBallReturnSystem() {
     return mesh;
   };
 
-  const housingWidth = 0.78;
-  const housingHeight = 0.42;
-  const housingDepth = 0.7;
+  // The housing sits directly on the room floor, like the full-size return
+  // in the reference.  Keep the opening comfortably larger than the ball so
+  // it reads as functional instead of decorative.
+  const housingWidth = 0.92;
+  const housingHeight = 0.78;
+  const housingDepth = 0.74;
   const housingZ = APPROACH_START_Z + 0.48;
-  const housingY = LANE_SURFACE_Y + housingHeight / 2;
+  const floorTopY = floor.position.y + 0.1;
+  const housingY = floorTopY + housingHeight / 2;
   addBox(
     roundedBox(housingWidth, housingHeight, housingDepth, 0.09),
     housingMaterial,
@@ -1363,32 +1366,33 @@ function createBallReturnSystem() {
   );
 
   // Front opening and its raised trim make the housing read as a machine,
-  // rather than a solid block.
+  // rather than a solid block. The opening is wider and taller than the
+  // modeled bowling ball (BALL_DIAMETER_WORLD) with room to spare.
   addBox(
-    new THREE.BoxGeometry(0.52, 0.25, 0.025),
+    new THREE.BoxGeometry(0.58, 0.46, 0.025),
     openingMaterial,
     new THREE.Vector3(
       BALL_RETURN_CENTER_X,
-      housingY - 0.03,
+      floorTopY + 0.29,
       housingZ + housingDepth / 2 + 0.012
     )
   );
   addBox(
-    roundedBox(0.64, 0.055, 0.07, 0.018),
+    roundedBox(0.72, 0.07, 0.07, 0.018),
     housingEdgeMaterial,
     new THREE.Vector3(
       BALL_RETURN_CENTER_X,
-      housingY + 0.18,
+      floorTopY + 0.57,
       housingZ + housingDepth / 2 + 0.035
     )
   );
   for (const side of [-1, 1]) {
     addBox(
-      roundedBox(0.055, 0.26, 0.07, 0.016),
+      roundedBox(0.07, 0.48, 0.07, 0.016),
       housingEdgeMaterial,
       new THREE.Vector3(
-        BALL_RETURN_CENTER_X + side * 0.3,
-        housingY - 0.02,
+        BALL_RETURN_CENTER_X + side * 0.345,
+        floorTopY + 0.29,
         housingZ + housingDepth / 2 + 0.035
       )
     );
@@ -1401,7 +1405,7 @@ function createBallReturnSystem() {
       openingMaterial,
       new THREE.Vector3(
         BALL_RETURN_CENTER_X + slotIndex * 0.09,
-        housingY + housingHeight / 2 + 0.012,
+        floorTopY + housingHeight - 0.02,
         housingZ - 0.06
       )
     );
@@ -1411,7 +1415,7 @@ function createBallReturnSystem() {
     housingEdgeMaterial,
     new THREE.Vector3(
       BALL_RETURN_CENTER_X,
-      housingY - 0.03,
+      floorTopY + 0.29,
       housingZ + housingDepth / 2 + 0.05
     )
   );
@@ -1421,7 +1425,7 @@ function createBallReturnSystem() {
   const railStartZ = housingFrontZ + 0.22;
   const railEndZ = trayCenterZ - 0.42;
   const railLength = railEndZ - railStartZ;
-  const railY = LANE_SURFACE_Y + 0.16;
+  const railY = floorTopY + 0.22;
   for (const railOffset of [-0.27, -0.09, 0.09, 0.27]) {
     const rail = new THREE.Mesh(
       new THREE.CylinderGeometry(0.025, 0.032, railLength, 16),
