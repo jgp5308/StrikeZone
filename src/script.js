@@ -1498,10 +1498,10 @@ function createBallReturnSystem() {
   );
 
   const housingFrontZ = housingBaseZ + housingDepth;
-  const trayCenterZ = APPROACH_START_Z + APPROACH_LENGTH_WORLD * 0.72;
   const railStartZ = housingFrontZ;
-  const railEndZ = trayCenterZ - 0.42;
-  const railLength = railEndZ - railStartZ;
+  const railLength = BALL_DIAMETER_WORLD * 4;
+  const railEndZ = railStartZ + railLength;
+  const trayCenterZ = (railStartZ + railEndZ) / 2;
   // Set the rail tops just beneath the bottom edge of the ball outlet.
   const railY = outletY - 0.24;
   // Keep the center pair close together, while spreading the outside pair
@@ -1544,7 +1544,7 @@ function createBallReturnSystem() {
 
   // The tray uses a curved cross-section with raised side and front lips.
   const trayWidth = 0.82;
-  const trayDepth = 0.86;
+  const trayDepth = railLength;
   const trayShape = new THREE.Shape();
   trayShape.moveTo(-trayWidth / 2, 0);
   trayShape.lineTo(-trayWidth / 2, 0.12);
