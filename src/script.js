@@ -592,10 +592,9 @@ const GUTTER_CAP_RIGHT_EDGE_X =
   GUTTER_CAP_GUTTER_OVERLAP;
 const SECOND_LANE_CENTER_X =
   GUTTER_CAP_RIGHT_EDGE_X + GUTTER_WIDTH_WORLD + LANE_WIDTH / 2;
-// Keep the return machine clear of the gutter cap with a three-foot service
-// gap, while preserving one shared X position for the housing and tray.
-const BALL_RETURN_CENTER_X =
-  SECOND_LANE_CENTER_X / 2 + 3 * WORLD_UNITS_PER_FOOT;
+// Keep the return machine centered with the gutter cap, using one shared X
+// position for the housing, rails, and tray.
+const BALL_RETURN_CENTER_X = SECOND_LANE_CENTER_X / 2;
 // The ball may hook until its center passes the center of board 1 or 39.
 const GUTTER_ENTRY_X = LANE_WIDTH / 2 - BOARD_WIDTH / 2;
 const GUTTER_TRACK_X = LANE_WIDTH / 2 + GUTTER_WIDTH_WORLD * 0.55;
@@ -1359,7 +1358,8 @@ function createBallReturnSystem() {
   const housingWidth = 0.92;
   const housingHeight = 1.44;
   const housingDepth = 0.74;
-  const housingZ = APPROACH_START_Z + 0.48;
+  // Place the return three feet back from the foul line toward the approach.
+  const housingZ = LANE_FRONT_Z + 3 * WORLD_UNITS_PER_FOOT;
   const floorTopY = floor.position.y + 0.1;
   const returnHeight = 1.5 * WORLD_UNITS_PER_FOOT;
   const returnDeckY = floorTopY + returnHeight;
