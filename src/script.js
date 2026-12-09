@@ -1574,6 +1574,57 @@ function createBallReturnSystem() {
   roundedFrame.receiveShadow = true;
   system.add(roundedFrame);
 
+  // Ease the top of the gray cover down into the rounded turnaround.
+  const transitionStartZ = railEndZ - 0.42;
+  const transitionLength = railEndZ - transitionStartZ;
+  const transitionWidth = 0.72;
+  const transitionHeight = middleFrameThickness;
+  const transitionSections = 10;
+  const transitionPositions = [];
+  const transitionIndices = [];
+  for (let sectionIndex = 0; sectionIndex <= transitionSections; sectionIndex += 1) {
+    const progress = sectionIndex / transitionSections;
+    const eased = progress * progress * (3 - 2 * progress);
+    const topY = transitionHeight * (1 - eased);
+    const z = progress * transitionLength;
+    transitionPositions.push(
+      -transitionWidth / 2, 0, z,
+      transitionWidth / 2, 0, z,
+      transitionWidth / 2, topY, z,
+      -transitionWidth / 2, topY, z
+    );
+  }
+  for (let sectionIndex = 0; sectionIndex < transitionSections; sectionIndex += 1) {
+    const current = sectionIndex * 4;
+    const next = current + 4;
+    transitionIndices.push(
+      current, next, current + 1,
+      current + 1, next, next + 1,
+      current + 1, next + 1, current + 2,
+      current + 2, next + 1, next + 2,
+      current + 2, next + 2, current + 3,
+      current + 3, next + 2, next + 3,
+      current + 3, next + 3, current,
+      current, next + 3, next
+    );
+  }
+  const transitionGeometry = new THREE.BufferGeometry();
+  transitionGeometry.setAttribute(
+    "position",
+    new THREE.Float32BufferAttribute(transitionPositions, 3)
+  );
+  transitionGeometry.setIndex(transitionIndices);
+  transitionGeometry.computeVertexNormals();
+  const transitionRamp = new THREE.Mesh(transitionGeometry, railMaterial);
+  transitionRamp.position.set(
+    BALL_RETURN_CENTER_X,
+    railY,
+    transitionStartZ
+  );
+  transitionRamp.castShadow = true;
+  transitionRamp.receiveShadow = true;
+  system.add(transitionRamp);
+
   // Add a filled semicircular nose to the inner rail plate.
   const innerEndCap = new THREE.Mesh(
     new THREE.CircleGeometry(0.055, 24, Math.PI, Math.PI),
