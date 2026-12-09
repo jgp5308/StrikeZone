@@ -1536,11 +1536,11 @@ function createBallReturnSystem() {
   const postHeight = postTopY - floorTopY;
   for (const supportZ of [railStartZ + 0.25, railEndZ - 0.2]) {
     addBox(
-      new THREE.BoxGeometry(0.78, 0.045, 0.06),
+      new THREE.BoxGeometry(0.11, 0.045, 0.06),
       railMaterial,
       new THREE.Vector3(BALL_RETURN_CENTER_X, railY - 0.08, supportZ)
     );
-    for (const supportOffset of [-0.24, 0.24]) {
+    for (const supportOffset of [-0.055, 0.055]) {
       addBox(
         new THREE.BoxGeometry(0.06, postHeight, 0.06),
         railMaterial,
