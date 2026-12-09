@@ -1431,7 +1431,10 @@ function createBallReturnSystem() {
   const railEndZ = trayCenterZ - 0.42;
   const railLength = railEndZ - railStartZ;
   const railY = returnDeckY + 0.12;
-  for (const railOffset of [-0.27, -0.09, 0.09, 0.27]) {
+  // Keep the center pair close together, while spreading the outside pair
+  // far enough to form a stable bowling-ball channel. The largest gap
+  // between neighboring rails remains smaller than BALL_DIAMETER_WORLD.
+  for (const railOffset of [-0.36, -0.055, 0.055, 0.36]) {
     const rail = new THREE.Mesh(
       new THREE.CylinderGeometry(0.025, 0.032, railLength, 16),
       railMaterial
@@ -1449,7 +1452,7 @@ function createBallReturnSystem() {
 
   for (const supportZ of [railStartZ + 0.25, railEndZ - 0.2]) {
     addBox(
-      new THREE.BoxGeometry(0.68, 0.045, 0.06),
+      new THREE.BoxGeometry(0.78, 0.045, 0.06),
       railMaterial,
       new THREE.Vector3(BALL_RETURN_CENTER_X, returnDeckY - 0.08, supportZ)
     );
