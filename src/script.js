@@ -1298,6 +1298,7 @@ function createBallReturnSystem() {
     color: 0x151a20,
     roughness: 0.28,
     metalness: 0.42,
+    side: THREE.DoubleSide,
   });
   const housingEdgeMaterial = new THREE.MeshStandardMaterial({
     color: 0x2b333c,
@@ -1409,6 +1410,18 @@ function createBallReturnSystem() {
           nextStart + nextPoint
         );
       }
+    }
+
+    // Close both ends so the housing reads as one enclosed, solid shell.
+    const frontCenter = positions.length / 3;
+    positions.push(0, heights[0] * 0.45, 0);
+    const backStart = (sectionCount - 1) * sectionPoints;
+    const backCenter = positions.length / 3;
+    positions.push(0, heights[sectionCount - 1] * 0.45, housingDepth);
+    for (let pointIndex = 0; pointIndex < sectionPoints; pointIndex += 1) {
+      const nextPoint = (pointIndex + 1) % sectionPoints;
+      indices.push(frontCenter, nextPoint, pointIndex);
+      indices.push(backCenter, backStart + pointIndex, backStart + nextPoint);
     }
 
     const geometry = new THREE.BufferGeometry();
