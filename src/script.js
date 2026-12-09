@@ -1450,26 +1450,38 @@ function createBallReturnSystem() {
       housingBaseZ + housingDepth + 0.012
     )
   );
+  const frameWidth = 0.72;
+  const frameHeight = 0.55;
+  const frameThickness = 0.07;
+  const frameBottom = -frameHeight / 2;
+  const frameTop = frameHeight / 2;
+  const frameShape = new THREE.Shape();
+  frameShape.moveTo(-frameWidth / 2, frameBottom);
+  frameShape.lineTo(-frameWidth / 2, frameTop);
+  frameShape.lineTo(frameWidth / 2, frameTop);
+  frameShape.lineTo(frameWidth / 2, frameBottom);
+  frameShape.lineTo(frameWidth / 2 - frameThickness, frameBottom);
+  frameShape.lineTo(frameWidth / 2 - frameThickness, frameTop - frameThickness);
+  frameShape.lineTo(-frameWidth / 2 + frameThickness, frameTop - frameThickness);
+  frameShape.lineTo(-frameWidth / 2 + frameThickness, frameBottom);
+  frameShape.closePath();
+  const frameGeometry = new THREE.ExtrudeGeometry(frameShape, {
+    depth: 0.07,
+    bevelEnabled: true,
+    bevelSegments: 3,
+    bevelSize: 0.012,
+    bevelThickness: 0.008,
+  });
+  frameGeometry.translate(0, 0, -0.035);
   addBox(
-    roundedBox(0.72, 0.07, 0.07, 0.018),
+    frameGeometry,
     housingEdgeMaterial,
     new THREE.Vector3(
       BALL_RETURN_CENTER_X,
-      outletY + 0.29,
+      outletY + 0.03,
       housingBaseZ + housingDepth + 0.035
     )
   );
-  for (const side of [-1, 1]) {
-    addBox(
-      roundedBox(0.07, 0.48, 0.07, 0.016),
-      housingEdgeMaterial,
-      new THREE.Vector3(
-        BALL_RETURN_CENTER_X + side * 0.345,
-        outletY,
-        housingBaseZ + housingDepth + 0.035
-      )
-    );
-  }
 
   addBox(
     new THREE.BoxGeometry(0.012, 0.25, 0.012),
