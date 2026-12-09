@@ -1304,6 +1304,7 @@ function createBallReturnSystem() {
     color: 0x2b333c,
     roughness: 0.25,
     metalness: 0.58,
+    side: THREE.DoubleSide,
   });
   const openingMaterial = new THREE.MeshStandardMaterial({
     color: 0x030507,
@@ -1492,21 +1493,14 @@ function createBallReturnSystem() {
   frameShape.lineTo(-frameWidth / 2 + frameThickness, frameTop - frameThickness);
   frameShape.lineTo(-frameWidth / 2 + frameThickness, frameBottom);
   frameShape.closePath();
-  const frameGeometry = new THREE.ExtrudeGeometry(frameShape, {
-    depth: 0.07,
-    bevelEnabled: true,
-    bevelSegments: 3,
-    bevelSize: 0.012,
-    bevelThickness: 0.008,
-  });
-  frameGeometry.translate(0, 0, -0.035);
+  const frameGeometry = new THREE.ShapeGeometry(frameShape);
   addBox(
     frameGeometry,
     housingEdgeMaterial,
     new THREE.Vector3(
       BALL_RETURN_CENTER_X,
       outletY + 0.03,
-      housingBaseZ + housingDepth - 0.035
+      housingBaseZ + housingDepth + 0.001
     )
   );
 
