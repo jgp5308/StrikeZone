@@ -1504,10 +1504,9 @@ function createBallReturnSystem() {
   const trayCenterZ = (railStartZ + railEndZ) / 2;
   // Set the rail tops just beneath the bottom edge of the ball outlet.
   const railY = outletY - 0.24;
-  // Keep the center pair close together, while spreading the outside pair
-  // far enough to form a stable bowling-ball channel. The largest gap
-  // between neighboring rails remains smaller than BALL_DIAMETER_WORLD.
-  for (const railOffset of [-0.36, -0.055, 0.055, 0.36]) {
+  // Keep the outside rails as the ball channel. The middle pair is replaced
+  // by one connected rounded rectangle below.
+  for (const railOffset of [-0.36, 0.36]) {
     const rail = new THREE.Mesh(
       new THREE.CylinderGeometry(0.025, 0.032, railLength, 16),
       railMaterial
@@ -1523,14 +1522,58 @@ function createBallReturnSystem() {
     system.add(rail);
   }
 
-  // Join the two middle rails at each end with flat top plates.
-  for (const frameZ of [railStartZ, railEndZ]) {
-    addBox(
-      new THREE.BoxGeometry(0.11, 0.025, 0.07),
-      railMaterial,
-      new THREE.Vector3(BALL_RETURN_CENTER_X, railY + 0.04, frameZ)
-    );
-  }
+  const middleFrameWidth = 0.11;
+  const middleFrameDepth = railLength;
+  const middleFrameRadius = 0.045;
+  const middleFrameThickness = 0.025;
+  const middleFrameShape = new THREE.Shape();
+  const middleFrameLeft = -middleFrameWidth / 2;
+  const middleFrameRight = middleFrameWidth / 2;
+  const middleFrameBottom = -middleFrameDepth / 2;
+  const middleFrameTop = middleFrameDepth / 2;
+  middleFrameShape.moveTo(middleFrameLeft + middleFrameRadius, middleFrameBottom);
+  middleFrameShape.lineTo(middleFrameRight - middleFrameRadius, middleFrameBottom);
+  middleFrameShape.quadraticCurveTo(middleFrameRight, middleFrameBottom, middleFrameRight, middleFrameBottom + middleFrameRadius);
+  middleFrameShape.lineTo(middleFrameRight, middleFrameTop - middleFrameRadius);
+  middleFrameShape.quadraticCurveTo(middleFrameRight, middleFrameTop, middleFrameRight - middleFrameRadius, middleFrameTop);
+  middleFrameShape.lineTo(middleFrameLeft + middleFrameRadius, middleFrameTop);
+  middleFrameShape.quadraticCurveTo(middleFrameLeft, middleFrameTop, middleFrameLeft, middleFrameTop - middleFrameRadius);
+  middleFrameShape.lineTo(middleFrameLeft, middleFrameBottom + middleFrameRadius);
+  middleFrameShape.quadraticCurveTo(middleFrameLeft, middleFrameBottom, middleFrameLeft + middleFrameRadius, middleFrameBottom);
+  const middleFrameHole = new THREE.Path();
+  const middleHoleInset = middleFrameThickness;
+  const middleHoleRadius = Math.max(0.01, middleFrameRadius - middleHoleInset);
+  const middleHoleLeft = middleFrameLeft + middleHoleInset;
+  const middleHoleRight = middleFrameRight - middleHoleInset;
+  const middleHoleBottom = middleFrameBottom + middleHoleInset;
+  const middleHoleTop = middleFrameTop - middleHoleInset;
+  middleFrameHole.moveTo(middleHoleLeft + middleHoleRadius, middleHoleBottom);
+  middleFrameHole.lineTo(middleHoleRight - middleHoleRadius, middleHoleBottom);
+  middleFrameHole.quadraticCurveTo(middleHoleRight, middleHoleBottom, middleHoleRight, middleHoleBottom + middleHoleRadius);
+  middleFrameHole.lineTo(middleHoleRight, middleHoleTop - middleHoleRadius);
+  middleFrameHole.quadraticCurveTo(middleHoleRight, middleHoleTop, middleHoleRight - middleHoleRadius, middleHoleTop);
+  middleFrameHole.lineTo(middleHoleLeft + middleHoleRadius, middleHoleTop);
+  middleFrameHole.quadraticCurveTo(middleHoleLeft, middleHoleTop, middleHoleLeft, middleHoleTop - middleHoleRadius);
+  middleFrameHole.lineTo(middleHoleLeft, middleHoleBottom + middleHoleRadius);
+  middleFrameHole.quadraticCurveTo(middleHoleLeft, middleHoleBottom, middleHoleLeft + middleHoleRadius, middleHoleBottom);
+  middleFrameShape.holes.push(middleFrameHole);
+  const roundedFrameGeometry = new THREE.ExtrudeGeometry(middleFrameShape, {
+    depth: middleFrameThickness,
+    bevelEnabled: true,
+    bevelSegments: 3,
+    bevelSize: 0.006,
+    bevelThickness: 0.004,
+  });
+  roundedFrameGeometry.rotateX(-Math.PI / 2);
+  const roundedFrame = new THREE.Mesh(roundedFrameGeometry, railMaterial);
+  roundedFrame.position.set(
+    BALL_RETURN_CENTER_X,
+    railY,
+    (railStartZ + railEndZ) / 2
+  );
+  roundedFrame.castShadow = true;
+  roundedFrame.receiveShadow = true;
+  system.add(roundedFrame);
 
   const postTopY = railY - 0.08;
   const postHeight = postTopY - floorTopY;
