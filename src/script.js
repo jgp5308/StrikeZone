@@ -592,7 +592,10 @@ const GUTTER_CAP_RIGHT_EDGE_X =
   GUTTER_CAP_GUTTER_OVERLAP;
 const SECOND_LANE_CENTER_X =
   GUTTER_CAP_RIGHT_EDGE_X + GUTTER_WIDTH_WORLD + LANE_WIDTH / 2;
-const BALL_RETURN_CENTER_X = SECOND_LANE_CENTER_X / 2;
+// Keep the return machine clear of the gutter cap with a three-foot service
+// gap, while preserving one shared X position for the housing and tray.
+const BALL_RETURN_CENTER_X =
+  SECOND_LANE_CENTER_X / 2 + 3 * WORLD_UNITS_PER_FOOT;
 // The ball may hook until its center passes the center of board 1 or 39.
 const GUTTER_ENTRY_X = LANE_WIDTH / 2 - BOARD_WIDTH / 2;
 const GUTTER_TRACK_X = LANE_WIDTH / 2 + GUTTER_WIDTH_WORLD * 0.55;
