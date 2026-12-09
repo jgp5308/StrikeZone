@@ -1556,7 +1556,6 @@ function createBallReturnSystem() {
   middleFrameHole.quadraticCurveTo(middleHoleLeft, middleHoleTop, middleHoleLeft, middleHoleTop - middleHoleRadius);
   middleFrameHole.lineTo(middleHoleLeft, middleHoleBottom + middleHoleRadius);
   middleFrameHole.quadraticCurveTo(middleHoleLeft, middleHoleBottom, middleHoleLeft + middleHoleRadius, middleHoleBottom);
-  middleFrameShape.holes.push(middleFrameHole);
   const roundedFrameGeometry = new THREE.ExtrudeGeometry(middleFrameShape, {
     depth: middleFrameThickness,
     bevelEnabled: true,
