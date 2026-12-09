@@ -1358,8 +1358,8 @@ function createBallReturnSystem() {
   const housingWidth = 0.92;
   const housingHeight = 1.44;
   const housingDepth = 0.74;
-  // Place the return three feet back from the foul line toward the approach.
-  const housingZ = LANE_FRONT_Z + 3 * WORLD_UNITS_PER_FOOT;
+  // Place the return five feet back from the foul line toward the approach.
+  const housingZ = LANE_FRONT_Z + 5 * WORLD_UNITS_PER_FOOT;
   const floorTopY = floor.position.y + 0.1;
   const returnHeight = 1.5 * WORLD_UNITS_PER_FOOT;
   const returnDeckY = floorTopY + returnHeight;
