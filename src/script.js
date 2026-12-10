@@ -1260,9 +1260,12 @@ function createLaneNumber(laneIndex, centerX = 0) {
   const signX = centerX - WALL_OUTER_EDGE_X + 0.25;
   const signY = overheadRectangle.position.y + 0.22;
   if (laneIndex === 0) {
+    const originalBackdropWidth =
+      SECOND_LANE_CENTER_X + WALL_OUTER_EDGE_X * 2 + WALL_THICKNESS;
+    const backdropWidth = originalBackdropWidth * 2;
     const signPanel = new THREE.Mesh(
       new THREE.PlaneGeometry(
-        SECOND_LANE_CENTER_X + WALL_OUTER_EDGE_X * 2 + WALL_THICKNESS,
+        backdropWidth,
         0.92
       ),
       new THREE.MeshStandardMaterial({
@@ -1273,7 +1276,7 @@ function createLaneNumber(laneIndex, centerX = 0) {
       })
     );
     signPanel.position.set(
-      SECOND_LANE_CENTER_X / 2,
+      originalBackdropWidth / 2,
       signY,
       overheadRectangle.position.z - 0.091
     );
