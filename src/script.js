@@ -1664,6 +1664,14 @@ function createBallReturnSystem() {
       railY,
       (railStartZ + railEndZ) / 2
     );
+    addRackCollider(
+      0.08,
+      0.24,
+      railLength,
+      BALL_RETURN_CENTER_X + railOffset,
+      railY + 0.12,
+      (railStartZ + railEndZ) / 2
+    );
   }
   addRackCollider(
     0.11,
@@ -1701,11 +1709,11 @@ function createBallReturnSystem() {
   const trayDepth = railLength;
   for (const side of [-1, 1]) {
     addBox(
-      roundedBox(0.055, 0.13, trayDepth, 0.018),
-      housingEdgeMaterial,
+      roundedBox(0.08, 0.24, trayDepth, 0.025),
+      railMaterial,
       new THREE.Vector3(
-        BALL_RETURN_CENTER_X + side * (trayWidth / 2 - 0.025),
-        railY,
+        BALL_RETURN_CENTER_X + side * outerRailOffset,
+        railY + 0.12,
         trayCenterZ
       )
     );
