@@ -525,6 +525,19 @@ function fillBetweenLaneApproaches() {
     boardIndex += 1;
     runIndex += 1;
   }
+
+  for (let boundary = 1; boundary < gapBoardCount; boundary += 1) {
+    const boardLine = new THREE.Mesh(
+      new THREE.BoxGeometry(0.012, 0.012, APPROACH_LENGTH_WORLD),
+      approachBoardLineMaterial
+    );
+    boardLine.position.set(
+      gapStartX + boundary * APPROACH_BOARD_WIDTH,
+      0.108,
+      APPROACH_CENTER_Z
+    );
+    scene.add(boardLine);
+  }
 }
 
 function boardCenter(boardNumber) {
