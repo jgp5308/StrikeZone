@@ -590,6 +590,11 @@ function createSeatingArea() {
     roughness: 0.42,
     metalness: 0.64,
   });
+  const seatingFloorMaterial = new THREE.MeshStandardMaterial({
+    color: 0x30363b,
+    roughness: 0.86,
+    metalness: 0.02,
+  });
   const tableMaterial = new THREE.MeshStandardMaterial({
     color: 0x888d91,
     roughness: 0.72,
@@ -634,6 +639,58 @@ function createSeatingArea() {
     group.add(part);
     return part;
   };
+
+  const addFurnitureCollider = (
+    width,
+    height,
+    depth,
+    x,
+    y,
+    z,
+    rotationY = 0
+  ) => {
+    const body = physicsWorld.createRigidBody(
+      RAPIER.RigidBodyDesc.fixed().setTranslation(x, y, z)
+    );
+    body.setRotation(
+      {
+        x: 0,
+        y: Math.sin(rotationY / 2),
+        z: 0,
+        w: Math.cos(rotationY / 2),
+      },
+      true
+    );
+    physicsWorld.createCollider(
+      RAPIER.ColliderDesc.cuboid(width / 2, height / 2, depth / 2)
+        .setFriction(0.7)
+        .setRestitution(0),
+      body
+    );
+  };
+
+  const seatingFloorWidth = Math.abs(rowXs[1] - rowXs[0]) + 1.45;
+  const seatingFloorDepth = seatZs[seatZs.length - 1] - seatZs[0] + 1.1;
+  const seatingFloorY = floor.position.y + 0.12;
+  const seatingFloor = new THREE.Mesh(
+    new THREE.BoxGeometry(seatingFloorWidth, 0.04, seatingFloorDepth),
+    seatingFloorMaterial
+  );
+  seatingFloor.position.set(
+    seatingCenterX,
+    seatingFloorY,
+    seatingCenterZ
+  );
+  seatingFloor.receiveShadow = true;
+  scene.add(seatingFloor);
+  addFurnitureCollider(
+    seatingFloorWidth,
+    0.04,
+    seatingFloorDepth,
+    seatingCenterX,
+    seatingFloorY,
+    seatingCenterZ
+  );
 
   const createSeat = (rowIndex, seatIndex, seatX, seatZ) => {
     const seat = new THREE.Group();
@@ -704,6 +761,24 @@ function createSeatingArea() {
       baseY + 0.19 + chairLift,
       seatZ + 0.31
     );
+    addFurnitureCollider(
+      0.84,
+      0.15,
+      0.8,
+      seatX,
+      baseY + 0.36 + chairLift,
+      seatZ,
+      chairRotation
+    );
+    addFurnitureCollider(
+      0.8,
+      0.8,
+      0.15,
+      backrestX,
+      baseY + 0.66 + chairLift,
+      seatZ,
+      chairRotation
+    );
     scene.add(seat);
   };
 
@@ -756,6 +831,14 @@ function createSeatingArea() {
       support.castShadow = true;
       rowBar.add(support);
     }
+    addFurnitureCollider(
+      0.09,
+      0.09,
+      3.55,
+      rowX,
+      baseY + 0.2 + chairLift,
+      seatingCenterZ
+    );
     scene.add(rowBar);
   }
 
@@ -773,6 +856,14 @@ function createSeatingArea() {
   tabletop.castShadow = true;
   tabletop.receiveShadow = true;
   table.add(tabletop);
+  addFurnitureCollider(
+    1.568,
+    0.1,
+    2.24,
+    seatingCenterX,
+    tableY,
+    tableZ
+  );
 
   for (const [spotX, spotZ, spotScale] of []) {
     const spot = new THREE.Mesh(
@@ -796,6 +887,14 @@ function createSeatingArea() {
   pedestal.position.set(seatingCenterX, baseY + 0.3, tableZ);
   pedestal.castShadow = true;
   table.add(pedestal);
+  addFurnitureCollider(
+    0.52,
+    0.58,
+    0.52,
+    seatingCenterX,
+    baseY + 0.3,
+    tableZ
+  );
   scene.add(table);
 }
 const approachEndDropMaterial = new THREE.MeshStandardMaterial({
