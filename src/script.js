@@ -507,9 +507,9 @@ function createAdjacentLaneVisual(centerX, laneIndex = 1) {
   createLaneNumber(laneIndex, centerX);
 }
 
-function fillBetweenLaneApproaches() {
-  const gapStartX = APPROACH_WIDTH_WORLD / 2;
-  const gapEndX = SECOND_LANE_CENTER_X - APPROACH_WIDTH_WORLD / 2;
+function fillBetweenLaneApproaches(centerX = 0) {
+  const gapStartX = centerX + APPROACH_WIDTH_WORLD / 2;
+  const gapEndX = centerX + SECOND_LANE_CENTER_X - APPROACH_WIDTH_WORLD / 2;
   const gapWidth = gapEndX - gapStartX;
   if (gapWidth <= 0) return;
 
@@ -2466,6 +2466,7 @@ const visualLanePairGap =
 const visualLanePairStartX =
   SECOND_LANE_CENTER_X * 2 - visualLanePairGap + GUTTER_WIDTH_WORLD;
 createVisualLanePair(visualLanePairStartX, 2);
+fillBetweenLaneApproaches(visualLanePairStartX);
 addApproachDots(visualLanePairStartX);
 addApproachDots(visualLanePairStartX + SECOND_LANE_CENTER_X);
 for (const section of LANE_DESIGN.brownSections) {
