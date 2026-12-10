@@ -1549,8 +1549,7 @@ function createBallReturnSystem() {
   // Set the rail tops just beneath the bottom edge of the ball outlet.
   const railY = outletY - 0.24;
   const outerRailGuardWidth = 0.08;
-  const ballOneInchWorld = (1 / 12) * WORLD_UNITS_PER_FOOT;
-  const outerRailClearGap = BALL_DIAMETER_WORLD - ballOneInchWorld;
+  const outerRailClearGap = BALL_DIAMETER_WORLD - 0.01;
   const middleRailWidth = 0.11;
   // Measure from the middle plate's outside edge to the outer guard's inside
   // edge, rather than using the rail center-to-center distance.
@@ -1716,7 +1715,7 @@ function createBallReturnSystem() {
   const trayDepth = railLength;
   for (const side of [-1, 1]) {
     addBox(
-      roundedBox(0.055, 0.13, trayDepth, 0.018),
+      roundedBox(outerRailGuardWidth, 0.13, trayDepth, 0.018),
       housingEdgeMaterial,
       new THREE.Vector3(
         BALL_RETURN_CENTER_X + side * outerRailOffset,
@@ -2454,7 +2453,7 @@ function startBallReturnAnimation() {
   ballPhysicsBody.setAngvel({ x: 0, y: 0, z: 0 }, true);
   ballPhysicsBody.setTranslation(
     {
-      x: BALL_RETURN_CENTER_X + ballReturnAnimation.side * 0.045,
+      x: BALL_RETURN_CENTER_X + ballReturnAnimation.side * 0.008,
       y: BALL_RETURN_BALL_Y,
       z: BALL_RETURN_OUTLET_Z,
     },
@@ -2475,7 +2474,7 @@ function updateBallReturnAnimation(deltaSeconds) {
     ball.visible = true;
     ballPhysicsBody.setGravityScale(1, true);
     ballPhysicsBody.setLinvel(
-      { x: animation.side * 0.12, y: 0, z: 1.15 },
+      { x: animation.side * 0.05, y: 0, z: 1.15 },
       true
     );
     ballPhysicsBody.setAngvel(
