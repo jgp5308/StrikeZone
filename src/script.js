@@ -1548,9 +1548,10 @@ function createBallReturnSystem() {
   const trayCenterZ = (railStartZ + railEndZ) / 2;
   // Set the rail tops just beneath the bottom edge of the ball outlet.
   const railY = outletY - 0.24;
+  const outerRailOffset = 0.42;
   // Keep the outside rails as the ball channel. The middle pair is replaced
   // by one connected rounded rectangle below.
-  for (const railOffset of [-0.36, 0.36]) {
+  for (const railOffset of [-outerRailOffset, outerRailOffset]) {
     const rail = new THREE.Mesh(
       new THREE.CylinderGeometry(0.025, 0.032, railLength, 16),
       railMaterial
@@ -1618,7 +1619,7 @@ function createBallReturnSystem() {
   roundedFrame.receiveShadow = true;
   system.add(roundedFrame);
 
-  const rackWidth = 0.82;
+  const rackWidth = 0.94;
   const addRackCollider = (width, height, depth, x, y, z, rotationZ = 0) => {
     const body = physicsWorld.createRigidBody(
       RAPIER.RigidBodyDesc.fixed().setTranslation(x, y, z)
@@ -1654,7 +1655,7 @@ function createBallReturnSystem() {
       side < 0 ? rackSlope : -rackSlope
     );
   }
-  for (const railOffset of [-0.36, 0.36]) {
+  for (const railOffset of [-outerRailOffset, outerRailOffset]) {
     addRackCollider(
       0.064,
       0.064,
