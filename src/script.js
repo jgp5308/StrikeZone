@@ -613,13 +613,6 @@ function createSeatingArea() {
     clearcoat: 0.42,
     clearcoatRoughness: 0.16,
   });
-  const tableEdgeMaterial = new THREE.MeshPhysicalMaterial({
-    color: 0x100b09,
-    roughness: 0.24,
-    metalness: 0.3,
-    clearcoat: 0.35,
-    clearcoatRoughness: 0.18,
-  });
   const roundedBoxGeometry = (width, height, depth, radius) => {
     const cornerRadius = Math.min(
       radius,
@@ -876,15 +869,6 @@ function createSeatingArea() {
   tabletop.castShadow = true;
   tabletop.receiveShadow = true;
   table.add(tabletop);
-  const tabletopEdge = new THREE.Mesh(
-    new THREE.TorusGeometry(1.12, 0.026, 8, 48),
-    tableEdgeMaterial
-  );
-  tabletopEdge.scale.x = 0.7;
-  tabletopEdge.position.set(seatingCenterX, tableY + 0.052, tableZ);
-  tabletopEdge.castShadow = true;
-  tabletopEdge.receiveShadow = true;
-  table.add(tabletopEdge);
   addFurnitureCollider(
     1.568,
     0.1,
