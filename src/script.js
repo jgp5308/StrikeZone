@@ -551,9 +551,9 @@ function fillBetweenLaneApproaches() {
   }
 }
 
-function createSeatingArea() {
+function createSeatingArea(offsetX = 0) {
   const baseY = floor.position.y + 0.14;
-  const seatingCenterX = SECOND_LANE_CENTER_X / 2;
+  const seatingCenterX = SECOND_LANE_CENTER_X / 2 + offsetX;
   const seatingCenterZ = APPROACH_END_Z + 2.05;
   const gutterLineOffset = SECOND_LANE_CENTER_X / 2 + GUTTER_TRACK_X;
   const backrestCenterInset = 0.285;
@@ -1260,20 +1260,23 @@ let backdropPanelMaterial = null;
 
 function createLaneNumber(laneIndex, centerX = 0) {
   const signX = centerX - WALL_OUTER_EDGE_X + 0.25;
-  if (laneIndex === 0) {
+  if (laneIndex === 0 || laneIndex === 2) {
     const originalBackdropWidth =
       SECOND_LANE_CENTER_X + WALL_OUTER_EDGE_X * 2 + WALL_THICKNESS;
     const backdropWidth = originalBackdropWidth;
-    const backdropStartX = -WALL_OUTER_EDGE_X - WALL_THICKNESS / 2;
+    const backdropStartX =
+      centerX - WALL_OUTER_EDGE_X - WALL_THICKNESS / 2;
     const backdropHeight = backdropWidth * (768 / 1365);
     const backdropBottomY = overheadRectangle.position.y + 0.1;
     const backdropCenterY = backdropBottomY + backdropHeight / 2;
-    backdropPanelMaterial = new THREE.MeshStandardMaterial({
-      color: 0xffffff,
-      roughness: 0.58,
-      metalness: 0.12,
-      side: THREE.DoubleSide,
-    });
+    if (!backdropPanelMaterial) {
+      backdropPanelMaterial = new THREE.MeshStandardMaterial({
+        color: 0xffffff,
+        roughness: 0.58,
+        metalness: 0.12,
+        side: THREE.DoubleSide,
+      });
+    }
     const signPanel = new THREE.Mesh(
       new THREE.PlaneGeometry(
         backdropWidth,
@@ -1641,7 +1644,7 @@ function createGutterApproachRamp(side, centerX = 0) {
   scene.add(ramp);
 }
 
-function createRightGutterCap() {
+function createRightGutterCap(offsetX = 0) {
   const capStartZ = APPROACH_START_Z;
   // Let the rounded end of the cap tuck slightly beneath the side walls so
   // the lined deck reads as one continuous surface all the way to them.
@@ -1649,6 +1652,7 @@ function createRightGutterCap() {
   const capEndZ = WALL_START_Z - capWallOverlap;
   const capLength = capStartZ - capEndZ;
   const capCenterX =
+    offsetX +
     LANE_WIDTH / 2 +
     GUTTER_WIDTH_WORLD +
     GUTTER_CAP_WIDTH_WORLD / 2 -
@@ -1731,6 +1735,7 @@ function createRightGutterCap() {
   const attachmentHeight = 0.05;
   const attachmentDepth = capLength;
   const rightLaneGutterEdgeX =
+    offsetX +
     SECOND_LANE_CENTER_X + LANE_WIDTH / 2 + GUTTER_WIDTH_WORLD;
   const attachmentX = rightLaneGutterEdgeX + attachmentWidth / 2 - 0.01;
   addBox(
@@ -1851,7 +1856,7 @@ function createRightGutterCap() {
   scene.add(assembly);
 }
 
-function createBallReturnSystem() {
+function createBallReturnSystem(offsetX = 0) {
   const system = new THREE.Group();
   system.name = "ball return system";
   system.userData.visualOnly = true;
@@ -2267,6 +2272,7 @@ function createBallReturnSystem() {
     system.add(bolt);
   }
 
+  system.position.x = offsetX;
   scene.add(system);
   return system;
 }
@@ -2473,6 +2479,9 @@ const visualLanePairStartX =
 createVisualLanePair(visualLanePairStartX, 2);
 createRightGutterCap();
 createBallReturnSystem();
+createSeatingArea(visualLanePairStartX);
+createRightGutterCap(visualLanePairStartX);
+createBallReturnSystem(visualLanePairStartX);
 createFoulLineSensorHousing();
 
 const pins = [];
@@ -2603,6 +2612,17 @@ for (const pin of pins) {
   const adjacentPin = pin.group.clone();
   adjacentPin.position.x += SECOND_LANE_CENTER_X;
   scene.add(adjacentPin);
+}
+
+// The added lane pair is visual-only, matching the existing adjacent lane.
+// Duplicate its pin formation onto both lanes without changing gameplay
+// physics, which remain owned by the original playable pair.
+for (const laneOffset of [visualLanePairStartX, visualLanePairStartX + SECOND_LANE_CENTER_X]) {
+  for (const pin of pins) {
+    const pairPin = pin.group.clone();
+    pairPin.position.x += laneOffset;
+    scene.add(pairPin);
+  }
 }
 
 function sectionOilDensity(section, distanceFeet, boardNumber) {
