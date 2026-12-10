@@ -567,7 +567,7 @@ function createSeatingArea() {
     seatingCenterZ + 0.44,
     seatingCenterZ + 1.32,
   ];
-  const crescentOffsets = [0.14, -0.07, -0.07, 0.14];
+  const crescentOffsets = [0, 0, 0, 0];
 
   const turquoiseMaterial = new THREE.MeshStandardMaterial({
     color: 0x2cabb0,
@@ -640,22 +640,25 @@ function createSeatingArea() {
     return part;
   };
 
-  const createSeat = (rowIndex, seatX, seatZ) => {
+  const createSeat = (rowIndex, seatIndex, seatX, seatZ) => {
     const seat = new THREE.Group();
     seat.name =
       "classic bowling chair " +
       (rowIndex + 1) +
       "-" +
-      (seatZs.indexOf(seatZ) + 1);
+      (seatIndex + 1);
     const facesRight = rowIndex === 0;
+    const furthestFromLane = seatIndex === seatZs.length - 1;
     const tiltTowardTable = THREE.MathUtils.clamp(
       (seatingCenterZ - seatZ) * 0.06,
       -0.12,
       0.12
     );
+    const seatTilt = furthestFromLane
+      ? (facesRight ? 1 : -1) * THREE.MathUtils.degToRad(35)
+      : (facesRight ? -tiltTowardTable : tiltTowardTable);
     const chairRotation =
-      (facesRight ? -Math.PI / 2 : Math.PI / 2) +
-      (facesRight ? -tiltTowardTable : tiltTowardTable);
+      (facesRight ? -Math.PI / 2 : Math.PI / 2) + seatTilt;
     const backrestX = seatX + (facesRight ? -0.27 : 0.27);
     const rotateChairGeometry = (geometry) => {
       geometry.rotateY(chairRotation);
@@ -724,8 +727,8 @@ function createSeatingArea() {
       z: seatZ,
     }));
 
-    for (const position of seatPositions) {
-      createSeat(rowIndex, position.x, position.z);
+    for (const [seatIndex, position] of seatPositions.entries()) {
+      createSeat(rowIndex, seatIndex, position.x, position.z);
     }
 
     const rowBar = new THREE.Group();
