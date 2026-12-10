@@ -559,14 +559,15 @@ const approachEndDropMaterial = new THREE.MeshStandardMaterial({
 
 function addApproachEndDrop(centerX = 0) {
   const dropHeight = (2 / 12) * WORLD_UNITS_PER_FOOT;
+  const dropDepth = 0.04 + (1.5 / 12) * WORLD_UNITS_PER_FOOT;
   const drop = new THREE.Mesh(
-    new THREE.BoxGeometry(APPROACH_WIDTH_WORLD, dropHeight, 0.04),
+    new THREE.BoxGeometry(APPROACH_WIDTH_WORLD, dropHeight, dropDepth),
     approachEndDropMaterial
   );
   drop.position.set(
     centerX,
     LANE_SURFACE_Y - dropHeight / 2,
-    APPROACH_END_Z + 0.02
+    APPROACH_END_Z + dropDepth / 2
   );
   drop.castShadow = true;
   drop.receiveShadow = true;
