@@ -648,14 +648,7 @@ function createSeatingArea() {
       "-" +
       (seatIndex + 1);
     const facesRight = rowIndex === 0;
-    const tiltTowardTable = THREE.MathUtils.clamp(
-      (seatingCenterZ - seatZ) * 0.06,
-      -0.12,
-      0.12
-    );
-    const chairRotation =
-      (facesRight ? -Math.PI / 2 : Math.PI / 2) +
-      (facesRight ? -tiltTowardTable : tiltTowardTable);
+    const chairRotation = facesRight ? -Math.PI / 2 : Math.PI / 2;
     const backrestX = seatX + (facesRight ? -0.27 : 0.27);
     const rotateChairGeometry = (geometry) => {
       geometry.rotateY(chairRotation);
