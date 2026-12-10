@@ -1624,7 +1624,7 @@ function createBallReturnSystem() {
   outerTurnaroundFill.rotation.x = -Math.PI / 2;
   outerTurnaroundFill.position.set(
     BALL_RETURN_CENTER_X,
-    railY + 0.002,
+    railY + 0.032,
     railEndZ
   );
   outerTurnaroundFill.castShadow = true;
