@@ -567,7 +567,7 @@ function createSeatingArea() {
     seatingCenterZ + 0.44,
     seatingCenterZ + 1.32,
   ];
-  const crescentOffsets = [0.06, -0.03, -0.03, 0.06];
+  const crescentOffsets = [0.14, -0.07, -0.07, 0.14];
 
   const turquoiseMaterial = new THREE.MeshStandardMaterial({
     color: 0x2cabb0,
@@ -648,7 +648,14 @@ function createSeatingArea() {
       "-" +
       (seatZs.indexOf(seatZ) + 1);
     const facesRight = rowIndex === 0;
-    const chairRotation = facesRight ? -Math.PI / 2 : Math.PI / 2;
+    const tiltTowardTable = THREE.MathUtils.clamp(
+      (seatingCenterZ - seatZ) * 0.06,
+      -0.12,
+      0.12
+    );
+    const chairRotation =
+      (facesRight ? -Math.PI / 2 : Math.PI / 2) +
+      (facesRight ? -tiltTowardTable : tiltTowardTable);
     const backrestX = seatX + (facesRight ? -0.24 : 0.24);
     const rotateChairGeometry = (geometry) => {
       geometry.rotateY(chairRotation);
