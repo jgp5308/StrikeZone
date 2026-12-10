@@ -649,7 +649,7 @@ function createSeatingArea() {
       (seatIndex + 1);
     const facesRight = rowIndex === 0;
     const chairRotation = facesRight ? -Math.PI / 2 : Math.PI / 2;
-    const backrestX = seatX + (facesRight ? -0.27 : 0.27);
+    const backrestX = seatX + (facesRight ? -0.32 : 0.32);
     const rotateChairGeometry = (geometry) => {
       geometry.rotateY(chairRotation);
       return geometry;
@@ -661,7 +661,7 @@ function createSeatingArea() {
 
     addPart(
       chairShell,
-      rotateChairGeometry(roundedBoxGeometry(0.62, 0.075, 0.66, 0.05)),
+      rotateChairGeometry(roundedBoxGeometry(0.74, 0.095, 0.78, 0.06)),
       whiteOutlineMaterial,
       seatX,
       baseY + 0.36,
@@ -669,7 +669,7 @@ function createSeatingArea() {
     );
     addPart(
       chairShell,
-      rotateChairGeometry(roundedBoxGeometry(0.58, 0.11, 0.61, 0.065)),
+      rotateChairGeometry(roundedBoxGeometry(0.68, 0.14, 0.71, 0.075)),
       turquoiseMaterial,
       seatX,
       baseY + 0.405,
@@ -678,7 +678,7 @@ function createSeatingArea() {
 
     addPart(
       chairShell,
-      rotateChairGeometry(roundedBoxGeometry(0.62, 0.62, 0.1, 0.05)),
+      rotateChairGeometry(roundedBoxGeometry(0.74, 0.72, 0.13, 0.06)),
       whiteOutlineMaterial,
       backrestX,
       baseY + 0.66,
@@ -686,7 +686,7 @@ function createSeatingArea() {
     );
     addPart(
       chairShell,
-      rotateChairGeometry(roundedBoxGeometry(0.58, 0.57, 0.115, 0.06)),
+      rotateChairGeometry(roundedBoxGeometry(0.68, 0.66, 0.14, 0.07)),
       turquoiseMaterial,
       backrestX,
       baseY + 0.67,
@@ -695,19 +695,19 @@ function createSeatingArea() {
 
     addPart(
       seat,
-      new THREE.CylinderGeometry(0.028, 0.04, 0.3, 8),
+      new THREE.CylinderGeometry(0.032, 0.046, 0.34, 8),
       turquoiseEdgeMaterial,
       seatX,
       baseY + 0.17,
-      seatZ - 0.23
+      seatZ - 0.28
     );
     addPart(
       seat,
-      new THREE.CylinderGeometry(0.028, 0.04, 0.3, 8),
+      new THREE.CylinderGeometry(0.032, 0.046, 0.34, 8),
       turquoiseEdgeMaterial,
       seatX,
       baseY + 0.17,
-      seatZ + 0.23
+      seatZ + 0.28
     );
     scene.add(seat);
   };
@@ -769,7 +769,7 @@ function createSeatingArea() {
   const tableY = baseY + 0.56;
   const tableZ = seatingCenterZ;
   const tabletop = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.92, 0.92, 0.085, 32),
+    new THREE.CylinderGeometry(1.12, 1.12, 0.1, 32),
     tableMaterial
   );
   tabletop.scale.x = 0.7;
@@ -787,7 +787,7 @@ function createSeatingArea() {
     [-0.34, 0.06, 0.5],
   ]) {
     const spot = new THREE.Mesh(
-      new THREE.CircleGeometry(0.042 * spotScale, 12),
+      new THREE.CircleGeometry(0.05 * spotScale, 12),
       tableSpotMaterial
     );
     spot.rotation.x = -Math.PI / 2;
@@ -801,10 +801,10 @@ function createSeatingArea() {
   }
 
   const pedestal = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.12, 0.21, 0.52, 12),
+    new THREE.CylinderGeometry(0.15, 0.26, 0.58, 12),
     barMaterial
   );
-  pedestal.position.set(seatingCenterX, baseY + 0.29, tableZ);
+  pedestal.position.set(seatingCenterX, baseY + 0.32, tableZ);
   pedestal.castShadow = true;
   table.add(pedestal);
   scene.add(table);
