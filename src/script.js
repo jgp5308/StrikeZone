@@ -1574,63 +1574,6 @@ function createBallReturnSystem() {
   roundedFrame.receiveShadow = true;
   system.add(roundedFrame);
 
-  // Add a filled semicircular nose to the inner rail plate.
-  const innerEndCap = new THREE.Mesh(
-    new THREE.CircleGeometry(0.055, 24, Math.PI, Math.PI),
-    railMaterial
-  );
-  innerEndCap.rotation.x = -Math.PI / 2;
-  innerEndCap.position.set(
-    BALL_RETURN_CENTER_X,
-    railY + middleFrameThickness + 0.002,
-    railEndZ
-  );
-  innerEndCap.castShadow = true;
-  innerEndCap.receiveShadow = true;
-  system.add(innerEndCap);
-
-  // Bend the outside rail cover around that nose instead of ending it as a
-  // pair of square-cut parallel rails.
-  const outerRailRadius = 0.36;
-  const outerArcPoints = [];
-  for (let arcIndex = 0; arcIndex <= 16; arcIndex += 1) {
-    const angle = Math.PI - (arcIndex / 16) * Math.PI;
-    outerArcPoints.push(
-      new THREE.Vector3(
-        BALL_RETURN_CENTER_X + outerRailRadius * Math.cos(angle),
-        railY,
-        railEndZ + outerRailRadius * Math.sin(angle)
-      )
-    );
-  }
-  const outerRailArc = new THREE.Mesh(
-    new THREE.TubeGeometry(
-      new THREE.CatmullRomCurve3(outerArcPoints),
-      24,
-      0.032,
-      12,
-      false
-    ),
-    railMaterial
-  );
-  outerRailArc.castShadow = true;
-  outerRailArc.receiveShadow = true;
-  system.add(outerRailArc);
-
-  const outerTurnaroundFill = new THREE.Mesh(
-    new THREE.CircleGeometry(outerRailRadius - 0.035, 32, Math.PI, Math.PI),
-    railMaterial
-  );
-  outerTurnaroundFill.rotation.x = -Math.PI / 2;
-  outerTurnaroundFill.position.set(
-    BALL_RETURN_CENTER_X,
-    railY + 0.032,
-    railEndZ
-  );
-  outerTurnaroundFill.castShadow = true;
-  outerTurnaroundFill.receiveShadow = true;
-  system.add(outerTurnaroundFill);
-
   const postTopY = railY - 0.08;
   const postHeight = postTopY - floorTopY;
   for (const supportZ of [railStartZ + 0.25, railEndZ - 0.2]) {
