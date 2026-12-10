@@ -1261,7 +1261,10 @@ function createLaneNumber(laneIndex, centerX = 0) {
   const signY = overheadRectangle.position.y + 0.22;
   if (laneIndex === 0) {
     const signPanel = new THREE.Mesh(
-      new THREE.PlaneGeometry(SECOND_LANE_CENTER_X + 0.82, 0.92),
+      new THREE.PlaneGeometry(
+        SECOND_LANE_CENTER_X + WALL_OUTER_EDGE_X * 2 + WALL_THICKNESS,
+        0.92
+      ),
       new THREE.MeshStandardMaterial({
         color: 0x24363a,
         roughness: 0.58,
