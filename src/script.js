@@ -635,15 +635,15 @@ function createSeatingArea() {
     const station = new THREE.Group();
     station.name = "individual bowling seating station";
 
-    const benchWidth = 1.05;
-    const benchDepth = 1.32;
-    const seatY = baseY + 0.31;
+    const benchWidth = 1.28;
+    const benchDepth = 0.94;
+    const seatY = baseY + 0.28;
     const benchZ = seatingCenterZ;
     const backZ = benchZ + benchDepth / 2 - 0.11;
 
     addPart(
       station,
-      roundedBoxGeometry(benchWidth, 0.18, benchDepth - 0.08, 0.075),
+      roundedBoxGeometry(benchWidth, 0.16, benchDepth - 0.1, 0.06),
       upholsteryMaterial,
       stationX,
       seatY,
@@ -651,7 +651,7 @@ function createSeatingArea() {
     );
     addPart(
       station,
-      roundedBoxGeometry(benchWidth + 0.03, 0.07, benchDepth + 0.03, 0.025),
+      roundedBoxGeometry(benchWidth + 0.025, 0.06, benchDepth + 0.025, 0.02),
       upholsteryEdgeMaterial,
       stationX,
       seatY - 0.11,
@@ -660,62 +660,70 @@ function createSeatingArea() {
 
     addPart(
       station,
-      roundedBoxGeometry(benchWidth, 0.7, 0.17, 0.07),
+      roundedBoxGeometry(benchWidth, 0.46, 0.12, 0.05),
       upholsteryMaterial,
       stationX,
-      seatY + 0.42,
+      seatY + 0.31,
       backZ
     );
     addPart(
       station,
-      roundedBoxGeometry(benchWidth + 0.03, 0.055, 0.2, 0.02),
+      roundedBoxGeometry(benchWidth + 0.025, 0.04, 0.15, 0.015),
       upholsteryEdgeMaterial,
       stationX,
-      seatY + 0.05,
+      seatY + 0.02,
       backZ - 0.03
     );
 
-    // Three distinct cushion positions on each independent bench.
-    for (const cushionX of [-0.29, 0, 0.29]) {
+    // Two separate cushions share one connected bench base.
+    for (const cushionX of [-0.32, 0.32]) {
       addPart(
         station,
-        new THREE.BoxGeometry(0.014, 0.012, benchDepth * 0.74),
-        stitchingMaterial,
+        roundedBoxGeometry(0.57, 0.13, benchDepth * 0.76, 0.045),
+        upholsteryMaterial,
         stationX + cushionX,
-        seatY + 0.095,
+        seatY + 0.085,
         benchZ - 0.04
       );
     }
+    addPart(
+      station,
+      new THREE.BoxGeometry(0.014, 0.012, benchDepth * 0.7),
+      stitchingMaterial,
+      stationX,
+      seatY + 0.16,
+      benchZ - 0.04
+    );
 
-    // Short end arms make each bench read as its own commercial seat.
+    // Small commercial-style end caps instead of bulky armchair arms.
     for (const side of [-1, 1]) {
       const armX = stationX + side * (benchWidth / 2 + 0.035);
       addPart(
         station,
-        roundedBoxGeometry(0.1, 0.24, 0.62, 0.035),
+        roundedBoxGeometry(0.055, 0.13, 0.42, 0.022),
         upholsteryMaterial,
         armX,
-        seatY + 0.18,
-        benchZ + 0.18
+        seatY + 0.1,
+        benchZ + 0.05
       );
       addPart(
         station,
-        new THREE.BoxGeometry(0.055, 0.27, 0.055),
+        new THREE.BoxGeometry(0.035, 0.16, 0.035),
         metalMaterial,
         armX,
-        baseY + 0.14,
-        benchZ + 0.18
+        baseY + 0.1,
+        benchZ + 0.05
       );
     }
 
     for (const xOffset of [-0.32, 0.32]) {
-      for (const zOffset of [-0.45, 0.45]) {
+      for (const zOffset of [-0.3, 0.3]) {
         addPart(
           station,
-          new THREE.BoxGeometry(0.055, 0.25, 0.055),
+          new THREE.BoxGeometry(0.045, 0.2, 0.045),
           metalMaterial,
           stationX + xOffset,
-          baseY + 0.13,
+          baseY + 0.1,
           benchZ + zOffset
         );
       }
@@ -724,31 +732,31 @@ function createSeatingArea() {
 
     const table = new THREE.Group();
     table.name = "individual bowling seating table";
-    const tableZ = benchZ - benchDepth / 2 - 0.52;
+    const tableZ = benchZ - benchDepth / 2 - 0.38;
     addPart(
       table,
-      roundedBoxGeometry(0.78, 0.07, 0.58, 0.035),
+      roundedBoxGeometry(0.62, 0.045, 0.44, 0.022),
       tableMaterial,
       stationX,
-      baseY + 0.68,
+      baseY + 0.53,
       tableZ
     );
     addPart(
       table,
-      roundedBoxGeometry(0.84, 0.028, 0.64, 0.014),
+      roundedBoxGeometry(0.67, 0.018, 0.49, 0.009),
       tableEdgeMaterial,
       stationX,
-      baseY + 0.635,
+      baseY + 0.5,
       tableZ
     );
-    for (const xOffset of [-0.28, 0.28]) {
-      for (const zOffset of [-0.19, 0.19]) {
+    for (const xOffset of [-0.22, 0.22]) {
+      for (const zOffset of [-0.14, 0.14]) {
         addPart(
           table,
-          new THREE.BoxGeometry(0.045, 0.58, 0.045),
+          new THREE.BoxGeometry(0.03, 0.44, 0.03),
           metalMaterial,
           stationX + xOffset,
-          baseY + 0.31,
+          baseY + 0.24,
           tableZ + zOffset
         );
       }
