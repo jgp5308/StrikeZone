@@ -2415,6 +2415,34 @@ createWall({
   depth: WALL_LENGTH,
   physics: false,
 });
+
+function createVisualLanePair(pairStartX, firstLaneIndex) {
+  const laneCenters = [pairStartX, pairStartX + SECOND_LANE_CENTER_X];
+  for (const [laneOffset, centerX] of laneCenters.entries()) {
+    createAdjacentLaneVisual(centerX, firstLaneIndex + laneOffset);
+    createGutter(-1, centerX);
+    createGutter(1, centerX);
+    createGutterApproachRamp(-1, centerX);
+    createGutterApproachRamp(1, centerX);
+    createWall({
+      x: centerX - WALL_OUTER_EDGE_X,
+      z: (WALL_START_Z + WALL_END_Z) / 2,
+      width: WALL_THICKNESS,
+      depth: WALL_LENGTH,
+      physics: false,
+    });
+    createWall({
+      x: centerX + WALL_OUTER_EDGE_X,
+      z: (WALL_START_Z + WALL_END_Z) / 2,
+      width: WALL_THICKNESS,
+      depth: WALL_LENGTH,
+      physics: false,
+    });
+  }
+}
+
+// Add a second visual lane pair to the right of the current lane pair.
+createVisualLanePair(SECOND_LANE_CENTER_X * 2, 2);
 createRightGutterCap();
 createBallReturnSystem();
 createFoulLineSensorHousing();
