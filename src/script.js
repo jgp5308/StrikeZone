@@ -1551,7 +1551,11 @@ function createBallReturnSystem() {
   const outerRailGuardWidth = 0.08;
   const ballOneInchWorld = (1 / 12) * WORLD_UNITS_PER_FOOT;
   const outerRailClearGap = BALL_DIAMETER_WORLD - ballOneInchWorld;
-  const outerRailOffset = (outerRailClearGap + outerRailGuardWidth) / 2;
+  const middleRailWidth = 0.11;
+  // Measure from the middle plate's outside edge to the outer guard's inside
+  // edge, rather than using the rail center-to-center distance.
+  const outerRailOffset =
+    middleRailWidth / 2 + outerRailClearGap + outerRailGuardWidth / 2;
   // Keep the outside rails as the ball channel. The middle pair is replaced
   // by one connected rounded rectangle below.
   for (const railOffset of [-outerRailOffset, outerRailOffset]) {
