@@ -555,7 +555,10 @@ function createSeatingArea() {
   const baseY = floor.position.y + 0.14;
   const seatingCenterX = SECOND_LANE_CENTER_X / 2;
   const seatingCenterZ = APPROACH_END_Z + 2.1;
-  const stationSpacing = Math.min(1.45, (SECOND_LANE_CENTER_X + LANE_WIDTH) / 4);
+  const stationSpacing = Math.min(
+    1.75,
+    Math.max(1.58, (SECOND_LANE_CENTER_X + LANE_WIDTH) / 3.15)
+  );
   const stationXs = [-1, 0, 1].map(
     (index) => seatingCenterX + index * stationSpacing
   );
@@ -631,11 +634,11 @@ function createSeatingArea() {
     return part;
   };
 
-  for (const stationX of stationXs) {
+  stationXs.forEach((stationX, stationIndex) => {
     const station = new THREE.Group();
-    station.name = "individual bowling seating station";
+    station.name = `individual bowling seating station ${stationIndex + 1}`;
 
-    const benchWidth = 1.28;
+    const benchWidth = 1.08;
     const benchDepth = 0.94;
     const seatY = baseY + 0.28;
     const benchZ = seatingCenterZ;
@@ -762,7 +765,7 @@ function createSeatingArea() {
       }
     }
     scene.add(table);
-  }
+  });
 }
 const approachEndDropMaterial = new THREE.MeshStandardMaterial({
   color: 0x151719,
