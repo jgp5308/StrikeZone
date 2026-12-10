@@ -740,7 +740,7 @@ function createSeatingArea() {
     new THREE.CylinderGeometry(0.62, 0.62, 0.075, 32),
     tableMaterial
   );
-  tabletop.scale.z = 0.7;
+  tabletop.scale.x = 0.7;
   tabletop.position.set(seatingCenterX, tableY, tableZ);
   tabletop.castShadow = true;
   tabletop.receiveShadow = true;
@@ -760,9 +760,9 @@ function createSeatingArea() {
     );
     spot.rotation.x = -Math.PI / 2;
     spot.position.set(
-      seatingCenterX + spotX,
+      seatingCenterX + spotZ,
       tableY + 0.039,
-      tableZ + spotZ
+      tableZ - spotX
     );
     spot.castShadow = true;
     table.add(spot);
