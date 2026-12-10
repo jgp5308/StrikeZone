@@ -559,7 +559,7 @@ const approachEndDropMaterial = new THREE.MeshStandardMaterial({
 
 function addApproachEndDrop(centerX = 0) {
   const dropHeight = (3.5 / 12) * WORLD_UNITS_PER_FOOT;
-  const dropDepth = 0.04 + (1.5 / 12) * WORLD_UNITS_PER_FOOT;
+  const dropDepth = 0.04;
   const drop = new THREE.Mesh(
     new THREE.BoxGeometry(APPROACH_WIDTH_WORLD, dropHeight, dropDepth),
     approachEndDropMaterial
