@@ -638,7 +638,8 @@ function createSeatingArea() {
       (rowIndex + 1) +
       "-" +
       (seatXs.indexOf(seatX) + 1);
-    const facesPositiveZ = rowIndex === 0;
+    // Put each backrest on the outside edge so both rows face the table.
+    const facesPositiveZ = rowIndex === 1;
     const inwardAngle = THREE.MathUtils.clamp(
       (seatingCenterX - seatX) * 0.12,
       -0.18,
