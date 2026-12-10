@@ -572,6 +572,19 @@ function addApproachEndDrop(centerX = 0) {
   drop.castShadow = true;
   drop.receiveShadow = true;
   scene.add(drop);
+
+  const floorThickness = 0.02;
+  const dropFloor = new THREE.Mesh(
+    new THREE.BoxGeometry(APPROACH_WIDTH_WORLD, floorThickness, dropDepth),
+    approachEndDropMaterial
+  );
+  dropFloor.position.set(
+    centerX,
+    LANE_SURFACE_Y - dropHeight - floorThickness / 2,
+    APPROACH_END_Z + dropDepth / 2
+  );
+  dropFloor.receiveShadow = true;
+  scene.add(dropFloor);
 }
 
 function boardCenter(boardNumber) {
