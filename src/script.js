@@ -792,7 +792,7 @@ function createSeatingArea() {
     new THREE.CylinderGeometry(0.15, 0.26, 0.58, 12),
     barMaterial
   );
-  pedestal.position.set(seatingCenterX, baseY + 0.32 + tableLift, tableZ);
+  pedestal.position.set(seatingCenterX, baseY + 0.3, tableZ);
   pedestal.castShadow = true;
   table.add(pedestal);
   scene.add(table);
