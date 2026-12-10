@@ -2157,7 +2157,7 @@ function createBallReturnSystem(offsetX = 0, collisionEnabled = true) {
   const addRackCollider = (width, height, depth, x, y, z, rotationZ = 0) => {
     if (!collisionEnabled) return;
     const body = physicsWorld.createRigidBody(
-      RAPIER.RigidBodyDesc.fixed().setTranslation(x, y, z)
+      RAPIER.RigidBodyDesc.fixed().setTranslation(x + offsetX, y, z)
     );
     body.setRotation(
       {
@@ -2522,9 +2522,9 @@ for (const section of LANE_DESIGN.brownSections) {
 }
 createRightGutterCap();
 createBallReturnSystem();
-createSeatingArea(visualLanePairStartX, false);
-createRightGutterCap(visualLanePairStartX, false);
-createBallReturnSystem(visualLanePairStartX, false);
+createSeatingArea(visualLanePairStartX);
+createRightGutterCap(visualLanePairStartX);
+createBallReturnSystem(visualLanePairStartX);
 
 // Add two more visual lane pairs using the same spacing and fixtures as the
 // existing pair. These lanes are display-only; gameplay remains on lanes 1-2.
@@ -2548,9 +2548,9 @@ for (let pairIndex = 1; pairIndex < visualLanePairStarts.length; pairIndex += 1)
       pairStartX + SECOND_LANE_CENTER_X
     );
   }
-  createSeatingArea(pairStartX, false);
-  createRightGutterCap(pairStartX, false);
-  createBallReturnSystem(pairStartX, false);
+  createSeatingArea(pairStartX);
+  createRightGutterCap(pairStartX);
+  createBallReturnSystem(pairStartX);
 }
 
 createFoulLineSensorHousing();
