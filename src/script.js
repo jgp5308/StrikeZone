@@ -643,6 +643,7 @@ function createSeatingArea() {
       (seatZs.indexOf(seatZ) + 1);
     const facesRight = rowIndex === 0;
     const chairRotation = facesRight ? -Math.PI / 2 : Math.PI / 2;
+    const backrestX = seatX + (facesRight ? -0.24 : 0.24);
     const rotateChairGeometry = (geometry) => {
       geometry.rotateY(chairRotation);
       return geometry;
@@ -670,7 +671,7 @@ function createSeatingArea() {
       seat,
       rotateChairGeometry(roundedBoxGeometry(0.54, 0.58, 0.09, 0.045)),
       whiteOutlineMaterial,
-      seatX,
+      backrestX,
       baseY + 0.66,
       seatZ
     );
@@ -678,7 +679,7 @@ function createSeatingArea() {
       seat,
       rotateChairGeometry(roundedBoxGeometry(0.46, 0.49, 0.1, 0.05)),
       turquoiseMaterial,
-      seatX,
+      backrestX,
       baseY + 0.67,
       seatZ
     );
