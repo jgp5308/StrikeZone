@@ -685,6 +685,7 @@ function createSeatingArea(offsetX = 0) {
   const seatingFloorWidth = Math.abs(rowXs[1] - rowXs[0]) + 1.45;
   const seatingFloorDepth = seatZs[seatZs.length - 1] - seatZs[0] + 1.1;
   const seatingFloorY = floor.position.y + 0.12;
+  const seatingFloorCenterZ = seatingCenterZ - 0.2;
   const seatingFloor = new THREE.Mesh(
     new THREE.BoxGeometry(seatingFloorWidth, 0.04, seatingFloorDepth),
     seatingFloorMaterial
@@ -692,7 +693,7 @@ function createSeatingArea(offsetX = 0) {
   seatingFloor.position.set(
     seatingCenterX,
     seatingFloorY,
-    seatingCenterZ
+    seatingFloorCenterZ
   );
   seatingFloor.receiveShadow = true;
   scene.add(seatingFloor);
@@ -702,7 +703,7 @@ function createSeatingArea(offsetX = 0) {
     seatingFloorDepth,
     seatingCenterX,
     seatingFloorY,
-    seatingCenterZ
+    seatingFloorCenterZ
   );
 
   const createSeat = (rowIndex, seatIndex, seatX, seatZ) => {
