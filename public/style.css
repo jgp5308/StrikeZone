@@ -186,7 +186,8 @@ canvas {
   background: #e0f2fe;
 }
 
-#pattern-picker {
+#pattern-picker,
+#backdrop-picker {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -196,7 +197,8 @@ canvas {
   pointer-events: auto;
 }
 
-#pattern-select {
+#pattern-select,
+#backdrop-select {
   min-width: 110px;
   padding: 3px 6px;
   border: 1px solid #64748b;

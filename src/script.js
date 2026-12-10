@@ -1256,6 +1256,8 @@ function updateShotLights() {
   });
 }
 
+let backdropPanelMaterial = null;
+
 function createLaneNumber(laneIndex, centerX = 0) {
   const signX = centerX - WALL_OUTER_EDGE_X + 0.25;
   const signY = overheadRectangle.position.y + 0.22;
@@ -1264,17 +1266,18 @@ function createLaneNumber(laneIndex, centerX = 0) {
       SECOND_LANE_CENTER_X + WALL_OUTER_EDGE_X * 2 + WALL_THICKNESS;
     const backdropWidth = originalBackdropWidth * 2;
     const backdropStartX = -WALL_OUTER_EDGE_X - WALL_THICKNESS / 2;
+    backdropPanelMaterial = new THREE.MeshStandardMaterial({
+      color: 0xffffff,
+      roughness: 0.58,
+      metalness: 0.12,
+      side: THREE.DoubleSide,
+    });
     const signPanel = new THREE.Mesh(
       new THREE.PlaneGeometry(
         backdropWidth,
         0.92
       ),
-      new THREE.MeshStandardMaterial({
-        color: 0x24363a,
-        roughness: 0.58,
-        metalness: 0.12,
-        side: THREE.DoubleSide,
-      })
+      backdropPanelMaterial
     );
     signPanel.position.set(
       backdropStartX + backdropWidth / 2,
@@ -2668,6 +2671,7 @@ const aimControls = document.querySelector("#aim-controls");
 const oilToggle = document.querySelector("#oil-toggle input");
 const followBallToggle = document.querySelector("#follow-ball-toggle input");
 const patternSelect = document.querySelector("#pattern-select");
+const backdropSelect = document.querySelector("#backdrop-select");
 const ballSpeedInput = document.querySelector("#ball-speed");
 const revRateInput = document.querySelector("#rev-rate");
 const axisRotationInput = document.querySelector("#axis-rotation");
@@ -2726,6 +2730,23 @@ function loadPattern(patternId) {
 
 patternSelect.addEventListener("change", () => loadPattern(patternSelect.value));
 patternSelect.addEventListener("click", () => loadPattern(patternSelect.value));
+
+function loadBackdrop(backdropId) {
+  if (backdropId !== "retro-atomic" || !backdropPanelMaterial) return;
+  const texture = new THREE.TextureLoader().load(
+    "/retro-atomic-bowling-pattern.png"
+  );
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  backdropPanelMaterial.map = texture;
+  backdropPanelMaterial.color.set(0xffffff);
+  backdropPanelMaterial.needsUpdate = true;
+  setRollStatus("Retro Atomic backdrop loaded");
+}
+
+backdropSelect.addEventListener("change", () => loadBackdrop(backdropSelect.value));
+backdropSelect.addEventListener("click", () => loadBackdrop(backdropSelect.value));
+loadBackdrop(backdropSelect.value);
 let ballInPlay = false;
 let ballInReturnChannel = false;
 let ballInGutter = false;
