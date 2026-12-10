@@ -1559,9 +1559,9 @@ function createBallReturnSystem() {
   const roundedFrameGeometry = new THREE.ExtrudeGeometry(middleFrameShape, {
     depth: middleFrameThickness,
     bevelEnabled: true,
-    bevelSegments: 3,
-    bevelSize: 0.006,
-    bevelThickness: 0.004,
+    bevelSegments: 5,
+    bevelSize: 0.012,
+    bevelThickness: 0.008,
   });
   roundedFrameGeometry.rotateX(-Math.PI / 2);
   const roundedFrame = new THREE.Mesh(roundedFrameGeometry, railMaterial);
