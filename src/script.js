@@ -807,8 +807,8 @@ function createSeatingArea() {
       x:
         rowX +
         towardCenter * crescentOffsets[seatIndex] +
-        (rowIndex === 0 && seatIndex === 3 ? 0.16 : 0),
-      z: seatZ + (rowIndex === 0 && seatIndex === 3 ? 0.04 : 0),
+        (rowIndex === 0 && seatIndex === 3 ? 0.24 : 0),
+      z: seatZ + (rowIndex === 0 && seatIndex === 3 ? 0.16 : 0),
     }));
 
     for (const [seatIndex, position] of seatPositions.entries()) {
