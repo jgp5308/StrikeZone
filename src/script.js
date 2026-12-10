@@ -728,11 +728,11 @@ function createSeatingArea(offsetX = 0, collisionEnabled = true) {
   const requestedSeatingFloorWidth = Math.abs(rowXs[1] - rowXs[0]) + 1.45;
   const lanePairSpacing =
     SECOND_LANE_CENTER_X + LANE_WIDTH + 2 * GUTTER_WIDTH_WORLD;
-  // Keep neighboring textured seating floors separated so their meshes do
-  // not overlap and flicker at the seams between lane pairs.
+  // Make neighboring textured seating floors meet exactly at the pair seam
+  // without overlapping or leaving a visible gap.
   const seatingFloorWidth = Math.min(
     requestedSeatingFloorWidth,
-    lanePairSpacing - 0.04
+    lanePairSpacing
   );
   const seatingFloorDepth = seatZs[seatZs.length - 1] - seatZs[0] + 1.1;
   const seatingFloorY = floor.position.y + 0.12;
