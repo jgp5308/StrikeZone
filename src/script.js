@@ -567,7 +567,7 @@ function createSeatingArea() {
     seatingCenterZ + 0.44,
     seatingCenterZ + 1.32,
   ];
-  const crescentOffsets = [-0.06, 0.03, 0.03, -0.06];
+  const crescentOffsets = [0.06, -0.03, -0.03, 0.06];
 
   const turquoiseMaterial = new THREE.MeshStandardMaterial({
     color: 0x2cabb0,
