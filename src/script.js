@@ -1174,6 +1174,17 @@ createWall({
   depth: WALL_LENGTH,
 });
 
+// Close the front of the pin enclosure by connecting the two side walls.
+const FRONT_WALL_DEPTH = WALL_THICKNESS;
+createWall({
+  x: 0,
+  z: WALL_START_Z,
+  width: LANE_WIDTH + 2 * (GUTTER_WIDTH_WORLD + WALL_THICKNESS),
+  depth: FRONT_WALL_DEPTH,
+  friction: 0.65,
+  restitution: 0,
+});
+
 const BACK_WALL_DEPTH = WALL_THICKNESS;
 createWall({
   x: 0,
