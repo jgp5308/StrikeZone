@@ -1656,7 +1656,7 @@ function createBallReturnSystem() {
       0.024,
       railLength,
       BALL_RETURN_CENTER_X + side * rackHalfWidth / 2,
-      railY + 0.012,
+      railY + 0.02,
       (railStartZ + railEndZ) / 2,
       side < 0 ? rackSlope : -rackSlope
     );
@@ -2268,7 +2268,8 @@ const BALL_RETURN_RACK_Z =
   BALL_RETURN_OUTLET_Z + BALL_DIAMETER_WORLD * 6;
 const BALL_RETURN_RAIL_Y =
   floor.position.y + 0.1 + 1.5 * WORLD_UNITS_PER_FOOT + 0.14 - 0.24;
-const BALL_RETURN_BALL_Y = BALL_RETURN_RAIL_Y + 0.024 + BALL_RADIUS_WORLD;
+const BALL_RETURN_RAIL_SURFACE_Y = BALL_RETURN_RAIL_Y + 0.032;
+const BALL_RETURN_BALL_Y = BALL_RETURN_RAIL_SURFACE_Y + BALL_RADIUS_WORLD;
 syncPhysicsToScene();
 updateShotLights();
 
