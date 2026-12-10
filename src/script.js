@@ -2468,6 +2468,10 @@ const visualLanePairStartX =
   SECOND_LANE_CENTER_X * 2 - visualLanePairGap + GUTTER_WIDTH_WORLD;
 createVisualLanePair(visualLanePairStartX, 2);
 fillBetweenLaneApproaches(visualLanePairStartX);
+addApproachEndDrop(
+  visualLanePairStartX + SECOND_LANE_CENTER_X / 2,
+  SECOND_LANE_CENTER_X + APPROACH_WIDTH_WORLD
+);
 addApproachDots(visualLanePairStartX);
 addApproachDots(visualLanePairStartX + SECOND_LANE_CENTER_X);
 for (const section of LANE_DESIGN.brownSections) {
