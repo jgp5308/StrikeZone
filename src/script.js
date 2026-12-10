@@ -554,7 +554,8 @@ function fillBetweenLaneApproaches() {
 function createSeatingArea() {
   const platformTopY = floor.position.y + 0.14;
   const seatingCenterX = SECOND_LANE_CENTER_X / 2;
-  const seatingCenterZ = APPROACH_END_Z + 2.15;
+  // Keep the lounge behind the approach, with the tables on the ball-rack side.
+  const seatingCenterZ = BALL_RETURN_RACK_Z + 1.55;
   const seatingDepth = 4.8;
   const seatingWidth = SECOND_LANE_CENTER_X + LANE_WIDTH + 0.65;
 
@@ -630,6 +631,19 @@ function createSeatingArea() {
     return part;
   };
 
+  const curvedLoungeGeometry = (width, height, depth) => {
+    const radius = height / 2;
+    const geometry = new THREE.CapsuleGeometry(
+      radius,
+      Math.max(0.02, width - radius * 2),
+      4,
+      12
+    );
+    geometry.rotateZ(Math.PI / 2);
+    geometry.scale(1, 1, depth / (radius * 2));
+    return geometry;
+  };
+
   const platform = new THREE.Mesh(
     new THREE.BoxGeometry(seatingWidth, 0.04, seatingDepth),
     carpetMaterial
@@ -650,7 +664,7 @@ function createSeatingArea() {
 
     addPart(
       sofa,
-      roundedBoxGeometry(sofaWidth, 0.18, cushionDepth, 0.1),
+      curvedLoungeGeometry(sofaWidth, 0.2, cushionDepth),
       upholsteryMaterial,
       seatingCenterX,
       seatY,
@@ -658,7 +672,7 @@ function createSeatingArea() {
     );
     addPart(
       sofa,
-      roundedBoxGeometry(sofaWidth + 0.04, 0.08, sofaDepth + 0.04, 0.035),
+      curvedLoungeGeometry(sofaWidth + 0.04, 0.09, sofaDepth + 0.04),
       upholsteryEdgeMaterial,
       seatingCenterX,
       seatY - 0.11,
@@ -666,7 +680,7 @@ function createSeatingArea() {
     );
     addPart(
       sofa,
-      roundedBoxGeometry(sofaWidth, 0.74, 0.2, 0.1),
+      curvedLoungeGeometry(sofaWidth, 0.74, 0.2),
       upholsteryMaterial,
       seatingCenterX,
       seatY + 0.43,
@@ -674,7 +688,7 @@ function createSeatingArea() {
     );
     addPart(
       sofa,
-      roundedBoxGeometry(sofaWidth + 0.04, 0.06, 0.23, 0.03),
+      curvedLoungeGeometry(sofaWidth + 0.04, 0.07, 0.23),
       upholsteryEdgeMaterial,
       seatingCenterX,
       seatY + 0.06,
@@ -699,25 +713,6 @@ function createSeatingArea() {
       centerZ + facing * 0.04
     );
 
-    for (const side of [-1, 1]) {
-      const armX = seatingCenterX + side * (sofaWidth / 2 - 0.08);
-      addPart(
-        sofa,
-        roundedBoxGeometry(0.16, 0.47, sofaDepth + 0.08, 0.07),
-        upholsteryMaterial,
-        armX,
-        seatY + 0.2,
-        centerZ
-      );
-      addPart(
-        sofa,
-        new THREE.BoxGeometry(0.07, 0.27, 0.07),
-        metalMaterial,
-        armX,
-        platformTopY + 0.15,
-        centerZ
-      );
-    }
     for (const xOffset of [-sofaWidth * 0.32, sofaWidth * 0.32]) {
       addPart(
         sofa,
@@ -731,15 +726,16 @@ function createSeatingArea() {
     scene.add(sofa);
   };
 
-  const sofaOffset = 1.35;
+  const sofaOffset = 1.05;
   createSectional(seatingCenterZ - sofaOffset, 1);
   createSectional(seatingCenterZ + sofaOffset, -1);
 
-  // Two low coffee tables leave a natural aisle between the facing sectionals.
+  // Tables are placed on the rack-facing side of the lounge, centered with it.
+  const tableLineZ = BALL_RETURN_RACK_Z + 0.45;
   for (const tableX of [seatingCenterX - 0.82, seatingCenterX + 0.82]) {
     const table = new THREE.Group();
     table.name = "bowling lounge coffee table";
-    const tableZ = seatingCenterZ;
+    const tableZ = tableLineZ;
     addPart(
       table,
       roundedBoxGeometry(0.82, 0.1, 0.78, 0.06),
