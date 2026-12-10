@@ -595,21 +595,30 @@ function createSeatingArea() {
     roughness: 0.78,
     metalness: 0.01,
   });
-  const hardwoodPlankMaterials = [
-    new THREE.MeshPhysicalMaterial({ color: 0x3b160d, roughness: 0.46, clearcoat: 0.22, clearcoatRoughness: 0.2 }),
-    new THREE.MeshPhysicalMaterial({ color: 0x4a1d10, roughness: 0.44, clearcoat: 0.24, clearcoatRoughness: 0.2 }),
-    new THREE.MeshPhysicalMaterial({ color: 0x2f120c, roughness: 0.5, clearcoat: 0.2, clearcoatRoughness: 0.22 }),
-    new THREE.MeshPhysicalMaterial({ color: 0x57240f, roughness: 0.42, clearcoat: 0.26, clearcoatRoughness: 0.18 }),
-    new THREE.MeshPhysicalMaterial({ color: 0x42190d, roughness: 0.48, clearcoat: 0.22, clearcoatRoughness: 0.2 }),
-  ];
-  const woodGrainMaterials = [
-    new THREE.MeshStandardMaterial({ color: 0x24100a, roughness: 0.58 }),
-    new THREE.MeshStandardMaterial({ color: 0x6b2c14, roughness: 0.5 }),
-  ];
-  const tableMaterial = new THREE.MeshStandardMaterial({
-    color: 0x888d91,
-    roughness: 0.72,
-    metalness: 0.08,
+  const hardwoodTexture = new THREE.TextureLoader().load(
+    "/warm-reddish-brown-hardwood.png"
+  );
+  hardwoodTexture.wrapS = THREE.RepeatWrapping;
+  hardwoodTexture.wrapT = THREE.RepeatWrapping;
+  hardwoodTexture.repeat.set(1.15, 1.2);
+  hardwoodTexture.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  hardwoodTexture.colorSpace = THREE.SRGBColorSpace;
+  seatingFloorMaterial.map = hardwoodTexture;
+  seatingFloorMaterial.color.set(0xffffff);
+  seatingFloorMaterial.roughness = 0.5;
+  const tableMaterial = new THREE.MeshPhysicalMaterial({
+    color: 0x2a120b,
+    roughness: 0.3,
+    metalness: 0.05,
+    clearcoat: 0.42,
+    clearcoatRoughness: 0.16,
+  });
+  const tableEdgeMaterial = new THREE.MeshPhysicalMaterial({
+    color: 0x100b09,
+    roughness: 0.24,
+    metalness: 0.3,
+    clearcoat: 0.35,
+    clearcoatRoughness: 0.18,
   });
   const roundedBoxGeometry = (width, height, depth, radius) => {
     const cornerRadius = Math.min(
@@ -694,54 +703,6 @@ function createSeatingArea() {
   );
   seatingFloor.receiveShadow = true;
   scene.add(seatingFloor);
-
-  // Wide, staggered planks run side-to-side across the seating area.
-  const plankRows = 13;
-  const plankGap = 0.012;
-  const plankDepth = seatingFloorDepth / plankRows;
-  const plankLengths = [0.72, 0.96, 0.62, 0.88, 0.76];
-  for (let rowIndex = 0; rowIndex < plankRows; rowIndex += 1) {
-    const rowZ =
-      seatingCenterZ - seatingFloorDepth / 2 + rowIndex * plankDepth + plankDepth / 2;
-    let plankLeft = seatingCenterX - seatingFloorWidth / 2;
-    let plankIndex = rowIndex % plankLengths.length;
-    while (plankLeft < seatingCenterX + seatingFloorWidth / 2 - 0.001) {
-      const remainingWidth = seatingCenterX + seatingFloorWidth / 2 - plankLeft;
-      const plankWidth = Math.min(plankLengths[plankIndex % plankLengths.length], remainingWidth);
-      const plank = new THREE.Mesh(
-        new THREE.BoxGeometry(
-          Math.max(0.08, plankWidth - plankGap),
-          0.025,
-          Math.max(0.08, plankDepth - plankGap)
-        ),
-        hardwoodPlankMaterials[(rowIndex + plankIndex) % hardwoodPlankMaterials.length]
-      );
-      plank.position.set(
-        plankLeft + plankWidth / 2,
-        seatingFloorY + 0.033,
-        rowZ
-      );
-      plank.receiveShadow = true;
-      plank.castShadow = true;
-      scene.add(plank);
-      const grainCount = plankWidth > 0.42 ? 2 : 1;
-      for (let grainIndex = 0; grainIndex < grainCount; grainIndex += 1) {
-        const grain = new THREE.Mesh(
-          new THREE.BoxGeometry(Math.max(0.05, plankWidth * 0.72), 0.002, 0.006),
-          woodGrainMaterials[(rowIndex + plankIndex + grainIndex) % woodGrainMaterials.length]
-        );
-        grain.position.set(
-          plankLeft + plankWidth / 2,
-          seatingFloorY + 0.047,
-          rowZ + (grainIndex === 0 ? -0.012 : 0.012)
-        );
-        grain.receiveShadow = true;
-        scene.add(grain);
-      }
-      plankLeft += plankWidth;
-      plankIndex += 1;
-    }
-  }
   addFurnitureCollider(
     seatingFloorWidth,
     0.04,
@@ -915,6 +876,15 @@ function createSeatingArea() {
   tabletop.castShadow = true;
   tabletop.receiveShadow = true;
   table.add(tabletop);
+  const tabletopEdge = new THREE.Mesh(
+    new THREE.TorusGeometry(1.12, 0.026, 8, 48),
+    tableEdgeMaterial
+  );
+  tabletopEdge.scale.x = 0.7;
+  tabletopEdge.position.set(seatingCenterX, tableY + 0.052, tableZ);
+  tabletopEdge.castShadow = true;
+  tabletopEdge.receiveShadow = true;
+  table.add(tabletopEdge);
   addFurnitureCollider(
     1.568,
     0.1,
@@ -924,36 +894,28 @@ function createSeatingArea() {
     tableZ
   );
 
-  for (const [spotX, spotZ, spotScale] of []) {
-    const spot = new THREE.Mesh(
-      new THREE.CircleGeometry(0.018 * spotScale, 10),
-      tableSpotMaterial
-    );
-    spot.rotation.x = -Math.PI / 2;
-    spot.position.set(
-      seatingCenterX + spotZ,
-      tableY + 0.056,
-      tableZ - spotX
-    );
-    spot.castShadow = true;
-    table.add(spot);
+  const tableLegHeight = 0.5;
+  const tableLegY = baseY + 0.25;
+  for (const xOffset of [-0.48, 0.48]) {
+    for (const zOffset of [-0.58, 0.58]) {
+      addPart(
+        table,
+        new THREE.CylinderGeometry(0.035, 0.05, tableLegHeight, 8),
+        barMaterial,
+        seatingCenterX + xOffset,
+        tableLegY,
+        tableZ + zOffset
+      );
+      addFurnitureCollider(
+        0.1,
+        tableLegHeight,
+        0.1,
+        seatingCenterX + xOffset,
+        tableLegY,
+        tableZ + zOffset
+      );
+    }
   }
-
-  const pedestal = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.15, 0.26, 0.58, 12),
-    barMaterial
-  );
-  pedestal.position.set(seatingCenterX, baseY + 0.3, tableZ);
-  pedestal.castShadow = true;
-  table.add(pedestal);
-  addFurnitureCollider(
-    0.52,
-    0.58,
-    0.52,
-    seatingCenterX,
-    baseY + 0.3,
-    tableZ
-  );
   scene.add(table);
 }
 const approachEndDropMaterial = new THREE.MeshStandardMaterial({
