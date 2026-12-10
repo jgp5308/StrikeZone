@@ -734,9 +734,11 @@ function createSeatingArea(offsetX = 0, collisionEnabled = true) {
     requestedSeatingFloorWidth,
     lanePairSpacing
   );
-  const seatingFloorDepth = seatZs[seatZs.length - 1] - seatZs[0] + 1.1;
+  const seatingFloorBackExtension = 3 * WORLD_UNITS_PER_FOOT;
+  const seatingFloorDepth =
+    seatZs[seatZs.length - 1] - seatZs[0] + 1.1 + seatingFloorBackExtension;
   const seatingFloorY = floor.position.y + 0.12;
-  const seatingFloorCenterZ = seatingCenterZ - 0.2;
+  const seatingFloorCenterZ = seatingCenterZ - 0.2 + seatingFloorBackExtension / 2;
   const seatingFloor = new THREE.Mesh(
     new THREE.BoxGeometry(seatingFloorWidth, 0.04, seatingFloorDepth),
     seatingFloorMaterial
