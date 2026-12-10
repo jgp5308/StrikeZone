@@ -1727,6 +1727,37 @@ function createRightGutterCap() {
     baseY,
     capCenterZ
   );
+  const attachmentWidth = 0.08;
+  const attachmentHeight = 0.05;
+  const attachmentDepth = 0.34;
+  const attachmentX = GUTTER_CAP_RIGHT_EDGE_X + attachmentWidth / 2;
+  addBox(
+    attachmentWidth,
+    attachmentHeight,
+    attachmentDepth,
+    returnPanelMaterial,
+    attachmentX,
+    deckY,
+    capCenterZ,
+    true
+  );
+  const attachmentBody = physicsWorld.createRigidBody(
+    RAPIER.RigidBodyDesc.fixed().setTranslation(
+      attachmentX,
+      deckY,
+      capCenterZ
+    )
+  );
+  physicsWorld.createCollider(
+    RAPIER.ColliderDesc.cuboid(
+      attachmentWidth / 2,
+      attachmentHeight / 2,
+      attachmentDepth / 2
+    )
+      .setFriction(0.65)
+      .setRestitution(0),
+    attachmentBody
+  );
   addBox(
     panelWidth,
     0.018,
