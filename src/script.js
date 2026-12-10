@@ -1619,9 +1619,18 @@ function createBallReturnSystem() {
   system.add(roundedFrame);
 
   const rackWidth = 0.82;
-  const addRackCollider = (width, height, depth, x, y, z) => {
+  const addRackCollider = (width, height, depth, x, y, z, rotationZ = 0) => {
     const body = physicsWorld.createRigidBody(
       RAPIER.RigidBodyDesc.fixed().setTranslation(x, y, z)
+    );
+    body.setRotation(
+      {
+        x: 0,
+        y: 0,
+        z: Math.sin(rotationZ / 2),
+        w: Math.cos(rotationZ / 2),
+      },
+      true
     );
     physicsWorld.createCollider(
       RAPIER.ColliderDesc.cuboid(width / 2, height / 2, depth / 2)
@@ -1632,14 +1641,19 @@ function createBallReturnSystem() {
   };
 
   // Invisible collision surfaces make the open rack physically functional.
-  addRackCollider(
-    rackWidth,
-    0.024,
-    railLength,
-    BALL_RETURN_CENTER_X,
-    railY + 0.012,
-    (railStartZ + railEndZ) / 2
-  );
+  const rackHalfWidth = rackWidth / 2;
+  const rackSlope = THREE.MathUtils.degToRad(4);
+  for (const side of [-1, 1]) {
+    addRackCollider(
+      rackHalfWidth,
+      0.024,
+      railLength,
+      BALL_RETURN_CENTER_X + side * rackHalfWidth / 2,
+      railY + 0.012,
+      (railStartZ + railEndZ) / 2,
+      side < 0 ? rackSlope : -rackSlope
+    );
+  }
   for (const railOffset of [-0.36, 0.36]) {
     addRackCollider(
       0.064,
@@ -2409,11 +2423,11 @@ function startBallReturnAnimation() {
   ballReturnAnimation = {
     elapsed: 0,
     delay: 1.5,
-    duration: 2.4,
     hold: 0,
     started: false,
     startZ: BALL_RETURN_OUTLET_Z,
     endZ: BALL_RETURN_RACK_Z,
+    side: Math.random() < 0.5 ? -1 : 1,
   };
   ballInReturnChannel = false;
   ballInGutter = false;
@@ -2423,7 +2437,11 @@ function startBallReturnAnimation() {
   ballPhysicsBody.setLinvel({ x: 0, y: 0, z: 0 }, true);
   ballPhysicsBody.setAngvel({ x: 0, y: 0, z: 0 }, true);
   ballPhysicsBody.setTranslation(
-    { x: BALL_RETURN_CENTER_X, y: BALL_RETURN_BALL_Y, z: BALL_RETURN_OUTLET_Z },
+    {
+      x: BALL_RETURN_CENTER_X + ballReturnAnimation.side * 0.045,
+      y: BALL_RETURN_BALL_Y,
+      z: BALL_RETURN_OUTLET_Z,
+    },
     true
   );
   ballPhysicsBody.setRotation({ x: 0, y: 0, z: 0, w: 1 }, true);
@@ -2440,26 +2458,19 @@ function updateBallReturnAnimation(deltaSeconds) {
     animation.started = true;
     ball.visible = true;
     ballPhysicsBody.setGravityScale(1, true);
-  }
-  const motionElapsed = animation.elapsed - animation.delay;
-  if (motionElapsed < animation.duration) {
-    const progress = THREE.MathUtils.clamp(motionElapsed / animation.duration, 0, 1);
-    const easedProgress = progress * progress * (3 - 2 * progress);
-    const z = THREE.MathUtils.lerp(animation.startZ, animation.endZ, easedProgress);
-    const rotation = -(
-      (z - animation.startZ) / BALL_RADIUS_WORLD
-    );
-    const quaternion = new THREE.Quaternion().setFromAxisAngle(
-      new THREE.Vector3(1, 0, 0),
-      rotation
-    );
-    ballPhysicsBody.setTranslation(
-      { x: BALL_RETURN_CENTER_X, y: BALL_RETURN_BALL_Y, z },
+    ballPhysicsBody.setLinvel(
+      { x: animation.side * 0.12, y: 0, z: 1.15 },
       true
     );
-    ballPhysicsBody.setRotation(quaternion, true);
-    if (progress < 1) return;
+    ballPhysicsBody.setAngvel(
+      { x: 1.15 / BALL_RADIUS_WORLD, y: 0, z: 0 },
+      true
+    );
   }
+  const translation = ballPhysicsBody.translation();
+  if (translation.z < animation.endZ - BALL_RADIUS_WORLD && animation.elapsed < 8) return;
+  ballPhysicsBody.setLinvel({ x: 0, y: 0, z: 0 }, true);
+  ballPhysicsBody.setAngvel({ x: 0, y: 0, z: 0 }, true);
 
   animation.hold += deltaSeconds;
   if (animation.hold < 0.35) return;
