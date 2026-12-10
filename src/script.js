@@ -551,6 +551,215 @@ function fillBetweenLaneApproaches() {
   }
 }
 
+function createSeatingArea() {
+  const platformTopY = floor.position.y + 0.14;
+  const seatingCenterX = SECOND_LANE_CENTER_X / 2;
+  const seatingCenterZ = APPROACH_END_Z + 2.15;
+  const seatingDepth = 3.8;
+  const seatingWidth = SECOND_LANE_CENTER_X + LANE_WIDTH + 0.65;
+
+  const carpetMaterial = new THREE.MeshStandardMaterial({
+    color: 0x171a1e,
+    roughness: 0.94,
+    metalness: 0,
+  });
+  const upholsteryMaterial = new THREE.MeshStandardMaterial({
+    color: 0x321c27,
+    roughness: 0.78,
+    metalness: 0.02,
+  });
+  const upholsteryEdgeMaterial = new THREE.MeshStandardMaterial({
+    color: 0x160f14,
+    roughness: 0.72,
+    metalness: 0.04,
+  });
+  const stitchingMaterial = new THREE.MeshStandardMaterial({
+    color: 0x70515b,
+    roughness: 0.62,
+    metalness: 0,
+  });
+  const tableMaterial = new THREE.MeshStandardMaterial({
+    color: 0x2d1c17,
+    roughness: 0.62,
+    metalness: 0.04,
+  });
+  const tableEdgeMaterial = new THREE.MeshStandardMaterial({
+    color: 0x120e0d,
+    roughness: 0.48,
+    metalness: 0.12,
+  });
+  const metalMaterial = new THREE.MeshStandardMaterial({
+    color: 0x252a2d,
+    roughness: 0.36,
+    metalness: 0.72,
+  });
+
+  const roundedBoxGeometry = (width, height, depth, radius) => {
+    const cornerRadius = Math.min(radius, width / 2 - 0.001, height / 2 - 0.001);
+    const shape = new THREE.Shape();
+    const left = -width / 2;
+    const right = width / 2;
+    const bottom = -height / 2;
+    const top = height / 2;
+    shape.moveTo(left + cornerRadius, bottom);
+    shape.lineTo(right - cornerRadius, bottom);
+    shape.quadraticCurveTo(right, bottom, right, bottom + cornerRadius);
+    shape.lineTo(right, top - cornerRadius);
+    shape.quadraticCurveTo(right, top, right - cornerRadius, top);
+    shape.lineTo(left + cornerRadius, top);
+    shape.quadraticCurveTo(left, top, left, top - cornerRadius);
+    shape.lineTo(left, bottom + cornerRadius);
+    shape.quadraticCurveTo(left, bottom, left + cornerRadius, bottom);
+    const geometry = new THREE.ExtrudeGeometry(shape, {
+      depth,
+      bevelEnabled: true,
+      bevelSegments: 3,
+      bevelSize: cornerRadius * 0.42,
+      bevelThickness: cornerRadius * 0.36,
+    });
+    geometry.translate(0, 0, -depth / 2);
+    return geometry;
+  };
+
+  const addPart = (group, geometry, material, x, y, z) => {
+    const part = new THREE.Mesh(geometry, material);
+    part.position.set(x, y, z);
+    part.castShadow = true;
+    part.receiveShadow = true;
+    group.add(part);
+    return part;
+  };
+
+  const platform = new THREE.Mesh(
+    new THREE.BoxGeometry(seatingWidth, 0.04, seatingDepth),
+    carpetMaterial
+  );
+  platform.position.set(seatingCenterX, floor.position.y + 0.12, seatingCenterZ);
+  platform.receiveShadow = true;
+  scene.add(platform);
+
+  const benchCenters = [0, SECOND_LANE_CENTER_X];
+  for (const benchX of benchCenters) {
+    const bench = new THREE.Group();
+    bench.name = "upholstered bowling bench";
+    const benchZ = seatingCenterZ + 0.42;
+    const benchWidth = 0.84;
+    const benchDepth = 1.85;
+    const seatY = platformTopY + 0.34;
+
+    addPart(
+      bench,
+      roundedBoxGeometry(benchWidth, 0.18, benchDepth, 0.08),
+      upholsteryMaterial,
+      benchX,
+      seatY,
+      benchZ
+    );
+    addPart(
+      bench,
+      roundedBoxGeometry(benchWidth + 0.025, 0.055, benchDepth + 0.025, 0.025),
+      upholsteryEdgeMaterial,
+      benchX,
+      seatY - 0.1,
+      benchZ
+    );
+
+    const backZ = benchZ + benchDepth / 2 - 0.1;
+    addPart(
+      bench,
+      roundedBoxGeometry(benchWidth, 0.72, 0.17, 0.08),
+      upholsteryMaterial,
+      benchX,
+      seatY + 0.43,
+      backZ
+    );
+    addPart(
+      bench,
+      roundedBoxGeometry(benchWidth + 0.025, 0.055, 0.2, 0.025),
+      upholsteryEdgeMaterial,
+      benchX,
+      seatY + 0.06,
+      backZ - 0.03
+    );
+
+    // Cushion separation and subtle stitched piping.
+    addPart(
+      bench,
+      new THREE.BoxGeometry(0.015, 0.012, benchDepth * 0.82),
+      stitchingMaterial,
+      benchX,
+      seatY + 0.095,
+      benchZ
+    );
+    for (const side of [-1, 1]) {
+      const armX = benchX + side * 0.48;
+      addPart(
+        bench,
+        roundedBoxGeometry(0.08, 0.08, 0.62, 0.03),
+        upholsteryMaterial,
+        armX,
+        seatY + 0.25,
+        benchZ + 0.2
+      );
+      addPart(
+        bench,
+        new THREE.BoxGeometry(0.055, 0.28, 0.055),
+        metalMaterial,
+        armX,
+        platformTopY + 0.16,
+        benchZ + 0.2
+      );
+    }
+    for (const zOffset of [-0.58, 0.58]) {
+      for (const xOffset of [-0.28, 0.28]) {
+        addPart(
+          bench,
+          new THREE.BoxGeometry(0.06, 0.26, 0.06),
+          metalMaterial,
+          benchX + xOffset,
+          platformTopY + 0.15,
+          benchZ + zOffset
+        );
+      }
+    }
+    bench.position.y = 0;
+    scene.add(bench);
+
+    const table = new THREE.Group();
+    table.name = "bowling seating table";
+    const tableZ = seatingCenterZ - 0.82;
+    addPart(
+      table,
+      roundedBoxGeometry(0.95, 0.1, 0.62, 0.05),
+      tableMaterial,
+      benchX,
+      platformTopY + 0.72,
+      tableZ
+    );
+    addPart(
+      table,
+      roundedBoxGeometry(1.0, 0.035, 0.67, 0.018),
+      tableEdgeMaterial,
+      benchX,
+      platformTopY + 0.665,
+      tableZ
+    );
+    for (const xOffset of [-0.34, 0.34]) {
+      for (const zOffset of [-0.2, 0.2]) {
+        addPart(
+          table,
+          new THREE.BoxGeometry(0.055, 0.62, 0.055),
+          metalMaterial,
+          benchX + xOffset,
+          platformTopY + 0.34,
+          tableZ + zOffset
+        );
+      }
+    }
+    scene.add(table);
+  }
+}
+
 const approachEndDropMaterial = new THREE.MeshStandardMaterial({
   color: 0x151719,
   roughness: 0.72,
@@ -1921,6 +2130,7 @@ addApproachEndDrop(
   SECOND_LANE_CENTER_X / 2,
   SECOND_LANE_CENTER_X + APPROACH_WIDTH_WORLD
 );
+createSeatingArea();
 addApproachDots(SECOND_LANE_CENTER_X);
 for (const section of LANE_DESIGN.brownSections) {
   addBrownSections(section.boards, section.startFeet, SECOND_LANE_CENTER_X);
