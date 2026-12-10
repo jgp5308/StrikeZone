@@ -555,7 +555,7 @@ function createSeatingArea() {
   const platformTopY = floor.position.y + 0.14;
   const seatingCenterX = SECOND_LANE_CENTER_X / 2;
   const seatingCenterZ = APPROACH_END_Z + 2.15;
-  const seatingDepth = 3.8;
+  const seatingDepth = 4.8;
   const seatingWidth = SECOND_LANE_CENTER_X + LANE_WIDTH + 0.65;
 
   const carpetMaterial = new THREE.MeshStandardMaterial({
@@ -564,17 +564,17 @@ function createSeatingArea() {
     metalness: 0,
   });
   const upholsteryMaterial = new THREE.MeshStandardMaterial({
-    color: 0x321c27,
-    roughness: 0.78,
+    color: 0x2c9da2,
+    roughness: 0.76,
     metalness: 0.02,
   });
   const upholsteryEdgeMaterial = new THREE.MeshStandardMaterial({
-    color: 0x160f14,
+    color: 0x17666b,
     roughness: 0.72,
     metalness: 0.04,
   });
   const stitchingMaterial = new THREE.MeshStandardMaterial({
-    color: 0x70515b,
+    color: 0x8dd5d5,
     roughness: 0.62,
     metalness: 0,
   });
@@ -638,120 +638,132 @@ function createSeatingArea() {
   platform.receiveShadow = true;
   scene.add(platform);
 
-  const benchCenters = [0, SECOND_LANE_CENTER_X];
-  for (const benchX of benchCenters) {
-    const bench = new THREE.Group();
-    bench.name = "upholstered bowling bench";
-    const benchZ = seatingCenterZ + 0.42;
-    const benchWidth = 0.84;
-    const benchDepth = 1.85;
-    const seatY = platformTopY + 0.34;
+  const sofaWidth = Math.min(seatingWidth * 0.72, 2.9);
+  const sofaDepth = 0.82;
+  const seatY = platformTopY + 0.35;
+
+  const createSectional = (centerZ, facing) => {
+    const sofa = new THREE.Group();
+    sofa.name = "bowling lounge sectional";
+    const backZ = centerZ - facing * (sofaDepth / 2 - 0.08);
+    const cushionDepth = sofaDepth - 0.12;
 
     addPart(
-      bench,
-      roundedBoxGeometry(benchWidth, 0.18, benchDepth, 0.08),
+      sofa,
+      roundedBoxGeometry(sofaWidth, 0.18, cushionDepth, 0.1),
       upholsteryMaterial,
-      benchX,
+      seatingCenterX,
       seatY,
-      benchZ
+      centerZ + facing * 0.04
     );
     addPart(
-      bench,
-      roundedBoxGeometry(benchWidth + 0.025, 0.055, benchDepth + 0.025, 0.025),
+      sofa,
+      roundedBoxGeometry(sofaWidth + 0.04, 0.08, sofaDepth + 0.04, 0.035),
       upholsteryEdgeMaterial,
-      benchX,
-      seatY - 0.1,
-      benchZ
+      seatingCenterX,
+      seatY - 0.11,
+      centerZ
     );
-
-    const backZ = benchZ + benchDepth / 2 - 0.1;
     addPart(
-      bench,
-      roundedBoxGeometry(benchWidth, 0.72, 0.17, 0.08),
+      sofa,
+      roundedBoxGeometry(sofaWidth, 0.74, 0.2, 0.1),
       upholsteryMaterial,
-      benchX,
+      seatingCenterX,
       seatY + 0.43,
       backZ
     );
     addPart(
-      bench,
-      roundedBoxGeometry(benchWidth + 0.025, 0.055, 0.2, 0.025),
+      sofa,
+      roundedBoxGeometry(sofaWidth + 0.04, 0.06, 0.23, 0.03),
       upholsteryEdgeMaterial,
-      benchX,
+      seatingCenterX,
       seatY + 0.06,
-      backZ - 0.03
+      backZ - facing * 0.03
     );
 
-    // Cushion separation and subtle stitched piping.
+    // Two wide cushions with a visible seam, matching the reference's lounge look.
     addPart(
-      bench,
-      new THREE.BoxGeometry(0.015, 0.012, benchDepth * 0.82),
+      sofa,
+      new THREE.BoxGeometry(0.018, 0.014, cushionDepth * 0.82),
       stitchingMaterial,
-      benchX,
+      seatingCenterX - sofaWidth * 0.16,
       seatY + 0.095,
-      benchZ
+      centerZ + facing * 0.04
     );
+    addPart(
+      sofa,
+      new THREE.BoxGeometry(0.018, 0.014, cushionDepth * 0.82),
+      stitchingMaterial,
+      seatingCenterX + sofaWidth * 0.16,
+      seatY + 0.095,
+      centerZ + facing * 0.04
+    );
+
     for (const side of [-1, 1]) {
-      const armX = benchX + side * 0.48;
+      const armX = seatingCenterX + side * (sofaWidth / 2 - 0.08);
       addPart(
-        bench,
-        roundedBoxGeometry(0.08, 0.08, 0.62, 0.03),
+        sofa,
+        roundedBoxGeometry(0.16, 0.47, sofaDepth + 0.08, 0.07),
         upholsteryMaterial,
         armX,
-        seatY + 0.25,
-        benchZ + 0.2
+        seatY + 0.2,
+        centerZ
       );
       addPart(
-        bench,
-        new THREE.BoxGeometry(0.055, 0.28, 0.055),
+        sofa,
+        new THREE.BoxGeometry(0.07, 0.27, 0.07),
         metalMaterial,
         armX,
-        platformTopY + 0.16,
-        benchZ + 0.2
+        platformTopY + 0.15,
+        centerZ
       );
     }
-    for (const zOffset of [-0.58, 0.58]) {
-      for (const xOffset of [-0.28, 0.28]) {
-        addPart(
-          bench,
-          new THREE.BoxGeometry(0.06, 0.26, 0.06),
-          metalMaterial,
-          benchX + xOffset,
-          platformTopY + 0.15,
-          benchZ + zOffset
-        );
-      }
+    for (const xOffset of [-sofaWidth * 0.32, sofaWidth * 0.32]) {
+      addPart(
+        sofa,
+        new THREE.BoxGeometry(0.07, 0.25, 0.07),
+        metalMaterial,
+        seatingCenterX + xOffset,
+        platformTopY + 0.14,
+        centerZ
+      );
     }
-    bench.position.y = 0;
-    scene.add(bench);
+    scene.add(sofa);
+  };
 
+  const sofaOffset = 1.35;
+  createSectional(seatingCenterZ - sofaOffset, 1);
+  createSectional(seatingCenterZ + sofaOffset, -1);
+
+  // Two low coffee tables leave a natural aisle between the facing sectionals.
+  for (const tableX of [seatingCenterX - 0.82, seatingCenterX + 0.82]) {
     const table = new THREE.Group();
-    table.name = "bowling seating table";
-    const tableZ = seatingCenterZ - 0.82;
+    table.name = "bowling lounge coffee table";
+    const tableZ = seatingCenterZ;
     addPart(
       table,
-      roundedBoxGeometry(0.95, 0.1, 0.62, 0.05),
+      roundedBoxGeometry(0.82, 0.1, 0.78, 0.06),
       tableMaterial,
-      benchX,
-      platformTopY + 0.72,
+      tableX,
+      platformTopY + 0.67,
       tableZ
     );
     addPart(
       table,
-      roundedBoxGeometry(1.0, 0.035, 0.67, 0.018),
+      roundedBoxGeometry(0.88, 0.035, 0.84, 0.02),
       tableEdgeMaterial,
-      benchX,
-      platformTopY + 0.665,
+      tableX,
+      platformTopY + 0.615,
       tableZ
     );
-    for (const xOffset of [-0.34, 0.34]) {
-      for (const zOffset of [-0.2, 0.2]) {
+    for (const xOffset of [-0.28, 0.28]) {
+      for (const zOffset of [-0.25, 0.25]) {
         addPart(
           table,
-          new THREE.BoxGeometry(0.055, 0.62, 0.055),
+          new THREE.BoxGeometry(0.055, 0.58, 0.055),
           metalMaterial,
-          benchX + xOffset,
-          platformTopY + 0.34,
+          tableX + xOffset,
+          platformTopY + 0.32,
           tableZ + zOffset
         );
       }
