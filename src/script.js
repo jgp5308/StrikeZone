@@ -2145,7 +2145,6 @@ addApproachEndDrop(
   SECOND_LANE_CENTER_X / 2,
   SECOND_LANE_CENTER_X + APPROACH_WIDTH_WORLD
 );
-createSeatingArea();
 addApproachDots(SECOND_LANE_CENTER_X);
 for (const section of LANE_DESIGN.brownSections) {
   addBrownSections(section.boards, section.startFeet, SECOND_LANE_CENTER_X);
