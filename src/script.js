@@ -1618,6 +1618,47 @@ function createBallReturnSystem() {
   roundedFrame.receiveShadow = true;
   system.add(roundedFrame);
 
+  const rackWidth = 0.82;
+  const addRackCollider = (width, height, depth, x, y, z) => {
+    const body = physicsWorld.createRigidBody(
+      RAPIER.RigidBodyDesc.fixed().setTranslation(x, y, z)
+    );
+    physicsWorld.createCollider(
+      RAPIER.ColliderDesc.cuboid(width / 2, height / 2, depth / 2)
+        .setFriction(BALL_FRICTION)
+        .setRestitution(0),
+      body
+    );
+  };
+
+  // Invisible collision surfaces make the open rack physically functional.
+  addRackCollider(
+    rackWidth,
+    0.024,
+    railLength,
+    BALL_RETURN_CENTER_X,
+    railY + 0.012,
+    (railStartZ + railEndZ) / 2
+  );
+  for (const railOffset of [-0.36, 0.36]) {
+    addRackCollider(
+      0.064,
+      0.064,
+      railLength,
+      BALL_RETURN_CENTER_X + railOffset,
+      railY,
+      (railStartZ + railEndZ) / 2
+    );
+  }
+  addRackCollider(
+    0.11,
+    middleFrameThickness,
+    railLength,
+    BALL_RETURN_CENTER_X,
+    railY + middleFrameThickness / 2,
+    (railStartZ + railEndZ) / 2
+  );
+
   const postTopY = railY - 0.08;
   const postHeight = postTopY - floorTopY;
   for (const supportZ of [railStartZ + 0.25, railEndZ - 0.2]) {
@@ -1641,7 +1682,7 @@ function createBallReturnSystem() {
 
   // Keep only the raised outside pieces; the solid surface beneath the rails
   // is intentionally open so the return reads as an exposed rail assembly.
-  const trayWidth = 0.82;
+  const trayWidth = rackWidth;
   const trayDepth = railLength;
   for (const side of [-1, 1]) {
     addBox(
@@ -2398,6 +2439,7 @@ function updateBallReturnAnimation(deltaSeconds) {
   if (!animation.started) {
     animation.started = true;
     ball.visible = true;
+    ballPhysicsBody.setGravityScale(1, true);
   }
   const motionElapsed = animation.elapsed - animation.delay;
   if (motionElapsed < animation.duration) {
