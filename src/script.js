@@ -870,7 +870,7 @@ function createSeatingArea() {
   tabletop.receiveShadow = true;
   table.add(tabletop);
   const turquoiseTableRing = new THREE.Mesh(
-    new THREE.TorusGeometry(1.12, 0.035, 8, 48),
+    new THREE.TorusGeometry(1.18, 0.065, 8, 48),
     turquoiseMaterial
   );
   turquoiseTableRing.rotation.x = Math.PI / 2;
