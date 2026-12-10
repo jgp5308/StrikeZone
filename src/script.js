@@ -2442,6 +2442,14 @@ function createVisualPinEnclosure(pairStartX) {
 
   createWall({
     x: pairCenterX,
+    z: pinWallZ,
+    width: WALL_THICKNESS,
+    depth: WALL_LENGTH,
+    physics: false,
+  });
+
+  createWall({
+    x: pairCenterX,
     z: WALL_START_Z,
     width: SECOND_LANE_CENTER_X - 2 * WALL_OUTER_EDGE_X - WALL_THICKNESS,
     depth: FRONT_WALL_DEPTH,
