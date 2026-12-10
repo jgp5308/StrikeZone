@@ -552,30 +552,26 @@ function fillBetweenLaneApproaches() {
 }
 
 function createSeatingArea() {
-  const platformTopY = floor.position.y + 0.14;
+  const baseY = floor.position.y + 0.14;
   const seatingCenterX = SECOND_LANE_CENTER_X / 2;
-  // Keep the lounge behind the approach, with the tables on the ball-rack side.
-  const seatingCenterZ = BALL_RETURN_RACK_Z + 1.55;
-  const seatingDepth = 4.8;
-  const seatingWidth = SECOND_LANE_CENTER_X + LANE_WIDTH + 0.65;
+  const seatingCenterZ = APPROACH_END_Z + 2.1;
+  const stationSpacing = Math.min(1.45, (SECOND_LANE_CENTER_X + LANE_WIDTH) / 4);
+  const stationXs = [-1, 0, 1].map(
+    (index) => seatingCenterX + index * stationSpacing
+  );
 
-  const carpetMaterial = new THREE.MeshStandardMaterial({
-    color: 0x171a1e,
-    roughness: 0.94,
-    metalness: 0,
-  });
   const upholsteryMaterial = new THREE.MeshStandardMaterial({
-    color: 0x2c9da2,
-    roughness: 0.76,
+    color: 0x321c27,
+    roughness: 0.8,
     metalness: 0.02,
   });
   const upholsteryEdgeMaterial = new THREE.MeshStandardMaterial({
-    color: 0x17666b,
-    roughness: 0.72,
+    color: 0x160f14,
+    roughness: 0.7,
     metalness: 0.04,
   });
   const stitchingMaterial = new THREE.MeshStandardMaterial({
-    color: 0x8dd5d5,
+    color: 0x745761,
     roughness: 0.62,
     metalness: 0,
   });
@@ -596,7 +592,11 @@ function createSeatingArea() {
   });
 
   const roundedBoxGeometry = (width, height, depth, radius) => {
-    const cornerRadius = Math.min(radius, width / 2 - 0.001, height / 2 - 0.001);
+    const cornerRadius = Math.min(
+      radius,
+      width / 2 - 0.001,
+      height / 2 - 0.001
+    );
     const shape = new THREE.Shape();
     const left = -width / 2;
     const right = width / 2;
@@ -631,135 +631,124 @@ function createSeatingArea() {
     return part;
   };
 
-  const curvedLoungeGeometry = (width, height, depth) => {
-    const radius = height / 2;
-    const geometry = new THREE.CapsuleGeometry(
-      radius,
-      Math.max(0.02, width - radius * 2),
-      4,
-      12
-    );
-    geometry.rotateZ(Math.PI / 2);
-    geometry.scale(1, 1, depth / (radius * 2));
-    return geometry;
-  };
+  for (const stationX of stationXs) {
+    const station = new THREE.Group();
+    station.name = "individual bowling seating station";
 
-  const platform = new THREE.Mesh(
-    new THREE.BoxGeometry(seatingWidth, 0.04, seatingDepth),
-    carpetMaterial
-  );
-  platform.position.set(seatingCenterX, floor.position.y + 0.12, seatingCenterZ);
-  platform.receiveShadow = true;
-  scene.add(platform);
-
-  const sofaWidth = Math.min(seatingWidth * 0.72, 2.9);
-  const sofaDepth = 0.82;
-  const seatY = platformTopY + 0.35;
-
-  const createSectional = (centerZ, facing) => {
-    const sofa = new THREE.Group();
-    sofa.name = "bowling lounge sectional";
-    const backZ = centerZ - facing * (sofaDepth / 2 - 0.08);
-    const cushionDepth = sofaDepth - 0.12;
+    const benchWidth = 1.05;
+    const benchDepth = 1.32;
+    const seatY = baseY + 0.31;
+    const benchZ = seatingCenterZ;
+    const backZ = benchZ + benchDepth / 2 - 0.11;
 
     addPart(
-      sofa,
-      curvedLoungeGeometry(sofaWidth, 0.2, cushionDepth),
+      station,
+      roundedBoxGeometry(benchWidth, 0.18, benchDepth - 0.08, 0.075),
       upholsteryMaterial,
-      seatingCenterX,
+      stationX,
       seatY,
-      centerZ + facing * 0.04
+      benchZ - 0.04
     );
     addPart(
-      sofa,
-      curvedLoungeGeometry(sofaWidth + 0.04, 0.09, sofaDepth + 0.04),
+      station,
+      roundedBoxGeometry(benchWidth + 0.03, 0.07, benchDepth + 0.03, 0.025),
       upholsteryEdgeMaterial,
-      seatingCenterX,
+      stationX,
       seatY - 0.11,
-      centerZ
+      benchZ
     );
+
     addPart(
-      sofa,
-      curvedLoungeGeometry(sofaWidth, 0.74, 0.2),
+      station,
+      roundedBoxGeometry(benchWidth, 0.7, 0.17, 0.07),
       upholsteryMaterial,
-      seatingCenterX,
-      seatY + 0.43,
+      stationX,
+      seatY + 0.42,
       backZ
     );
     addPart(
-      sofa,
-      curvedLoungeGeometry(sofaWidth + 0.04, 0.07, 0.23),
+      station,
+      roundedBoxGeometry(benchWidth + 0.03, 0.055, 0.2, 0.02),
       upholsteryEdgeMaterial,
-      seatingCenterX,
-      seatY + 0.06,
-      backZ - facing * 0.03
+      stationX,
+      seatY + 0.05,
+      backZ - 0.03
     );
 
-    // Two wide cushions with a visible seam, matching the reference's lounge look.
-    addPart(
-      sofa,
-      new THREE.BoxGeometry(0.018, 0.014, cushionDepth * 0.82),
-      stitchingMaterial,
-      seatingCenterX - sofaWidth * 0.16,
-      seatY + 0.095,
-      centerZ + facing * 0.04
-    );
-    addPart(
-      sofa,
-      new THREE.BoxGeometry(0.018, 0.014, cushionDepth * 0.82),
-      stitchingMaterial,
-      seatingCenterX + sofaWidth * 0.16,
-      seatY + 0.095,
-      centerZ + facing * 0.04
-    );
-
-    for (const xOffset of [-sofaWidth * 0.32, sofaWidth * 0.32]) {
+    // Three distinct cushion positions on each independent bench.
+    for (const cushionX of [-0.29, 0, 0.29]) {
       addPart(
-        sofa,
-        new THREE.BoxGeometry(0.07, 0.25, 0.07),
-        metalMaterial,
-        seatingCenterX + xOffset,
-        platformTopY + 0.14,
-        centerZ
+        station,
+        new THREE.BoxGeometry(0.014, 0.012, benchDepth * 0.74),
+        stitchingMaterial,
+        stationX + cushionX,
+        seatY + 0.095,
+        benchZ - 0.04
       );
     }
-    scene.add(sofa);
-  };
 
-  const sofaOffset = 1.05;
-  createSectional(seatingCenterZ - sofaOffset, 1);
-  createSectional(seatingCenterZ + sofaOffset, -1);
+    // Short end arms make each bench read as its own commercial seat.
+    for (const side of [-1, 1]) {
+      const armX = stationX + side * (benchWidth / 2 + 0.035);
+      addPart(
+        station,
+        roundedBoxGeometry(0.1, 0.24, 0.62, 0.035),
+        upholsteryMaterial,
+        armX,
+        seatY + 0.18,
+        benchZ + 0.18
+      );
+      addPart(
+        station,
+        new THREE.BoxGeometry(0.055, 0.27, 0.055),
+        metalMaterial,
+        armX,
+        baseY + 0.14,
+        benchZ + 0.18
+      );
+    }
 
-  // Tables are placed on the rack-facing side of the lounge, centered with it.
-  const tableLineZ = BALL_RETURN_RACK_Z + 0.45;
-  for (const tableX of [seatingCenterX - 0.82, seatingCenterX + 0.82]) {
+    for (const xOffset of [-0.32, 0.32]) {
+      for (const zOffset of [-0.45, 0.45]) {
+        addPart(
+          station,
+          new THREE.BoxGeometry(0.055, 0.25, 0.055),
+          metalMaterial,
+          stationX + xOffset,
+          baseY + 0.13,
+          benchZ + zOffset
+        );
+      }
+    }
+    scene.add(station);
+
     const table = new THREE.Group();
-    table.name = "bowling lounge coffee table";
-    const tableZ = tableLineZ;
+    table.name = "individual bowling seating table";
+    const tableZ = benchZ - benchDepth / 2 - 0.52;
     addPart(
       table,
-      roundedBoxGeometry(0.82, 0.1, 0.78, 0.06),
+      roundedBoxGeometry(0.78, 0.07, 0.58, 0.035),
       tableMaterial,
-      tableX,
-      platformTopY + 0.67,
+      stationX,
+      baseY + 0.68,
       tableZ
     );
     addPart(
       table,
-      roundedBoxGeometry(0.88, 0.035, 0.84, 0.02),
+      roundedBoxGeometry(0.84, 0.028, 0.64, 0.014),
       tableEdgeMaterial,
-      tableX,
-      platformTopY + 0.615,
+      stationX,
+      baseY + 0.635,
       tableZ
     );
     for (const xOffset of [-0.28, 0.28]) {
-      for (const zOffset of [-0.25, 0.25]) {
+      for (const zOffset of [-0.19, 0.19]) {
         addPart(
           table,
-          new THREE.BoxGeometry(0.055, 0.58, 0.055),
+          new THREE.BoxGeometry(0.045, 0.58, 0.045),
           metalMaterial,
-          tableX + xOffset,
-          platformTopY + 0.32,
+          stationX + xOffset,
+          baseY + 0.31,
           tableZ + zOffset
         );
       }
@@ -767,7 +756,6 @@ function createSeatingArea() {
     scene.add(table);
   }
 }
-
 const approachEndDropMaterial = new THREE.MeshStandardMaterial({
   color: 0x151719,
   roughness: 0.72,
@@ -2138,6 +2126,7 @@ addApproachEndDrop(
   SECOND_LANE_CENTER_X / 2,
   SECOND_LANE_CENTER_X + APPROACH_WIDTH_WORLD
 );
+createSeatingArea();
 addApproachDots(SECOND_LANE_CENTER_X);
 for (const section of LANE_DESIGN.brownSections) {
   addBrownSections(section.boards, section.startFeet, SECOND_LANE_CENTER_X);
