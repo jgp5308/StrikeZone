@@ -888,6 +888,18 @@ function createSeatingArea() {
   turquoiseTableBand.castShadow = true;
   turquoiseTableBand.receiveShadow = true;
   table.add(turquoiseTableBand);
+  for (const edgeY of [tableY - 0.05, tableY + 0.05]) {
+    const roundedTableEdge = new THREE.Mesh(
+      new THREE.TorusGeometry(1.22, 0.018, 6, 64),
+      turquoiseMaterial
+    );
+    roundedTableEdge.rotation.x = Math.PI / 2;
+    roundedTableEdge.scale.x = 0.7;
+    roundedTableEdge.position.set(seatingCenterX, edgeY, tableZ);
+    roundedTableEdge.castShadow = true;
+    roundedTableEdge.receiveShadow = true;
+    table.add(roundedTableEdge);
+  }
   addFurnitureCollider(
     1.568,
     0.1,
