@@ -1264,7 +1264,7 @@ function createLaneNumber(laneIndex, centerX = 0) {
   if (laneIndex === 0 || laneIndex === 2) {
     const originalBackdropWidth =
       SECOND_LANE_CENTER_X + WALL_OUTER_EDGE_X * 2 + WALL_THICKNESS;
-    const backdropSeamGap = laneIndex === 2 ? 0.08 : 0;
+    const backdropSeamGap = laneIndex === 2 ? 0.2 : 0;
     const backdropWidth = originalBackdropWidth - backdropSeamGap;
     const backdropStartX =
       centerX - WALL_OUTER_EDGE_X - WALL_THICKNESS / 2 + backdropSeamGap;
