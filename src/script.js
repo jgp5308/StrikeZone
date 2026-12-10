@@ -296,7 +296,7 @@ function addApproachDots(centerX = 0) {
       dot.position.set(
         centerX + approachBoardCenter(boardNumber),
         0.112,
-        LANE_FRONT_Z + distanceFeet * WORLD_UNITS_PER_FOOT
+        LANE_FRONT_Z + (distanceFeet - 1) * WORLD_UNITS_PER_FOOT
       );
       dot.receiveShadow = true;
       scene.add(dot);
