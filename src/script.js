@@ -639,14 +639,14 @@ function createSeatingArea() {
     station.name = `individual bowling seating station ${stationIndex + 1}`;
 
     const benchWidth = 1.08;
-    const benchDepth = 0.94;
+    const benchDepth = 0.82;
     const seatY = baseY + 0.28;
     const benchZ = seatingCenterZ;
     const backZ = benchZ + benchDepth / 2 - 0.11;
 
     addPart(
       station,
-      roundedBoxGeometry(benchWidth, 0.16, benchDepth - 0.1, 0.06),
+      roundedBoxGeometry(benchWidth, 0.16, benchDepth - 0.1, 0.075),
       upholsteryMaterial,
       stationX,
       seatY,
@@ -654,7 +654,7 @@ function createSeatingArea() {
     );
     addPart(
       station,
-      roundedBoxGeometry(benchWidth + 0.025, 0.06, benchDepth + 0.025, 0.02),
+      roundedBoxGeometry(benchWidth + 0.025, 0.06, benchDepth + 0.025, 0.025),
       upholsteryEdgeMaterial,
       stationX,
       seatY - 0.11,
@@ -663,7 +663,7 @@ function createSeatingArea() {
 
     addPart(
       station,
-      roundedBoxGeometry(benchWidth, 0.46, 0.12, 0.05),
+      roundedBoxGeometry(benchWidth, 0.44, 0.13, 0.06),
       upholsteryMaterial,
       stationX,
       seatY + 0.31,
@@ -671,7 +671,7 @@ function createSeatingArea() {
     );
     addPart(
       station,
-      roundedBoxGeometry(benchWidth + 0.025, 0.04, 0.15, 0.015),
+      roundedBoxGeometry(benchWidth + 0.025, 0.035, 0.16, 0.018),
       upholsteryEdgeMaterial,
       stationX,
       seatY + 0.02,
@@ -682,7 +682,7 @@ function createSeatingArea() {
     for (const cushionX of [-0.32, 0.32]) {
       addPart(
         station,
-        roundedBoxGeometry(0.57, 0.13, benchDepth * 0.76, 0.045),
+        roundedBoxGeometry(0.52, 0.15, benchDepth * 0.76, 0.055),
         upholsteryMaterial,
         stationX + cushionX,
         seatY + 0.085,
@@ -691,11 +691,19 @@ function createSeatingArea() {
     }
     addPart(
       station,
-      new THREE.BoxGeometry(0.014, 0.012, benchDepth * 0.7),
+      new THREE.BoxGeometry(0.014, 0.012, benchDepth * 0.68),
       stitchingMaterial,
       stationX,
       seatY + 0.16,
       benchZ - 0.04
+    );
+    addPart(
+      station,
+      new THREE.BoxGeometry(benchWidth * 0.78, 0.012, 0.01),
+      stitchingMaterial,
+      stationX,
+      seatY + 0.26,
+      backZ - 0.07
     );
 
     // Small commercial-style end caps instead of bulky armchair arms.
@@ -711,7 +719,7 @@ function createSeatingArea() {
       );
       addPart(
         station,
-        new THREE.BoxGeometry(0.035, 0.16, 0.035),
+        new THREE.CylinderGeometry(0.018, 0.028, 0.16, 8),
         metalMaterial,
         armX,
         baseY + 0.1,
@@ -723,7 +731,7 @@ function createSeatingArea() {
       for (const zOffset of [-0.3, 0.3]) {
         addPart(
           station,
-          new THREE.BoxGeometry(0.045, 0.2, 0.045),
+          new THREE.CylinderGeometry(0.022, 0.034, 0.22, 8),
           metalMaterial,
           stationX + xOffset,
           baseY + 0.1,
@@ -738,28 +746,28 @@ function createSeatingArea() {
     const tableZ = benchZ - benchDepth / 2 - 0.38;
     addPart(
       table,
-      roundedBoxGeometry(0.62, 0.045, 0.44, 0.022),
+      roundedBoxGeometry(0.62, 0.035, 0.44, 0.022),
       tableMaterial,
       stationX,
-      baseY + 0.53,
+      baseY + 0.52,
       tableZ
     );
     addPart(
       table,
-      roundedBoxGeometry(0.67, 0.018, 0.49, 0.009),
+      roundedBoxGeometry(0.67, 0.014, 0.49, 0.009),
       tableEdgeMaterial,
       stationX,
-      baseY + 0.5,
+      baseY + 0.49,
       tableZ
     );
     for (const xOffset of [-0.22, 0.22]) {
       for (const zOffset of [-0.14, 0.14]) {
         addPart(
           table,
-          new THREE.BoxGeometry(0.03, 0.44, 0.03),
+          new THREE.CylinderGeometry(0.018, 0.026, 0.44, 8),
           metalMaterial,
           stationX + xOffset,
-          baseY + 0.24,
+          baseY + 0.23,
           tableZ + zOffset
         );
       }
