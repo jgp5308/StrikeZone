@@ -1548,7 +1548,10 @@ function createBallReturnSystem() {
   const trayCenterZ = (railStartZ + railEndZ) / 2;
   // Set the rail tops just beneath the bottom edge of the ball outlet.
   const railY = outletY - 0.24;
-  const outerRailOffset = 0.42;
+  const outerRailGuardWidth = 0.08;
+  const ballOneInchWorld = (1 / 12) * WORLD_UNITS_PER_FOOT;
+  const outerRailClearGap = BALL_DIAMETER_WORLD - ballOneInchWorld;
+  const outerRailOffset = (outerRailClearGap + outerRailGuardWidth) / 2;
   // Keep the outside rails as the ball channel. The middle pair is replaced
   // by one connected rounded rectangle below.
   for (const railOffset of [-outerRailOffset, outerRailOffset]) {
@@ -1619,7 +1622,7 @@ function createBallReturnSystem() {
   roundedFrame.receiveShadow = true;
   system.add(roundedFrame);
 
-  const rackWidth = 0.94;
+  const rackWidth = outerRailOffset * 2 + outerRailGuardWidth;
   const addRackCollider = (width, height, depth, x, y, z, rotationZ = 0) => {
     const body = physicsWorld.createRigidBody(
       RAPIER.RigidBodyDesc.fixed().setTranslation(x, y, z)
@@ -1665,7 +1668,7 @@ function createBallReturnSystem() {
       (railStartZ + railEndZ) / 2
     );
     addRackCollider(
-      0.08,
+      outerRailGuardWidth,
       0.24,
       railLength,
       BALL_RETURN_CENTER_X + railOffset,
