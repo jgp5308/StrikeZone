@@ -873,6 +873,7 @@ function createSeatingArea() {
     new THREE.TorusGeometry(1.12, 0.035, 8, 48),
     turquoiseMaterial
   );
+  turquoiseTableRing.rotation.x = Math.PI / 2;
   turquoiseTableRing.scale.x = 0.7;
   turquoiseTableRing.position.set(seatingCenterX, tableY + 0.056, tableZ);
   turquoiseTableRing.castShadow = true;
