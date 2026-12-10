@@ -641,12 +641,9 @@ function createSeatingArea() {
       (seatXs.indexOf(seatX) + 1);
     // Put each backrest on the outside edge so both rows face the table.
     const facesPositiveZ = rowIndex === 1;
-    const inwardAngle = THREE.MathUtils.clamp(
-      (seatingCenterX - seatX) * 0.12,
-      -0.18,
-      0.18
-    );
-    seat.rotation.y = facesPositiveZ ? inwardAngle : -inwardAngle;
+    // Mesh parts use scene coordinates, so keep the group unrotated and
+    // preserve exact alignment with the curved under-seat supports.
+    seat.rotation.y = 0;
 
     addPart(
       seat,
