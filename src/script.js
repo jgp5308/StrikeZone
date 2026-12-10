@@ -655,9 +655,12 @@ function createSeatingArea() {
       return geometry;
     };
     seat.rotation.y = 0;
+    const chairShell = new THREE.Group();
+    chairShell.name = "connected turquoise and white chair shell";
+    seat.add(chairShell);
 
     addPart(
-      seat,
+      chairShell,
       rotateChairGeometry(roundedBoxGeometry(0.62, 0.075, 0.66, 0.05)),
       whiteOutlineMaterial,
       seatX,
@@ -665,8 +668,8 @@ function createSeatingArea() {
       seatZ
     );
     addPart(
-      seat,
-      rotateChairGeometry(roundedBoxGeometry(0.54, 0.1, 0.57, 0.06)),
+      chairShell,
+      rotateChairGeometry(roundedBoxGeometry(0.58, 0.11, 0.61, 0.065)),
       turquoiseMaterial,
       seatX,
       baseY + 0.405,
@@ -674,7 +677,7 @@ function createSeatingArea() {
     );
 
     addPart(
-      seat,
+      chairShell,
       rotateChairGeometry(roundedBoxGeometry(0.62, 0.62, 0.1, 0.05)),
       whiteOutlineMaterial,
       backrestX,
@@ -682,8 +685,8 @@ function createSeatingArea() {
       seatZ
     );
     addPart(
-      seat,
-      rotateChairGeometry(roundedBoxGeometry(0.54, 0.54, 0.11, 0.055)),
+      chairShell,
+      rotateChairGeometry(roundedBoxGeometry(0.58, 0.57, 0.115, 0.06)),
       turquoiseMaterial,
       backrestX,
       baseY + 0.67,
