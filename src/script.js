@@ -2441,8 +2441,33 @@ function createVisualLanePair(pairStartX, firstLaneIndex) {
   }
 }
 
+function connectAdjacentGutters(leftLaneCenterX, rightLaneCenterX) {
+  const connectionStartX =
+    leftLaneCenterX + LANE_WIDTH / 2 + GUTTER_WIDTH_WORLD;
+  const connectionEndX = rightLaneCenterX - LANE_WIDTH / 2;
+  const connectionWidth = connectionEndX - connectionStartX;
+  if (connectionWidth <= 0) return;
+
+  const gutterConnection = new THREE.Mesh(
+    new THREE.BoxGeometry(
+      connectionWidth,
+      0.04,
+      LANE_SURFACE_LENGTH_WORLD
+    ),
+    gutterMaterial
+  );
+  gutterConnection.position.set(
+    (connectionStartX + connectionEndX) / 2,
+    LANE_SURFACE_Y - 0.04,
+    lane.position.z
+  );
+  gutterConnection.receiveShadow = true;
+  scene.add(gutterConnection);
+}
+
 // Add a second visual lane pair to the right of the current lane pair.
 createVisualLanePair(SECOND_LANE_CENTER_X * 2, 2);
+connectAdjacentGutters(SECOND_LANE_CENTER_X, SECOND_LANE_CENTER_X * 2);
 createRightGutterCap();
 createBallReturnSystem();
 createFoulLineSensorHousing();
