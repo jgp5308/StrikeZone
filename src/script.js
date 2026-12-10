@@ -1263,7 +1263,7 @@ function createLaneNumber(laneIndex, centerX = 0) {
   if (laneIndex === 0) {
     const originalBackdropWidth =
       SECOND_LANE_CENTER_X + WALL_OUTER_EDGE_X * 2 + WALL_THICKNESS;
-    const backdropWidth = originalBackdropWidth * 2;
+    const backdropWidth = originalBackdropWidth;
     const backdropStartX = -WALL_OUTER_EDGE_X - WALL_THICKNESS / 2;
     const backdropHeight = backdropWidth * (768 / 1365);
     const backdropBottomY = overheadRectangle.position.y + 0.1;
