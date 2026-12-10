@@ -1261,10 +1261,10 @@ let backdropPanelMaterial = null;
 
 function createLaneNumber(laneIndex, centerX = 0) {
   const signX = centerX - WALL_OUTER_EDGE_X + 0.25;
-  if (laneIndex === 0 || laneIndex === 2) {
+  if (laneIndex % 2 === 0) {
     const originalBackdropWidth =
       SECOND_LANE_CENTER_X + WALL_OUTER_EDGE_X * 2 + WALL_THICKNESS;
-    const backdropSeamGap = laneIndex === 2 ? 0.32 : 0;
+    const backdropSeamGap = laneIndex === 0 ? 0 : 0.32;
     const backdropWidth = originalBackdropWidth - backdropSeamGap;
     const backdropStartX =
       centerX - WALL_OUTER_EDGE_X - WALL_THICKNESS / 2 + backdropSeamGap;
@@ -2494,6 +2494,11 @@ const visualLanePairGap =
   SECOND_LANE_CENTER_X - LANE_WIDTH - GUTTER_WIDTH_WORLD;
 const visualLanePairStartX =
   SECOND_LANE_CENTER_X * 2 - visualLanePairGap + GUTTER_WIDTH_WORLD;
+const visualLanePairStarts = [
+  visualLanePairStartX,
+  visualLanePairStartX * 2,
+  visualLanePairStartX * 3,
+];
 createVisualLanePair(visualLanePairStartX, 2);
 createVisualPinEnclosure(visualLanePairStartX);
 fillBetweenLaneApproaches(visualLanePairStartX);
@@ -2516,6 +2521,34 @@ createBallReturnSystem();
 createSeatingArea(visualLanePairStartX);
 createRightGutterCap(visualLanePairStartX);
 createBallReturnSystem(visualLanePairStartX);
+
+// Add two more visual lane pairs using the same spacing and fixtures as the
+// existing pair. These lanes are display-only; gameplay remains on lanes 1-2.
+for (let pairIndex = 1; pairIndex < visualLanePairStarts.length; pairIndex += 1) {
+  const pairStartX = visualLanePairStarts[pairIndex];
+  const firstLaneIndex = pairIndex * 2 + 2;
+  createVisualLanePair(pairStartX, firstLaneIndex);
+  createVisualPinEnclosure(pairStartX);
+  fillBetweenLaneApproaches(pairStartX);
+  addApproachEndDrop(
+    pairStartX + SECOND_LANE_CENTER_X / 2,
+    SECOND_LANE_CENTER_X + APPROACH_WIDTH_WORLD
+  );
+  addApproachDots(pairStartX);
+  addApproachDots(pairStartX + SECOND_LANE_CENTER_X);
+  for (const section of LANE_DESIGN.brownSections) {
+    addBrownSections(section.boards, section.startFeet, pairStartX);
+    addBrownSections(
+      section.boards,
+      section.startFeet,
+      pairStartX + SECOND_LANE_CENTER_X
+    );
+  }
+  createSeatingArea(pairStartX);
+  createRightGutterCap(pairStartX);
+  createBallReturnSystem(pairStartX);
+}
+
 createFoulLineSensorHousing();
 
 const pins = [];
@@ -2648,14 +2681,16 @@ for (const pin of pins) {
   scene.add(adjacentPin);
 }
 
-// The added lane pair is visual-only, matching the existing adjacent lane.
-// Duplicate its pin formation onto both lanes without changing gameplay
+// The added lane pairs are visual-only, matching the existing adjacent lane.
+// Duplicate their pin formations onto both lanes without changing gameplay
 // physics, which remain owned by the original playable pair.
-for (const laneOffset of [visualLanePairStartX, visualLanePairStartX + SECOND_LANE_CENTER_X]) {
-  for (const pin of pins) {
-    const pairPin = pin.group.clone();
-    pairPin.position.x += laneOffset;
-    scene.add(pairPin);
+for (const pairStartX of visualLanePairStarts) {
+  for (const laneOffset of [pairStartX, pairStartX + SECOND_LANE_CENTER_X]) {
+    for (const pin of pins) {
+      const pairPin = pin.group.clone();
+      pairPin.position.x += laneOffset;
+      scene.add(pairPin);
+    }
   }
 }
 
