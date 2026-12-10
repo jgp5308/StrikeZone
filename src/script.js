@@ -2367,8 +2367,10 @@ function resetBallForNextShot() {
 function startBallReturnAnimation() {
   ballReturnAnimation = {
     elapsed: 0,
+    delay: 1.5,
     duration: 2.4,
     hold: 0,
+    started: false,
     startZ: BALL_RETURN_OUTLET_Z,
     endZ: BALL_RETURN_RACK_Z,
   };
@@ -2384,15 +2386,22 @@ function startBallReturnAnimation() {
     true
   );
   ballPhysicsBody.setRotation({ x: 0, y: 0, z: 0, w: 1 }, true);
+  ball.visible = false;
   setRollStatus("Ball returning…");
 }
 
 function updateBallReturnAnimation(deltaSeconds) {
   if (!ballReturnAnimation) return;
   const animation = ballReturnAnimation;
-  if (animation.elapsed < animation.duration) {
-    animation.elapsed += deltaSeconds;
-    const progress = THREE.MathUtils.clamp(animation.elapsed / animation.duration, 0, 1);
+  animation.elapsed += deltaSeconds;
+  if (animation.elapsed < animation.delay) return;
+  if (!animation.started) {
+    animation.started = true;
+    ball.visible = true;
+  }
+  const motionElapsed = animation.elapsed - animation.delay;
+  if (motionElapsed < animation.duration) {
+    const progress = THREE.MathUtils.clamp(motionElapsed / animation.duration, 0, 1);
     const easedProgress = progress * progress * (3 - 2 * progress);
     const z = THREE.MathUtils.lerp(animation.startZ, animation.endZ, easedProgress);
     const rotation = -(
@@ -2413,9 +2422,8 @@ function updateBallReturnAnimation(deltaSeconds) {
   animation.hold += deltaSeconds;
   if (animation.hold < 0.35) return;
   ballReturnAnimation = null;
-  resetBallForNextShot();
   syncPhysicsToScene();
-  setRollStatus("Shot 2 ready");
+  setRollStatus("Ball ready on rack • Click to select");
 }
 
 function startPinResetAnimation(cameraOnPins) {
