@@ -112,6 +112,37 @@ const PIN_CAMERA_DISTANCE = 4.5;
 const PIN_CAMERA_HEIGHT = 1.05;
 const followCameraDirection = new THREE.Vector3();
 const followCameraTarget = new THREE.Vector3();
+const playerCollisionBoxes = [];
+
+function addPlayerCollisionBox(width, depth, centerX, centerZ, padding = 0.2) {
+  playerCollisionBoxes.push({
+    centerX,
+    centerZ,
+    halfWidth: width / 2 + padding,
+    halfDepth: depth / 2 + padding,
+  });
+}
+
+function resolvePlayerCollisions() {
+  for (let iteration = 0; iteration < 3; iteration += 1) {
+    let wasPushed = false;
+    for (const box of playerCollisionBoxes) {
+      const deltaX = camera.position.x - box.centerX;
+      const deltaZ = camera.position.z - box.centerZ;
+      const overlapX = box.halfWidth - Math.abs(deltaX);
+      const overlapZ = box.halfDepth - Math.abs(deltaZ);
+      if (overlapX <= 0 || overlapZ <= 0) continue;
+
+      if (overlapX < overlapZ) {
+        camera.position.x += (deltaX < 0 ? -1 : 1) * overlapX;
+      } else {
+        camera.position.z += (deltaZ < 0 ? -1 : 1) * overlapZ;
+      }
+      wasPushed = true;
+    }
+    if (!wasPushed) break;
+  }
+}
 
 const lane = new THREE.Mesh(
   new THREE.BoxGeometry(LANE_WIDTH, 0.2, LANE_SURFACE_LENGTH_WORLD),
@@ -660,9 +691,20 @@ function createSeatingArea(offsetX = 0, collisionEnabled = true) {
     x,
     y,
     z,
-    rotationY = 0
+    rotationY = 0,
+    blocksPlayer = true
   ) => {
     if (!collisionEnabled) return;
+    if (blocksPlayer) {
+      const cosRotation = Math.abs(Math.cos(rotationY));
+      const sinRotation = Math.abs(Math.sin(rotationY));
+      addPlayerCollisionBox(
+        width * cosRotation + depth * sinRotation,
+        width * sinRotation + depth * cosRotation,
+        x,
+        z
+      );
+    }
     const body = physicsWorld.createRigidBody(
       RAPIER.RigidBodyDesc.fixed().setTranslation(x, y, z)
     );
@@ -704,7 +746,9 @@ function createSeatingArea(offsetX = 0, collisionEnabled = true) {
     seatingFloorDepth,
     seatingCenterX,
     seatingFloorY,
-    seatingFloorCenterZ
+    seatingFloorCenterZ,
+    0,
+    false
   );
 
   const createSeat = (rowIndex, seatIndex, seatX, seatZ) => {
@@ -862,7 +906,9 @@ function createSeatingArea(offsetX = 0, collisionEnabled = true) {
       3.55,
       rowX,
       baseY + 0.2 + chairLift,
-      seatingCenterZ
+      seatingCenterZ,
+      0,
+      false
     );
     scene.add(rowBar);
   }
@@ -918,7 +964,9 @@ function createSeatingArea(offsetX = 0, collisionEnabled = true) {
     2.24,
     seatingCenterX,
     tableY,
-    tableZ
+    tableZ,
+    0,
+    true
   );
 
   const tableLegHeight = 0.5;
@@ -2242,6 +2290,8 @@ function createBallReturnSystem(offsetX = 0, collisionEnabled = true) {
   // is intentionally open so the return reads as an exposed rail assembly.
   const trayWidth = rackWidth;
   const trayDepth = railLength;
+  addPlayerCollisionBox(housingWidth, housingDepth, BALL_RETURN_CENTER_X + offsetX, housingZ);
+  addPlayerCollisionBox(trayWidth, trayDepth, BALL_RETURN_CENTER_X + offsetX, trayCenterZ);
   for (const side of [-1, 1]) {
     addBox(
       roundedBox(outerRailGuardWidth, 0.13, trayDepth, 0.018),
@@ -3726,6 +3776,8 @@ function updateMovement(deltaSeconds) {
     movement.normalize().multiplyScalar(speed * deltaSeconds);
     camera.position.add(movement);
   }
+
+  resolvePlayerCollisions();
 
   camera.position.x = THREE.MathUtils.clamp(
     camera.position.x,
