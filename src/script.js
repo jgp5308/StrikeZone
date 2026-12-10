@@ -61,6 +61,7 @@ const APPROACH_WIDTH_WORLD = LANE_WIDTH + 2 * APPROACH_GUTTER_WIDTH_WORLD;
 const APPROACH_BOARD_WIDTH = BOARD_WIDTH;
 const APPROACH_START_Z = LANE_FRONT_Z + FOUL_LINE_DEPTH_WORLD / 2;
 const APPROACH_CENTER_Z = APPROACH_START_Z + APPROACH_LENGTH_WORLD / 2;
+const APPROACH_END_Z = APPROACH_START_Z + APPROACH_LENGTH_WORLD;
 const PLAYER_VIEW_HEIGHT_FEET = 4;
 const PLAYER_HEIGHT_WORLD = PLAYER_VIEW_HEIGHT_FEET * WORLD_UNITS_PER_FOOT;
 camera.position.y = PLAYER_HEIGHT_WORLD;
@@ -548,6 +549,28 @@ function fillBetweenLaneApproaches() {
     );
     scene.add(boardLine);
   }
+}
+
+const approachEndDropMaterial = new THREE.MeshStandardMaterial({
+  color: 0x151719,
+  roughness: 0.72,
+  metalness: 0.08,
+});
+
+function addApproachEndDrop(centerX = 0) {
+  const dropHeight = (2 / 12) * WORLD_UNITS_PER_FOOT;
+  const drop = new THREE.Mesh(
+    new THREE.BoxGeometry(APPROACH_WIDTH_WORLD, dropHeight, 0.04),
+    approachEndDropMaterial
+  );
+  drop.position.set(
+    centerX,
+    LANE_SURFACE_Y - dropHeight / 2,
+    APPROACH_END_Z + 0.02
+  );
+  drop.castShadow = true;
+  drop.receiveShadow = true;
+  scene.add(drop);
 }
 
 function boardCenter(boardNumber) {
@@ -1880,6 +1903,8 @@ createGutterApproachRamp(-1);
 createGutterApproachRamp(1);
 createAdjacentLaneVisual(SECOND_LANE_CENTER_X);
 fillBetweenLaneApproaches();
+addApproachEndDrop();
+addApproachEndDrop(SECOND_LANE_CENTER_X);
 addApproachDots(SECOND_LANE_CENTER_X);
 for (const section of LANE_DESIGN.brownSections) {
   addBrownSections(section.boards, section.startFeet, SECOND_LANE_CENTER_X);
