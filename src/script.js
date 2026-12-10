@@ -760,7 +760,8 @@ function createSeatingArea() {
 
   const table = new THREE.Group();
   table.name = "oval center bowling table";
-  const tableY = baseY + 0.56;
+  const tableLift = 0.08;
+  const tableY = baseY + 0.56 + tableLift;
   const tableZ = seatingCenterZ;
   const tabletop = new THREE.Mesh(
     new THREE.CylinderGeometry(1.12, 1.12, 0.1, 32),
@@ -791,7 +792,7 @@ function createSeatingArea() {
     new THREE.CylinderGeometry(0.15, 0.26, 0.58, 12),
     barMaterial
   );
-  pedestal.position.set(seatingCenterX, baseY + 0.32, tableZ);
+  pedestal.position.set(seatingCenterX, baseY + 0.32 + tableLift, tableZ);
   pedestal.castShadow = true;
   table.add(pedestal);
   scene.add(table);
