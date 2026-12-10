@@ -3016,8 +3016,26 @@ const BALL_RETURN_RAIL_Y =
   floor.position.y + 0.1 + 1.5 * WORLD_UNITS_PER_FOOT + 0.14 - 0.24;
 const BALL_RETURN_RAIL_SURFACE_Y = BALL_RETURN_RAIL_Y + 0.032;
 const BALL_RETURN_BALL_Y = BALL_RETURN_RAIL_SURFACE_Y + BALL_RADIUS_WORLD - 0.15;
+
+function placeBallOnRack() {
+  const rackPosition = {
+    x: BALL_RETURN_CENTER_X,
+    y: BALL_RETURN_BALL_Y,
+    z: BALL_RETURN_RACK_Z,
+  };
+  ball.visible = true;
+  ball.position.set(rackPosition.x, rackPosition.y, rackPosition.z);
+  ballPhysicsBody.setTranslation(rackPosition, true);
+  ballPhysicsBody.setRotation({ x: 0, y: 0, z: 0, w: 1 }, true);
+  ballPhysicsBody.setLinvel({ x: 0, y: 0, z: 0 }, true);
+  ballPhysicsBody.setAngvel({ x: 0, y: 0, z: 0 }, true);
+  ballPhysicsBody.setGravityScale(0, true);
+}
+
+placeBallOnRack();
 syncPhysicsToScene();
 updateShotLights();
+setRollStatus("Ball ready on rack • Click to select");
 
 function setRollStatus(message) {
   rollStatus.textContent = message;
@@ -3044,7 +3062,13 @@ function standingPinCount() {
 }
 
 function throwBall() {
-  if (ballInPlay || resetTimer > 0 || pinResetAnimation || ballReturnAnimation) return;
+  if (
+    !isBallView ||
+    ballInPlay ||
+    resetTimer > 0 ||
+    pinResetAnimation ||
+    ballReturnAnimation
+  ) return;
 
   const direction = new THREE.Vector3(
     Math.sin(launchAngle),
@@ -3712,6 +3736,7 @@ window.addEventListener("keydown", (event) => {
     return;
   }
   if (key === " ") {
+    if (!isBallView) return;
     event.preventDefault();
     throwBall();
     return;
