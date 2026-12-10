@@ -2468,7 +2468,8 @@ function connectAdjacentGutters(leftLaneCenterX, rightLaneCenterX) {
 // Add a second visual lane pair to the right of the current lane pair.
 const visualLanePairGap =
   SECOND_LANE_CENTER_X - LANE_WIDTH - GUTTER_WIDTH_WORLD;
-const visualLanePairStartX = SECOND_LANE_CENTER_X * 2 - visualLanePairGap;
+const visualLanePairStartX =
+  SECOND_LANE_CENTER_X * 2 - visualLanePairGap + GUTTER_WIDTH_WORLD;
 createVisualLanePair(visualLanePairStartX, 2);
 createRightGutterCap();
 createBallReturnSystem();
