@@ -1048,7 +1048,7 @@ for (let arrowIndex = 0; arrowIndex < targetBoardNumbers.length; arrowIndex += 1
 }
 
 const floor = new THREE.Mesh(
-  new THREE.BoxGeometry(30, 0.2, 50),
+  new THREE.BoxGeometry(52, 0.2, 50),
   new THREE.MeshStandardMaterial({ color: 0x202b3c, roughness: 0.8 })
 );
 floor.position.set(0, -0.2, -8);
