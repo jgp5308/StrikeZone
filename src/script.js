@@ -551,7 +551,7 @@ function fillBetweenLaneApproaches(centerX = 0) {
   }
 }
 
-function createSeatingArea(offsetX = 0) {
+function createSeatingArea(offsetX = 0, collisionEnabled = true) {
   const baseY = floor.position.y + 0.14;
   const seatingCenterX = SECOND_LANE_CENTER_X / 2 + offsetX;
   const seatingCenterZ = APPROACH_END_Z + 2.05;
@@ -662,6 +662,7 @@ function createSeatingArea(offsetX = 0) {
     z,
     rotationY = 0
   ) => {
+    if (!collisionEnabled) return;
     const body = physicsWorld.createRigidBody(
       RAPIER.RigidBodyDesc.fixed().setTranslation(x, y, z)
     );
@@ -1646,7 +1647,7 @@ function createGutterApproachRamp(side, centerX = 0) {
   scene.add(ramp);
 }
 
-function createRightGutterCap(offsetX = 0) {
+function createRightGutterCap(offsetX = 0, collisionEnabled = true) {
   const capStartZ = APPROACH_START_Z;
   // Let the rounded end of the cap tuck slightly beneath the side walls so
   // the lined deck reads as one continuous surface all the way to them.
@@ -1750,23 +1751,25 @@ function createRightGutterCap(offsetX = 0) {
     capCenterZ,
     true
   );
-  const attachmentBody = physicsWorld.createRigidBody(
-    RAPIER.RigidBodyDesc.fixed().setTranslation(
-      attachmentX,
-      deckY,
-      capCenterZ
-    )
-  );
-  physicsWorld.createCollider(
-    RAPIER.ColliderDesc.cuboid(
-      attachmentWidth / 2,
-      attachmentHeight / 2,
-      attachmentDepth / 2
-    )
-      .setFriction(0.65)
-      .setRestitution(0),
-    attachmentBody
-  );
+  if (collisionEnabled) {
+    const attachmentBody = physicsWorld.createRigidBody(
+      RAPIER.RigidBodyDesc.fixed().setTranslation(
+        attachmentX,
+        deckY,
+        capCenterZ
+      )
+    );
+    physicsWorld.createCollider(
+      RAPIER.ColliderDesc.cuboid(
+        attachmentWidth / 2,
+        attachmentHeight / 2,
+        attachmentDepth / 2
+      )
+        .setFriction(0.65)
+        .setRestitution(0),
+      attachmentBody
+    );
+  }
   addBox(
     panelWidth,
     0.018,
@@ -1858,7 +1861,7 @@ function createRightGutterCap(offsetX = 0) {
   scene.add(assembly);
 }
 
-function createBallReturnSystem(offsetX = 0) {
+function createBallReturnSystem(offsetX = 0, collisionEnabled = true) {
   const system = new THREE.Group();
   system.name = "ball return system";
   system.userData.visualOnly = true;
@@ -2152,6 +2155,7 @@ function createBallReturnSystem(offsetX = 0) {
 
   const rackWidth = outerRailOffset * 2 + outerRailGuardWidth;
   const addRackCollider = (width, height, depth, x, y, z, rotationZ = 0) => {
+    if (!collisionEnabled) return;
     const body = physicsWorld.createRigidBody(
       RAPIER.RigidBodyDesc.fixed().setTranslation(x, y, z)
     );
@@ -2518,9 +2522,9 @@ for (const section of LANE_DESIGN.brownSections) {
 }
 createRightGutterCap();
 createBallReturnSystem();
-createSeatingArea(visualLanePairStartX);
-createRightGutterCap(visualLanePairStartX);
-createBallReturnSystem(visualLanePairStartX);
+createSeatingArea(visualLanePairStartX, false);
+createRightGutterCap(visualLanePairStartX, false);
+createBallReturnSystem(visualLanePairStartX, false);
 
 // Add two more visual lane pairs using the same spacing and fixtures as the
 // existing pair. These lanes are display-only; gameplay remains on lanes 1-2.
@@ -2544,9 +2548,9 @@ for (let pairIndex = 1; pairIndex < visualLanePairStarts.length; pairIndex += 1)
       pairStartX + SECOND_LANE_CENTER_X
     );
   }
-  createSeatingArea(pairStartX);
-  createRightGutterCap(pairStartX);
-  createBallReturnSystem(pairStartX);
+  createSeatingArea(pairStartX, false);
+  createRightGutterCap(pairStartX, false);
+  createBallReturnSystem(pairStartX, false);
 }
 
 createFoulLineSensorHousing();
