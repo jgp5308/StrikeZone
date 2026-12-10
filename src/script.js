@@ -1259,24 +1259,26 @@ function updateShotLights() {
 function createLaneNumber(laneIndex, centerX = 0) {
   const signX = centerX - WALL_OUTER_EDGE_X + 0.25;
   const signY = overheadRectangle.position.y + 0.22;
-  const signPanel = new THREE.Mesh(
-    new THREE.PlaneGeometry(0.82, 0.92),
-    new THREE.MeshStandardMaterial({
-      color: 0x24363a,
-      roughness: 0.58,
-      metalness: 0.12,
-      side: THREE.DoubleSide,
-    })
-  );
-  signPanel.position.set(
-    signX,
-    signY,
-    overheadRectangle.position.z - 0.091
-  );
-  signPanel.castShadow = true;
-  signPanel.receiveShadow = true;
-  signPanel.userData.backgroundSurface = true;
-  scene.add(signPanel);
+  if (laneIndex === 0) {
+    const signPanel = new THREE.Mesh(
+      new THREE.PlaneGeometry(SECOND_LANE_CENTER_X + 0.82, 0.92),
+      new THREE.MeshStandardMaterial({
+        color: 0x24363a,
+        roughness: 0.58,
+        metalness: 0.12,
+        side: THREE.DoubleSide,
+      })
+    );
+    signPanel.position.set(
+      SECOND_LANE_CENTER_X / 2,
+      signY,
+      overheadRectangle.position.z - 0.091
+    );
+    signPanel.castShadow = true;
+    signPanel.receiveShadow = true;
+    signPanel.userData.backgroundSurface = true;
+    scene.add(signPanel);
+  }
 
   const canvas = document.createElement("canvas");
   canvas.width = 128;
