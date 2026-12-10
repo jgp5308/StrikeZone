@@ -713,10 +713,10 @@ function createSeatingArea() {
       "-" +
       (seatIndex + 1);
     const facesRight = rowIndex === 0;
-    const pivotFrontLeftChair = rowIndex === 0 && seatIndex === 0;
+    const pivotRightChairInLeftRow = rowIndex === 0 && seatIndex === 3;
     const chairRotation =
       (facesRight ? -Math.PI / 2 : Math.PI / 2) +
-      (pivotFrontLeftChair ? -THREE.MathUtils.degToRad(35) : 0);
+      (pivotRightChairInLeftRow ? THREE.MathUtils.degToRad(35) : 0);
     const backOffset = 0.36;
     const backrestX = seatX + Math.sin(chairRotation) * backOffset;
     const backrestZ = seatZ + Math.cos(chairRotation) * backOffset;
