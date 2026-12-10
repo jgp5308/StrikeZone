@@ -73,6 +73,16 @@ const PIN_SPACING_WORLD = (PIN_SPACING_INCHES / 12) * WORLD_UNITS_PER_FOOT;
 const BALL_DIAMETER_INCHES = LANE_DESIGN.ballDiameterInches;
 const BALL_DIAMETER_WORLD = (BALL_DIAMETER_INCHES / 12) * WORLD_UNITS_PER_FOOT;
 const BALL_RADIUS_WORLD = BALL_DIAMETER_WORLD / 2;
+const BALL_RETURN_HOUSING_DEPTH_WORLD = 3.5 * WORLD_UNITS_PER_FOOT;
+const BALL_RETURN_RAIL_LENGTH_WORLD = BALL_DIAMETER_WORLD * 6;
+const BALL_RETURN_APPROACH_STICK_OUT_WORLD = 0.1;
+const BALL_RETURN_HOUSING_BASE_Z =
+  APPROACH_START_Z + APPROACH_LENGTH_WORLD + BALL_RETURN_APPROACH_STICK_OUT_WORLD -
+  (BALL_RETURN_HOUSING_DEPTH_WORLD + BALL_RETURN_RAIL_LENGTH_WORLD - 0.2);
+const BALL_RETURN_OUTLET_Z =
+  BALL_RETURN_HOUSING_BASE_Z + BALL_RETURN_HOUSING_DEPTH_WORLD;
+const BALL_RETURN_RACK_Z =
+  BALL_RETURN_OUTLET_Z + BALL_RETURN_RAIL_LENGTH_WORLD;
 const BALL_MASS_KG = 6.804; // 15 lb bowling ball
 const PIN_MASS_KG = 1.6; // Regulation pins are approximately 1.6 kg.
 const PIN_BASE_MASS_KG = 1.53;
@@ -1403,10 +1413,10 @@ function createBallReturnSystem() {
   // it reads as functional instead of decorative.
   const housingWidth = 0.92;
   const housingHeight = 1.6;
-  const housingDepth = 3.5 * WORLD_UNITS_PER_FOOT;
+  const housingDepth = BALL_RETURN_HOUSING_DEPTH_WORLD;
   // Place the rear of the cover five feet back from the foul line, then let
   // its smooth shell slope four feet toward the lane.
-  const housingBaseZ = LANE_FRONT_Z + 5 * WORLD_UNITS_PER_FOOT;
+  const housingBaseZ = BALL_RETURN_HOUSING_BASE_Z;
   const housingZ = housingBaseZ + housingDepth / 2;
   const floorTopY = floor.position.y + 0.1;
   const returnHeight = 1.5 * WORLD_UNITS_PER_FOOT;
@@ -1543,7 +1553,7 @@ function createBallReturnSystem() {
 
   const housingFrontZ = housingBaseZ + housingDepth;
   const railStartZ = housingFrontZ;
-  const railLength = BALL_DIAMETER_WORLD * 6;
+  const railLength = BALL_RETURN_RAIL_LENGTH_WORLD;
   const railEndZ = railStartZ + railLength;
   const trayCenterZ = (railStartZ + railEndZ) / 2;
   // Set the rail tops just beneath the bottom edge of the ball outlet.
@@ -2262,10 +2272,6 @@ const ballVelocity = new THREE.Vector3();
 const FOLLOW_RESET_DELAY_SECONDS = LANE_TEMPLATE.animations.followResetDelaySeconds;
 const NORMAL_RESET_DELAY_SECONDS = LANE_TEMPLATE.animations.normalResetDelaySeconds;
 const PIN_SETTLE_GRACE_SECONDS = LANE_TEMPLATE.animations.pinSettleGraceSeconds;
-const BALL_RETURN_OUTLET_Z =
-  LANE_FRONT_Z + (5 + 3.5) * WORLD_UNITS_PER_FOOT;
-const BALL_RETURN_RACK_Z =
-  BALL_RETURN_OUTLET_Z + BALL_DIAMETER_WORLD * 6;
 const BALL_RETURN_RAIL_Y =
   floor.position.y + 0.1 + 1.5 * WORLD_UNITS_PER_FOOT + 0.14 - 0.24;
 const BALL_RETURN_RAIL_SURFACE_Y = BALL_RETURN_RAIL_Y + 0.032;
