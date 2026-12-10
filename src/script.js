@@ -879,6 +879,15 @@ function createSeatingArea() {
   turquoiseTableRing.castShadow = true;
   turquoiseTableRing.receiveShadow = true;
   table.add(turquoiseTableRing);
+  const turquoiseTableBand = new THREE.Mesh(
+    new THREE.CylinderGeometry(1.25, 1.25, 0.1, 64, 1, true),
+    turquoiseMaterial
+  );
+  turquoiseTableBand.scale.x = 0.7;
+  turquoiseTableBand.position.set(seatingCenterX, tableY, tableZ);
+  turquoiseTableBand.castShadow = true;
+  turquoiseTableBand.receiveShadow = true;
+  table.add(turquoiseTableBand);
   addFurnitureCollider(
     1.568,
     0.1,
