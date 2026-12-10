@@ -2187,10 +2187,18 @@ let ballSpinRadiansPerSecond = 0;
 let launchAngle = 0;
 let followBallDuringRoll = false;
 let isPinCameraActive = false;
+let ballReturnAnimation = null;
 const ballVelocity = new THREE.Vector3();
 const FOLLOW_RESET_DELAY_SECONDS = LANE_TEMPLATE.animations.followResetDelaySeconds;
 const NORMAL_RESET_DELAY_SECONDS = LANE_TEMPLATE.animations.normalResetDelaySeconds;
 const PIN_SETTLE_GRACE_SECONDS = LANE_TEMPLATE.animations.pinSettleGraceSeconds;
+const BALL_RETURN_OUTLET_Z =
+  LANE_FRONT_Z + (5 + 3.5) * WORLD_UNITS_PER_FOOT;
+const BALL_RETURN_RACK_Z =
+  BALL_RETURN_OUTLET_Z + BALL_DIAMETER_WORLD * 6;
+const BALL_RETURN_RAIL_Y =
+  floor.position.y + 0.1 + 1.5 * WORLD_UNITS_PER_FOOT + 0.14 - 0.24;
+const BALL_RETURN_BALL_Y = BALL_RETURN_RAIL_Y + 0.032 + BALL_RADIUS_WORLD;
 syncPhysicsToScene();
 updateShotLights();
 
@@ -2219,7 +2227,7 @@ function standingPinCount() {
 }
 
 function throwBall() {
-  if (ballInPlay || resetTimer > 0 || pinResetAnimation) return;
+  if (ballInPlay || resetTimer > 0 || pinResetAnimation || ballReturnAnimation) return;
 
   const direction = new THREE.Vector3(
     Math.sin(launchAngle),
@@ -2354,6 +2362,60 @@ function resetBallForNextShot() {
   ballPhysicsBody.setRotation({ x: 0, y: 0, z: 0, w: 1 }, true);
   ballPhysicsBody.setLinvel({ x: 0, y: 0, z: 0 }, true);
   ballPhysicsBody.setAngvel({ x: 0, y: 0, z: 0 }, true);
+}
+
+function startBallReturnAnimation() {
+  ballReturnAnimation = {
+    elapsed: 0,
+    duration: 2.4,
+    hold: 0,
+    startZ: BALL_RETURN_OUTLET_Z,
+    endZ: BALL_RETURN_RACK_Z,
+  };
+  ballInReturnChannel = false;
+  ballInGutter = false;
+  ballGutterSide = 0;
+  ballGutterTransition = 0;
+  ballPhysicsBody.setGravityScale(0, true);
+  ballPhysicsBody.setLinvel({ x: 0, y: 0, z: 0 }, true);
+  ballPhysicsBody.setAngvel({ x: 0, y: 0, z: 0 }, true);
+  ballPhysicsBody.setTranslation(
+    { x: BALL_RETURN_CENTER_X, y: BALL_RETURN_BALL_Y, z: BALL_RETURN_OUTLET_Z },
+    true
+  );
+  ballPhysicsBody.setRotation({ x: 0, y: 0, z: 0, w: 1 }, true);
+  setRollStatus("Ball returning…");
+}
+
+function updateBallReturnAnimation(deltaSeconds) {
+  if (!ballReturnAnimation) return;
+  const animation = ballReturnAnimation;
+  if (animation.elapsed < animation.duration) {
+    animation.elapsed += deltaSeconds;
+    const progress = THREE.MathUtils.clamp(animation.elapsed / animation.duration, 0, 1);
+    const easedProgress = progress * progress * (3 - 2 * progress);
+    const z = THREE.MathUtils.lerp(animation.startZ, animation.endZ, easedProgress);
+    const rotation = -(
+      (z - animation.startZ) / BALL_RADIUS_WORLD
+    );
+    const quaternion = new THREE.Quaternion().setFromAxisAngle(
+      new THREE.Vector3(1, 0, 0),
+      rotation
+    );
+    ballPhysicsBody.setTranslation(
+      { x: BALL_RETURN_CENTER_X, y: BALL_RETURN_BALL_Y, z },
+      true
+    );
+    ballPhysicsBody.setRotation(quaternion, true);
+    if (progress < 1) return;
+  }
+
+  animation.hold += deltaSeconds;
+  if (animation.hold < 0.35) return;
+  ballReturnAnimation = null;
+  resetBallForNextShot();
+  syncPhysicsToScene();
+  setRollStatus("Shot 2 ready");
 }
 
 function startPinResetAnimation(cameraOnPins) {
@@ -2525,11 +2587,10 @@ function updatePinResetAnimation(deltaSeconds) {
     pin.physicsBody.setAngvel({ x: 0, y: 0, z: 0 }, true);
   }
   pinResetAnimation = null;
-  resetBallForNextShot();
   syncPhysicsToScene();
   if (isBallView && isPinCameraActive) exitBallView();
   isPinCameraActive = false;
-  setRollStatus("Shot 2 ready");
+  startBallReturnAnimation();
 }
 
 function resetRoll() {
@@ -2578,7 +2639,11 @@ function resetRoll() {
   }
   syncPhysicsToScene();
   if (shouldExitFollowView) exitBallView();
-  setRollStatus(resetPins ? "Ready to roll" : "Shot 2 ready");
+  if (resetPins) {
+    startBallReturnAnimation();
+  } else {
+    setRollStatus("Shot 2 ready");
+  }
 }
 
 function updateFollowBallCamera() {
@@ -2771,6 +2836,7 @@ function updateBallAim(deltaSeconds) {
     ballInPlay ||
     resetTimer > 0 ||
     pinResetAnimation ||
+    ballReturnAnimation ||
     isPinCameraActive
   ) return;
 
@@ -2851,7 +2917,7 @@ window.addEventListener("keyup", (event) => {
 });
 
 renderer.domElement.addEventListener("click", () => {
-  if (isBallTargeted && !ballInPlay && resetTimer === 0) {
+  if (isBallTargeted && !ballInPlay && resetTimer === 0 && !ballReturnAnimation) {
     enterBallView();
     return;
   }
@@ -2921,6 +2987,7 @@ function animate(currentTime = 0) {
     }
   }
   updateBall(deltaSeconds);
+  updateBallReturnAnimation(deltaSeconds);
   updateBallAim(deltaSeconds);
   updatePinResetAnimation(deltaSeconds);
   physicsAccumulator = Math.min(physicsAccumulator + deltaSeconds, PHYSICS_TIMESTEP * 5);
