@@ -557,11 +557,11 @@ const approachEndDropMaterial = new THREE.MeshStandardMaterial({
   metalness: 0.08,
 });
 
-function addApproachEndDrop(centerX = 0) {
+function addApproachEndDrop(centerX = 0, stripWidth = APPROACH_WIDTH_WORLD) {
   const dropHeight = (3.5 / 12) * WORLD_UNITS_PER_FOOT;
   const dropDepth = 0.04;
   const drop = new THREE.Mesh(
-    new THREE.BoxGeometry(APPROACH_WIDTH_WORLD, dropHeight, dropDepth),
+    new THREE.BoxGeometry(stripWidth, dropHeight, dropDepth),
     approachEndDropMaterial
   );
   drop.position.set(
@@ -575,7 +575,7 @@ function addApproachEndDrop(centerX = 0) {
 
   const floorThickness = 0.02;
   const dropFloor = new THREE.Mesh(
-    new THREE.BoxGeometry(APPROACH_WIDTH_WORLD, floorThickness, dropDepth),
+    new THREE.BoxGeometry(stripWidth, floorThickness, dropDepth),
     approachEndDropMaterial
   );
   dropFloor.position.set(
@@ -1917,8 +1917,10 @@ createGutterApproachRamp(-1);
 createGutterApproachRamp(1);
 createAdjacentLaneVisual(SECOND_LANE_CENTER_X);
 fillBetweenLaneApproaches();
-addApproachEndDrop();
-addApproachEndDrop(SECOND_LANE_CENTER_X);
+addApproachEndDrop(
+  SECOND_LANE_CENTER_X / 2,
+  SECOND_LANE_CENTER_X + APPROACH_WIDTH_WORLD
+);
 addApproachDots(SECOND_LANE_CENTER_X);
 for (const section of LANE_DESIGN.brownSections) {
   addBrownSections(section.boards, section.startFeet, SECOND_LANE_CENTER_X);
