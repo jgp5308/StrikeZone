@@ -559,6 +559,7 @@ function createSeatingArea() {
     (offset) => seatingCenterX + offset
   );
   const rowZs = [seatingCenterZ - 0.78, seatingCenterZ + 0.78];
+  const seatCurveOffsets = [0.58, 0.94, 0.94, 0.58];
 
   const turquoiseMaterial = new THREE.MeshStandardMaterial({
     color: 0x2cabb0,
@@ -702,28 +703,50 @@ function createSeatingArea() {
 
   // Four individual chairs per side, with real floor space between every chair.
   for (const [rowIndex, rowZ] of rowZs.entries()) {
-    for (const seatX of seatXs) {
-      createSeat(rowIndex, seatX, rowZ);
+    const side = rowIndex === 0 ? -1 : 1;
+    const seatPositions = seatXs.map((seatX, seatIndex) => ({
+      x: seatX,
+      z: seatingCenterZ + side * seatCurveOffsets[seatIndex],
+    }));
+
+    for (const position of seatPositions) {
+      createSeat(rowIndex, position.x, position.z);
     }
 
     const rowBar = new THREE.Group();
     rowBar.name = "under-seat connecting bar row " + (rowIndex + 1);
-    const bar = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.045, 0.045, 3.55, 12),
-      barMaterial
-    );
-    bar.rotation.z = Math.PI / 2;
-    bar.position.set(seatingCenterX, baseY + 0.2, rowZ);
-    bar.castShadow = true;
-    bar.receiveShadow = true;
-    rowBar.add(bar);
+    for (let seatIndex = 0; seatIndex < seatPositions.length - 1; seatIndex += 1) {
+      const start = seatPositions[seatIndex];
+      const end = seatPositions[seatIndex + 1];
+      const barDirection = new THREE.Vector3(
+        end.x - start.x,
+        0,
+        end.z - start.z
+      );
+      const bar = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.045, 0.045, barDirection.length(), 12),
+        barMaterial
+      );
+      bar.position.set(
+        (start.x + end.x) / 2,
+        baseY + 0.2,
+        (start.z + end.z) / 2
+      );
+      bar.quaternion.setFromUnitVectors(
+        new THREE.Vector3(0, 1, 0),
+        barDirection.normalize()
+      );
+      bar.castShadow = true;
+      bar.receiveShadow = true;
+      rowBar.add(bar);
+    }
 
-    for (const seatX of seatXs) {
+    for (const position of seatPositions) {
       const support = new THREE.Mesh(
         new THREE.CylinderGeometry(0.025, 0.035, 0.19, 8),
         barMaterial
       );
-      support.position.set(seatX, baseY + 0.11, rowZ);
+      support.position.set(position.x, baseY + 0.11, position.z);
       support.castShadow = true;
       rowBar.add(support);
     }
