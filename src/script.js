@@ -2479,6 +2479,14 @@ const visualLanePairStartX =
 createVisualLanePair(visualLanePairStartX, 2);
 addApproachDots(visualLanePairStartX);
 addApproachDots(visualLanePairStartX + SECOND_LANE_CENTER_X);
+for (const section of LANE_DESIGN.brownSections) {
+  addBrownSections(section.boards, section.startFeet, visualLanePairStartX);
+  addBrownSections(
+    section.boards,
+    section.startFeet,
+    visualLanePairStartX + SECOND_LANE_CENTER_X
+  );
+}
 createRightGutterCap();
 createBallReturnSystem();
 createSeatingArea(visualLanePairStartX);
