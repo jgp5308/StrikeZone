@@ -808,7 +808,7 @@ function createSeatingArea() {
     spot.rotation.x = -Math.PI / 2;
     spot.position.set(
       seatingCenterX + spotZ,
-      tableY + 0.039,
+      tableY + 0.056,
       tableZ - spotX
     );
     spot.castShadow = true;
