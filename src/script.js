@@ -555,7 +555,7 @@ function createSeatingArea() {
   const baseY = floor.position.y + 0.14;
   const seatingCenterX = SECOND_LANE_CENTER_X / 2;
   const seatingCenterZ = APPROACH_END_Z + 2.05;
-  const rowXs = [seatingCenterX - 0.94, seatingCenterX + 0.94];
+  const rowXs = [seatingCenterX - 1.2, seatingCenterX + 1.2];
   const seatZs = [
     seatingCenterZ - 1.32,
     seatingCenterZ - 0.44,
@@ -738,7 +738,7 @@ function createSeatingArea() {
   const tableY = baseY + 0.56;
   const tableZ = seatingCenterZ;
   const tabletop = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.62, 0.62, 0.075, 32),
+    new THREE.CylinderGeometry(0.78, 0.78, 0.075, 32),
     tableMaterial
   );
   tabletop.scale.x = 0.7;
