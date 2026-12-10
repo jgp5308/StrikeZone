@@ -1730,7 +1730,8 @@ function createRightGutterCap() {
   const attachmentWidth = 0.08;
   const attachmentHeight = 0.05;
   const attachmentDepth = 0.34;
-  const attachmentX = GUTTER_CAP_RIGHT_EDGE_X + attachmentWidth / 2;
+  const attachmentX =
+    SECOND_LANE_CENTER_X + GUTTER_CAP_RIGHT_EDGE_X + attachmentWidth / 2;
   addBox(
     attachmentWidth,
     attachmentHeight,
