@@ -594,12 +594,6 @@ function createSeatingArea() {
     roughness: 0.72,
     metalness: 0.08,
   });
-  const tableSpotMaterial = new THREE.MeshStandardMaterial({
-    color: 0x33383b,
-    roughness: 0.82,
-    metalness: 0.02,
-  });
-
   const roundedBoxGeometry = (width, height, depth, radius) => {
     const cornerRadius = Math.min(
       radius,
@@ -778,29 +772,7 @@ function createSeatingArea() {
   tabletop.receiveShadow = true;
   table.add(tabletop);
 
-  for (const [spotX, spotZ, spotScale] of [
-    [-0.52, -0.52, 0.8],
-    [-0.22, -0.62, 0.6],
-    [0.12, -0.58, 0.7],
-    [0.45, -0.48, 0.55],
-    [-0.62, -0.25, 0.65],
-    [-0.35, -0.22, 0.5],
-    [-0.05, -0.3, 0.75],
-    [0.25, -0.25, 0.6],
-    [0.58, -0.2, 0.45],
-    [-0.55, 0.02, 0.5],
-    [-0.28, 0.06, 0.7],
-    [0.02, 0.02, 0.5],
-    [0.32, 0.08, 0.8],
-    [0.6, 0.04, 0.55],
-    [-0.45, 0.32, 0.6],
-    [-0.12, 0.28, 0.45],
-    [0.18, 0.35, 0.7],
-    [0.48, 0.3, 0.5],
-    [-0.25, 0.55, 0.55],
-    [0.08, 0.58, 0.65],
-    [0.38, 0.52, 0.45],
-  ]) {
+  for (const [spotX, spotZ, spotScale] of []) {
     const spot = new THREE.Mesh(
       new THREE.CircleGeometry(0.018 * spotScale, 10),
       tableSpotMaterial
