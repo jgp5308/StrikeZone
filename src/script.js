@@ -555,7 +555,7 @@ function createSeatingArea() {
   const baseY = floor.position.y + 0.14;
   const seatingCenterX = SECOND_LANE_CENTER_X / 2;
   const seatingCenterZ = APPROACH_END_Z + 2.05;
-  const rowXs = [seatingCenterX - 0.78, seatingCenterX + 0.78];
+  const rowXs = [seatingCenterX - 0.94, seatingCenterX + 0.94];
   const seatZs = [
     seatingCenterZ - 1.32,
     seatingCenterZ - 0.44,
