@@ -3568,6 +3568,7 @@ let isBallView = false;
 const pressedKeys = new Set();
 const movementSpeed = 5;
 const runSpeedMultiplier = 1.5;
+const playerXLimit = floor.geometry.parameters.width / 2 - 1;
 
 window.addEventListener("keydown", (event) => {
   const key = event.key.toLowerCase();
@@ -3652,7 +3653,11 @@ function updateMovement(deltaSeconds) {
     camera.position.add(movement);
   }
 
-  camera.position.x = THREE.MathUtils.clamp(camera.position.x, -6, 6);
+  camera.position.x = THREE.MathUtils.clamp(
+    camera.position.x,
+    -playerXLimit,
+    playerXLimit
+  );
   camera.position.z = Math.max(camera.position.z, -27);
 }
 
