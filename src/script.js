@@ -591,10 +591,17 @@ function createSeatingArea() {
     metalness: 0.64,
   });
   const seatingFloorMaterial = new THREE.MeshStandardMaterial({
-    color: 0x30363b,
-    roughness: 0.86,
-    metalness: 0.02,
+    color: 0x32170f,
+    roughness: 0.78,
+    metalness: 0.01,
   });
+  const hardwoodPlankMaterials = [
+    new THREE.MeshStandardMaterial({ color: 0x5a2816, roughness: 0.7 }),
+    new THREE.MeshStandardMaterial({ color: 0x6c321b, roughness: 0.68 }),
+    new THREE.MeshStandardMaterial({ color: 0x482016, roughness: 0.74 }),
+    new THREE.MeshStandardMaterial({ color: 0x78391f, roughness: 0.66 }),
+    new THREE.MeshStandardMaterial({ color: 0x632b18, roughness: 0.71 }),
+  ];
   const tableMaterial = new THREE.MeshStandardMaterial({
     color: 0x888d91,
     roughness: 0.72,
@@ -683,6 +690,40 @@ function createSeatingArea() {
   );
   seatingFloor.receiveShadow = true;
   scene.add(seatingFloor);
+
+  // Wide, staggered planks run side-to-side across the seating area.
+  const plankRows = 8;
+  const plankGap = 0.012;
+  const plankDepth = seatingFloorDepth / plankRows;
+  const plankLengths = [1.45, 1.9, 1.2, 1.7];
+  for (let rowIndex = 0; rowIndex < plankRows; rowIndex += 1) {
+    const rowZ =
+      seatingCenterZ - seatingFloorDepth / 2 + rowIndex * plankDepth + plankDepth / 2;
+    let plankLeft = seatingCenterX - seatingFloorWidth / 2;
+    let plankIndex = rowIndex % plankLengths.length;
+    while (plankLeft < seatingCenterX + seatingFloorWidth / 2 - 0.001) {
+      const remainingWidth = seatingCenterX + seatingFloorWidth / 2 - plankLeft;
+      const plankWidth = Math.min(plankLengths[plankIndex % plankLengths.length], remainingWidth);
+      const plank = new THREE.Mesh(
+        new THREE.BoxGeometry(
+          Math.max(0.08, plankWidth - plankGap),
+          0.025,
+          Math.max(0.08, plankDepth - plankGap)
+        ),
+        hardwoodPlankMaterials[(rowIndex + plankIndex) % hardwoodPlankMaterials.length]
+      );
+      plank.position.set(
+        plankLeft + plankWidth / 2,
+        seatingFloorY + 0.033,
+        rowZ
+      );
+      plank.receiveShadow = true;
+      plank.castShadow = true;
+      scene.add(plank);
+      plankLeft += plankWidth;
+      plankIndex += 1;
+    }
+  }
   addFurnitureCollider(
     seatingFloorWidth,
     0.04,
