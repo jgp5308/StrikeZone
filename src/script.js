@@ -2423,18 +2423,37 @@ function createVisualLanePair(pairStartX, firstLaneIndex) {
     createGutter(1, centerX);
     createGutterApproachRamp(-1, centerX);
     createGutterApproachRamp(1, centerX);
-    // Keep the added pair open at both internal boundaries so the player can
-    // walk through the lane-3/4 middle and the junction to the first pair.
-    if (laneOffset === 1) {
-      createWall({
-        x: centerX + WALL_OUTER_EDGE_X,
-        z: (WALL_START_Z + WALL_END_Z) / 2,
-        width: WALL_THICKNESS,
-        depth: WALL_LENGTH,
-        physics: false,
-      });
-    }
   }
+}
+
+function createVisualPinEnclosure(pairStartX) {
+  const pairCenterX = pairStartX + SECOND_LANE_CENTER_X / 2;
+  const pinWallZ = (WALL_START_Z + WALL_END_Z) / 2;
+
+  for (const side of [-1, 1]) {
+    createWall({
+      x: pairCenterX + side * (SECOND_LANE_CENTER_X / 2 + WALL_OUTER_EDGE_X),
+      z: pinWallZ,
+      width: WALL_THICKNESS,
+      depth: WALL_LENGTH,
+      physics: false,
+    });
+  }
+
+  createWall({
+    x: pairCenterX,
+    z: WALL_START_Z,
+    width: SECOND_LANE_CENTER_X - 2 * WALL_OUTER_EDGE_X - WALL_THICKNESS,
+    depth: FRONT_WALL_DEPTH,
+    physics: false,
+  });
+  createWall({
+    x: pairCenterX,
+    z: WALL_END_Z - BACK_WALL_DEPTH / 2,
+    width: SECOND_LANE_CENTER_X + 2 * (GUTTER_WIDTH_WORLD + WALL_THICKNESS),
+    depth: BACK_WALL_DEPTH,
+    physics: false,
+  });
 }
 
 function connectAdjacentGutters(leftLaneCenterX, rightLaneCenterX) {
@@ -2467,6 +2486,7 @@ const visualLanePairGap =
 const visualLanePairStartX =
   SECOND_LANE_CENTER_X * 2 - visualLanePairGap + GUTTER_WIDTH_WORLD;
 createVisualLanePair(visualLanePairStartX, 2);
+createVisualPinEnclosure(visualLanePairStartX);
 fillBetweenLaneApproaches(visualLanePairStartX);
 addApproachEndDrop(
   visualLanePairStartX + SECOND_LANE_CENTER_X / 2,
