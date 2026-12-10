@@ -555,11 +555,13 @@ function createSeatingArea() {
   const baseY = floor.position.y + 0.14;
   const seatingCenterX = SECOND_LANE_CENTER_X / 2;
   const seatingCenterZ = APPROACH_END_Z + 2.05;
-  const seatXs = [-1.32, -0.44, 0.44, 1.32].map(
-    (offset) => seatingCenterX + offset
-  );
-  const rowZs = [seatingCenterZ - 0.78, seatingCenterZ + 0.78];
-  const seatCurveOffsets = [0.58, 0.94, 0.94, 0.58];
+  const rowXs = [seatingCenterX - 0.78, seatingCenterX + 0.78];
+  const seatZs = [
+    seatingCenterZ - 1.32,
+    seatingCenterZ - 0.44,
+    seatingCenterZ + 0.44,
+    seatingCenterZ + 1.32,
+  ];
 
   const turquoiseMaterial = new THREE.MeshStandardMaterial({
     color: 0x2cabb0,
@@ -638,16 +640,18 @@ function createSeatingArea() {
       "classic bowling chair " +
       (rowIndex + 1) +
       "-" +
-      (seatXs.indexOf(seatX) + 1);
-    // Put each backrest on the outside edge so both rows face the table.
-    const facesPositiveZ = rowIndex === 1;
-    // Mesh parts use scene coordinates, so keep the group unrotated and
-    // preserve exact alignment with the curved under-seat supports.
+      (seatZs.indexOf(seatZ) + 1);
+    const facesRight = rowIndex === 0;
+    const chairRotation = facesRight ? -Math.PI / 2 : Math.PI / 2;
+    const rotateChairGeometry = (geometry) => {
+      geometry.rotateY(chairRotation);
+      return geometry;
+    };
     seat.rotation.y = 0;
 
     addPart(
       seat,
-      roundedBoxGeometry(0.54, 0.065, 0.58, 0.045),
+      rotateChairGeometry(roundedBoxGeometry(0.54, 0.065, 0.58, 0.045)),
       whiteOutlineMaterial,
       seatX,
       baseY + 0.36,
@@ -655,95 +659,73 @@ function createSeatingArea() {
     );
     addPart(
       seat,
-      roundedBoxGeometry(0.46, 0.085, 0.5, 0.055),
+      rotateChairGeometry(roundedBoxGeometry(0.46, 0.085, 0.5, 0.055)),
       turquoiseMaterial,
       seatX,
       baseY + 0.405,
-      seatZ - (facesPositiveZ ? 0.015 : -0.015)
+      seatZ
     );
 
     addPart(
       seat,
-      roundedBoxGeometry(0.54, 0.58, 0.09, 0.045),
+      rotateChairGeometry(roundedBoxGeometry(0.54, 0.58, 0.09, 0.045)),
       whiteOutlineMaterial,
       seatX,
       baseY + 0.66,
-      seatZ + (facesPositiveZ ? 0.24 : -0.24)
+      seatZ
     );
     addPart(
       seat,
-      roundedBoxGeometry(0.46, 0.49, 0.1, 0.05),
+      rotateChairGeometry(roundedBoxGeometry(0.46, 0.49, 0.1, 0.05)),
       turquoiseMaterial,
       seatX,
       baseY + 0.67,
-      seatZ + (facesPositiveZ ? 0.19 : -0.19)
+      seatZ
     );
 
     addPart(
       seat,
       new THREE.CylinderGeometry(0.025, 0.035, 0.27, 8),
       turquoiseEdgeMaterial,
-      seatX - 0.2,
+      seatX,
       baseY + 0.17,
-      seatZ
+      seatZ - 0.2
     );
     addPart(
       seat,
       new THREE.CylinderGeometry(0.025, 0.035, 0.27, 8),
       turquoiseEdgeMaterial,
-      seatX + 0.2,
+      seatX,
       baseY + 0.17,
-      seatZ
+      seatZ + 0.2
     );
     scene.add(seat);
   };
 
-  // Four individual chairs per side, with real floor space between every chair.
-  for (const [rowIndex, rowZ] of rowZs.entries()) {
-    const side = rowIndex === 0 ? -1 : 1;
-    const seatPositions = seatXs.map((seatX, seatIndex) => ({
-      x: seatX,
-      z: seatingCenterZ + side * seatCurveOffsets[seatIndex],
-    }));
-
-    for (const position of seatPositions) {
-      createSeat(rowIndex, position.x, position.z);
+  // Four individual chairs run down each side of the table.
+  for (const [rowIndex, rowX] of rowXs.entries()) {
+    for (const seatZ of seatZs) {
+      createSeat(rowIndex, rowX, seatZ);
     }
 
     const rowBar = new THREE.Group();
     rowBar.name = "under-seat connecting bar row " + (rowIndex + 1);
-    for (let seatIndex = 0; seatIndex < seatPositions.length - 1; seatIndex += 1) {
-      const start = seatPositions[seatIndex];
-      const end = seatPositions[seatIndex + 1];
-      const barDirection = new THREE.Vector3(
-        end.x - start.x,
-        0,
-        end.z - start.z
-      );
-      const bar = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.045, 0.045, barDirection.length(), 12),
-        barMaterial
-      );
-      bar.position.set(
-        (start.x + end.x) / 2,
-        baseY + 0.2,
-        (start.z + end.z) / 2
-      );
-      bar.quaternion.setFromUnitVectors(
-        new THREE.Vector3(0, 1, 0),
-        barDirection.normalize()
-      );
-      bar.castShadow = true;
-      bar.receiveShadow = true;
-      rowBar.add(bar);
-    }
+    const bar = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.045, 0.045, 3.55, 12),
+      barMaterial
+    );
+    bar.rotation.x = Math.PI / 2;
+    bar.position.set(rowX, baseY + 0.2, seatingCenterZ);
+    bar.castShadow = true;
+    bar.receiveShadow = true;
+    rowBar.add(bar);
 
-    for (const position of seatPositions) {
+    for (const seatZ of seatZs) {
       const support = new THREE.Mesh(
         new THREE.CylinderGeometry(0.025, 0.035, 0.19, 8),
         barMaterial
       );
-      support.position.set(position.x, baseY + 0.11, position.z);
+      support.position.set(rowX, baseY + 0.11, seatZ);
       support.castShadow = true;
       rowBar.add(support);
     }
