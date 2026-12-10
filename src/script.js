@@ -1709,11 +1709,11 @@ function createBallReturnSystem() {
   const trayDepth = railLength;
   for (const side of [-1, 1]) {
     addBox(
-      roundedBox(0.08, 0.24, trayDepth, 0.025),
-      railMaterial,
+      roundedBox(0.055, 0.13, trayDepth, 0.018),
+      housingEdgeMaterial,
       new THREE.Vector3(
         BALL_RETURN_CENTER_X + side * outerRailOffset,
-        railY + 0.12,
+        railY,
         trayCenterZ
       )
     );
