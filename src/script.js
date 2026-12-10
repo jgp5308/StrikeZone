@@ -1307,7 +1307,7 @@ function createLaneNumber(laneIndex, centerX = 0) {
   );
   laneNumber.position.set(
     signX,
-    signY,
+    overheadRectangle.position.y,
     overheadRectangle.position.z + 0.081
   );
   laneNumber.renderOrder = 2;
