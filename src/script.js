@@ -496,6 +496,37 @@ function createAdjacentLaneVisual(centerX, laneIndex = 1) {
   createLaneNumber(laneIndex, centerX);
 }
 
+function fillBetweenLaneApproaches() {
+  const gapStartX = APPROACH_WIDTH_WORLD / 2;
+  const gapEndX = SECOND_LANE_CENTER_X - APPROACH_WIDTH_WORLD / 2;
+  const gapWidth = gapEndX - gapStartX;
+  if (gapWidth <= 0) return;
+
+  const gapBoardCount = Math.ceil(gapWidth / APPROACH_BOARD_WIDTH);
+  let boardIndex = 0;
+  let runIndex = 0;
+  while (boardIndex < gapBoardCount) {
+    const remainingWidth = gapWidth - boardIndex * APPROACH_BOARD_WIDTH;
+    const boardWidth = Math.min(APPROACH_BOARD_WIDTH, remainingWidth);
+    const material = approachWoodMaterials[
+      approachWoodRunMaterials[runIndex % approachWoodRunMaterials.length]
+    ];
+    const gapBoard = new THREE.Mesh(
+      new THREE.BoxGeometry(boardWidth * 0.96, 0.006, APPROACH_LENGTH_WORLD),
+      material
+    );
+    gapBoard.position.set(
+      gapStartX + boardIndex * APPROACH_BOARD_WIDTH + boardWidth / 2,
+      0.103,
+      APPROACH_CENTER_Z
+    );
+    gapBoard.receiveShadow = true;
+    scene.add(gapBoard);
+    boardIndex += 1;
+    runIndex += 1;
+  }
+}
+
 function boardCenter(boardNumber) {
   return (boardNumber - (BOARD_COUNT + 1) / 2) * BOARD_WIDTH;
 }
@@ -1755,6 +1786,7 @@ createGutter(1);
 createGutterApproachRamp(-1);
 createGutterApproachRamp(1);
 createAdjacentLaneVisual(SECOND_LANE_CENTER_X);
+fillBetweenLaneApproaches();
 addApproachDots(SECOND_LANE_CENTER_X);
 for (const section of LANE_DESIGN.brownSections) {
   addBrownSections(section.boards, section.startFeet, SECOND_LANE_CENTER_X);
