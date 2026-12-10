@@ -725,7 +725,15 @@ function createSeatingArea(offsetX = 0, collisionEnabled = true) {
     );
   };
 
-  const seatingFloorWidth = Math.abs(rowXs[1] - rowXs[0]) + 1.45;
+  const requestedSeatingFloorWidth = Math.abs(rowXs[1] - rowXs[0]) + 1.45;
+  const lanePairSpacing =
+    SECOND_LANE_CENTER_X + LANE_WIDTH + 2 * GUTTER_WIDTH_WORLD;
+  // Keep neighboring textured seating floors separated so their meshes do
+  // not overlap and flicker at the seams between lane pairs.
+  const seatingFloorWidth = Math.min(
+    requestedSeatingFloorWidth,
+    lanePairSpacing - 0.04
+  );
   const seatingFloorDepth = seatZs[seatZs.length - 1] - seatZs[0] + 1.1;
   const seatingFloorY = floor.position.y + 0.12;
   const seatingFloorCenterZ = seatingCenterZ - 0.2;
