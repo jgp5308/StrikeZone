@@ -1104,7 +1104,7 @@ for (let arrowIndex = 0; arrowIndex < targetBoardNumbers.length; arrowIndex += 1
 }
 
 const floor = new THREE.Mesh(
-  new THREE.BoxGeometry(52, 0.2, 50),
+  new THREE.BoxGeometry(140, 0.2, 50),
   new THREE.MeshStandardMaterial({ color: 0x202b3c, roughness: 0.8 })
 );
 floor.position.set(0, -0.2, -8);
@@ -2556,11 +2556,11 @@ const visualLanePairGap =
   SECOND_LANE_CENTER_X - LANE_WIDTH - GUTTER_WIDTH_WORLD;
 const visualLanePairStartX =
   SECOND_LANE_CENTER_X * 2 - visualLanePairGap + GUTTER_WIDTH_WORLD;
-const visualLanePairStarts = [
-  visualLanePairStartX,
-  visualLanePairStartX * 2,
-  visualLanePairStartX * 3,
-];
+// The original pair plus nine visual pairs provides 20 lanes total.
+const visualLanePairStarts = Array.from(
+  { length: 9 },
+  (_, pairIndex) => visualLanePairStartX * (pairIndex + 1)
+);
 createVisualLanePair(visualLanePairStartX, 2);
 createVisualPinEnclosure(visualLanePairStartX);
 fillBetweenLaneApproaches(visualLanePairStartX);
@@ -2584,8 +2584,8 @@ createSeatingArea(visualLanePairStartX);
 createRightGutterCap(visualLanePairStartX);
 createBallReturnSystem(visualLanePairStartX);
 
-// Add two more visual lane pairs using the same spacing and fixtures as the
-// existing pair. These lanes are display-only; gameplay remains on lanes 1-2.
+// Add the remaining visual lane pairs using the same spacing and fixtures as
+// the existing pair. These lanes are display-only; gameplay remains on lanes 1-2.
 for (let pairIndex = 1; pairIndex < visualLanePairStarts.length; pairIndex += 1) {
   const pairStartX = visualLanePairStarts[pairIndex];
   const firstLaneIndex = pairIndex * 2 + 2;
