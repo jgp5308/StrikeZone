@@ -275,7 +275,7 @@ for (
 }
 
 const approachDotMaterial = new THREE.MeshStandardMaterial({
-  color: 0xf1e2ba,
+  color: 0x050505,
   roughness: 0.55,
 });
 const approachDotBoards = LANE_TEMPLATE.approachDots.boardNumbers;
@@ -286,8 +286,8 @@ function addApproachDots(centerX = 0) {
       const isCenterDot = boardNumber === 20;
       const dot = new THREE.Mesh(
         new THREE.CylinderGeometry(
-          isCenterDot ? 0.075 : 0.055,
-          isCenterDot ? 0.075 : 0.055,
+            isCenterDot ? 0.045 : 0.035,
+            isCenterDot ? 0.045 : 0.035,
           0.012,
           24
         ),
