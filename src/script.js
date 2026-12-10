@@ -2422,24 +2422,17 @@ function createVisualLanePair(pairStartX, firstLaneIndex) {
     createGutter(1, centerX);
     createGutterApproachRamp(-1, centerX);
     createGutterApproachRamp(1, centerX);
-    // Leave the junction between lane pairs open instead of creating a
-    // duplicate separator where the two pair edges meet.
-    if (laneOffset !== 0) {
+    // Keep the added pair open at both internal boundaries so the player can
+    // walk through the lane-3/4 middle and the junction to the first pair.
+    if (laneOffset === 1) {
       createWall({
-        x: centerX - WALL_OUTER_EDGE_X,
+        x: centerX + WALL_OUTER_EDGE_X,
         z: (WALL_START_Z + WALL_END_Z) / 2,
         width: WALL_THICKNESS,
         depth: WALL_LENGTH,
         physics: false,
       });
     }
-    createWall({
-      x: centerX + WALL_OUTER_EDGE_X,
-      z: (WALL_START_Z + WALL_END_Z) / 2,
-      width: WALL_THICKNESS,
-      depth: WALL_LENGTH,
-      physics: false,
-    });
   }
 }
 
