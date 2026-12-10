@@ -804,8 +804,11 @@ function createSeatingArea() {
   for (const [rowIndex, rowX] of rowXs.entries()) {
     const towardCenter = rowIndex === 0 ? 1 : -1;
     const seatPositions = seatZs.map((seatZ, seatIndex) => ({
-      x: rowX + towardCenter * crescentOffsets[seatIndex],
-      z: seatZ,
+      x:
+        rowX +
+        towardCenter * crescentOffsets[seatIndex] +
+        (rowIndex === 0 && seatIndex === 3 ? 0.16 : 0),
+      z: seatZ + (rowIndex === 0 && seatIndex === 3 ? 0.16 : 0),
     }));
 
     for (const [seatIndex, position] of seatPositions.entries()) {
