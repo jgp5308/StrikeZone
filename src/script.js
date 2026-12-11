@@ -1303,7 +1303,6 @@ function createStairGapBoxes() {
     gapBox.receiveShadow = true;
     scene.add(gapBox);
 
-    addPlayerCollisionBox(gapWidth, gapDepth, gapCenterX, gapCenterZ);
     const gapBody = physicsWorld.createRigidBody(
       RAPIER.RigidBodyDesc.fixed().setTranslation(
         gapCenterX,
