@@ -1829,7 +1829,7 @@ function createStairGapBoxes() {
         visibleCushionMaterial
       );
       seatCushion.name = "upholstered barstool seat cushion";
-      seatCushion.position.set(chairX, barstoolSeatTopY + 0.045, barstoolZ);
+      seatCushion.position.set(chairX, barstoolSeatTopY - 0.045, barstoolZ);
       seatCushion.castShadow = true;
       seatCushion.receiveShadow = true;
       scene.add(seatCushion);
