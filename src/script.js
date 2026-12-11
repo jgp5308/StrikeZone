@@ -1372,11 +1372,10 @@ function createStairGapBoxes() {
       }
     }
 
-    // Use four continuous player barriers around the rail perimeter instead
-    // of separate blockers for every post, corner, and rung. This prevents
-    // movement from slipping through the small visual seams between pieces.
+    // Use continuous player barriers on the front and two sides instead of
+    // separate blockers for every post, corner, and rung. Leave the rear open
+    // so the player can approach the chairs from behind.
     addPlayerCollisionBox(gapWidth, railingThickness, gapCenterX, frontZ);
-    addPlayerCollisionBox(gapWidth, railingThickness, gapCenterX, backZ);
     addPlayerCollisionBox(railingThickness, gapDepth, leftX, gapCenterZ);
     addPlayerCollisionBox(railingThickness, gapDepth, rightX, gapCenterZ);
 
