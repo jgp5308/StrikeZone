@@ -127,6 +127,11 @@ const railingMaterial = new THREE.MeshStandardMaterial({
   roughness: 0.36,
   metalness: 0.62,
 });
+const barTabletopMaterial = new THREE.MeshStandardMaterial({
+  color: 0x4a2c1b,
+  roughness: 0.42,
+  metalness: 0.08,
+});
 
 function addPlayerCollisionBox(width, depth, centerX, centerZ, padding = 0.2) {
   playerCollisionBoxes.push({
@@ -1198,6 +1203,37 @@ function createStairGapBoxes() {
         );
       }
     }
+
+    const tabletopThickness = 0.1;
+    const tabletopWidth = gapWidth + railingCornerSize;
+    const tabletopDepth = gapDepth / 3;
+    const tabletopY = railTopY + railingCornerSize / 2 + tabletopThickness / 2;
+    const tabletopZ = frontZ + tabletopDepth / 2;
+    const tabletop = new THREE.Mesh(
+      new THREE.BoxGeometry(tabletopWidth, tabletopThickness, tabletopDepth),
+      barTabletopMaterial
+    );
+    tabletop.position.set(gapCenterX, tabletopY, tabletopZ);
+    tabletop.castShadow = true;
+    tabletop.receiveShadow = true;
+    scene.add(tabletop);
+
+    addPlayerCollisionBox(tabletopWidth, tabletopDepth, gapCenterX, tabletopZ);
+    const tabletopBody = physicsWorld.createRigidBody(
+      RAPIER.RigidBodyDesc.fixed().setTranslation(
+        gapCenterX,
+        tabletopY,
+        tabletopZ
+      )
+    );
+    physicsWorld.createCollider(
+      RAPIER.ColliderDesc.cuboid(
+        tabletopWidth / 2,
+        tabletopThickness / 2,
+        tabletopDepth / 2
+      ),
+      tabletopBody
+    );
   }
 }
 
