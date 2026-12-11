@@ -1207,7 +1207,7 @@ function createStairGapBoxes() {
     const tabletopThickness = 0.1;
     const tabletopWidth = gapWidth + railingCornerSize;
     const tabletopDepth = gapDepth / 3;
-    const tabletopY = railTopY + railingCornerSize / 2 + tabletopThickness / 2;
+    const tabletopY = railTopY + railingThickness / 2 + tabletopThickness / 2;
     const tabletopZ = frontZ + tabletopDepth / 2;
     const tabletop = new THREE.Mesh(
       new THREE.BoxGeometry(tabletopWidth, tabletopThickness, tabletopDepth),
