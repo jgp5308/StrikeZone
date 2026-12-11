@@ -1311,22 +1311,34 @@ function createSpectatorLoungeDecor() {
   const carpetTexture = new THREE.CanvasTexture(carpetCanvas);
   carpetTexture.wrapS = THREE.RepeatWrapping;
   carpetTexture.wrapT = THREE.RepeatWrapping;
-  carpetTexture.repeat.set(5, 7);
   carpetTexture.anisotropy = renderer.capabilities.getMaxAnisotropy();
   carpetTexture.colorSpace = THREE.SRGBColorSpace;
   carpetMaterial.map = carpetTexture;
+  const carpetTileWorldSize = 0.62;
+  const createCarpetMaterial = (width, depth) => {
+    const material = carpetMaterial.clone();
+    const texture = carpetTexture.clone();
+    texture.wrapS = THREE.RepeatWrapping;
+    texture.wrapT = THREE.RepeatWrapping;
+    texture.repeat.set(
+      width / (carpetTileWorldSize * 4),
+      depth / (carpetTileWorldSize * 4)
+    );
+    texture.needsUpdate = true;
+    material.map = texture;
+    material.needsUpdate = true;
+    return material;
+  };
 
   const carpetThickness = 0.018;
   const carpetMarginX = 0.18;
   const carpetFloorOffset = 0.001;
   for (const railFloor of spectatorRailFloorLayouts) {
+    const railCarpetWidth = railFloor.maxX - railFloor.minX - 0.08;
+    const railCarpetDepth = railFloor.endZ - railFloor.startZ - 0.08;
     const railCarpet = new THREE.Mesh(
-      new THREE.BoxGeometry(
-        railFloor.maxX - railFloor.minX - 0.08,
-        carpetThickness,
-        railFloor.endZ - railFloor.startZ - 0.08
-      ),
-      carpetMaterial
+      new THREE.BoxGeometry(railCarpetWidth, carpetThickness, railCarpetDepth),
+      createCarpetMaterial(railCarpetWidth, railCarpetDepth)
     );
     railCarpet.name = "retro carpet under raised rail seating";
     railCarpet.position.set(
@@ -1340,13 +1352,11 @@ function createSpectatorLoungeDecor() {
 
   const upperCarpetStartZ = topFloor.startZ + 0.04;
   const upperCarpetEndZ = wallZ - 0.07;
+  const upperCarpetWidth = maxX - minX - carpetMarginX * 2;
+  const upperCarpetDepth = upperCarpetEndZ - upperCarpetStartZ;
   const upperCarpet = new THREE.Mesh(
-    new THREE.BoxGeometry(
-      maxX - minX - carpetMarginX * 2,
-      carpetThickness,
-      upperCarpetEndZ - upperCarpetStartZ
-    ),
-    carpetMaterial
+    new THREE.BoxGeometry(upperCarpetWidth, carpetThickness, upperCarpetDepth),
+    createCarpetMaterial(upperCarpetWidth, upperCarpetDepth)
   );
   upperCarpet.name = "retro carpet across raised spectator floor";
   upperCarpet.position.set(
