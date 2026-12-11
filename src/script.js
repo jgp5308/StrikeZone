@@ -1643,13 +1643,6 @@ function createStairGapBoxes() {
     gapBox.castShadow = true;
     gapBox.receiveShadow = true;
     scene.add(gapBox);
-    spectatorRailFloorLayouts.push({
-      minX: leftRamp.maxX,
-      maxX: rightRamp.minX,
-      startZ: leftRamp.startZ,
-      endZ: leftRamp.endZ,
-      topY: boxTopY,
-    });
     playerWalkableRaisedFloors.push({
       minX: leftRamp.maxX,
       maxX: rightRamp.minX,
@@ -1671,6 +1664,13 @@ function createStairGapBoxes() {
     );
 
     const boxTopY = leftRamp.baseY + gapHeight;
+    spectatorRailFloorLayouts.push({
+      minX: leftRamp.maxX,
+      maxX: rightRamp.minX,
+      startZ: leftRamp.startZ,
+      endZ: leftRamp.endZ,
+      topY: boxTopY,
+    });
     const railTopY = boxTopY + railingHeight;
     const leftX = gapCenterX - gapWidth / 2;
     const rightX = gapCenterX + gapWidth / 2;
