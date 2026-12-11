@@ -1778,12 +1778,6 @@ function createStairGapBoxes() {
       0.02,
       0.009
     );
-    const barstoolCushionRingGeometry = new THREE.TorusGeometry(
-      barstoolSeatRadius * 0.72,
-      0.012,
-      6,
-      16
-    );
     const barstoolFootrestGeometry = new THREE.TorusGeometry(
       barstoolPedestalRadius * 2.15,
       0.025,
@@ -1814,14 +1808,6 @@ function createStairGapBoxes() {
       seatCushion.castShadow = true;
       seatCushion.receiveShadow = true;
       scene.add(seatCushion);
-      const cushionRing = new THREE.Mesh(
-        barstoolCushionRingGeometry,
-        spectatorCoralMaterial
-      );
-      cushionRing.rotation.x = Math.PI / 2;
-      cushionRing.position.set(chairX, barstoolSeatTopY + 0.006, barstoolZ);
-      cushionRing.castShadow = true;
-      scene.add(cushionRing);
       addBarstoolCollider(
         barstoolSeatRadius * 2,
         barstoolSeatThickness,
