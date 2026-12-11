@@ -142,9 +142,17 @@ const barTabletopMaterial = new THREE.MeshStandardMaterial({
   metalness: 0.08,
 });
 
-function addPlayerCollisionBox(width, depth, centerX, centerZ, padding = 0) {
+function addPlayerCollisionBox(
+  width,
+  depth,
+  centerX,
+  centerZ,
+  padding = 0,
+  supportsPlayer = false
+) {
   playerCollisionBoxes.push({
     shape: "box",
+    supportsPlayer,
     centerX,
     centerZ,
     halfWidth: width / 2 + padding,
@@ -152,9 +160,16 @@ function addPlayerCollisionBox(width, depth, centerX, centerZ, padding = 0) {
   });
 }
 
-function addPlayerCollisionEllipse(radiusX, radiusZ, centerX, centerZ) {
+function addPlayerCollisionEllipse(
+  radiusX,
+  radiusZ,
+  centerX,
+  centerZ,
+  supportsPlayer = false
+) {
   playerCollisionBoxes.push({
     shape: "ellipse",
+    supportsPlayer,
     centerX,
     centerZ,
     radiusX,
@@ -163,10 +178,11 @@ function addPlayerCollisionEllipse(radiusX, radiusZ, centerX, centerZ) {
 }
 
 function resolvePlayerCollisions() {
-  if (playerPlatformTopY !== null || playerJumpOffset > 0.05) return;
+  if (playerJumpOffset > 0.05) return;
   for (let iteration = 0; iteration < 3; iteration += 1) {
     let wasPushed = false;
     for (const box of playerCollisionBoxes) {
+      if (playerPlatformTopY !== null && box.supportsPlayer) continue;
       const deltaX = camera.position.x - box.centerX;
       const deltaZ = camera.position.z - box.centerZ;
 
@@ -1239,7 +1255,7 @@ function createStairGapBoxes() {
     railingPart.receiveShadow = true;
     scene.add(railingPart);
 
-    addPlayerCollisionBox(width, depth, x, z, 0.06);
+    addPlayerCollisionBox(width, depth, x, z);
     const railingBody = physicsWorld.createRigidBody(
       RAPIER.RigidBodyDesc.fixed().setTranslation(x, y, z)
     );
@@ -1256,12 +1272,13 @@ function createStairGapBoxes() {
     x,
     y,
     z,
-    playerShape = "box"
+    playerShape = "box",
+    supportsPlayer = false
   ) => {
     if (playerShape === "ellipse") {
-      addPlayerCollisionEllipse(width / 2, depth / 2, x, z);
+      addPlayerCollisionEllipse(width / 2, depth / 2, x, z, supportsPlayer);
     } else {
-      addPlayerCollisionBox(width, depth, x, z);
+      addPlayerCollisionBox(width, depth, x, z, 0, supportsPlayer);
     }
     const body = physicsWorld.createRigidBody(
       RAPIER.RigidBodyDesc.fixed().setTranslation(x, y, z)
@@ -1380,7 +1397,14 @@ function createStairGapBoxes() {
     tabletop.receiveShadow = true;
     scene.add(tabletop);
 
-    addPlayerCollisionBox(tabletopWidth, tabletopDepth, gapCenterX, tabletopZ);
+    addPlayerCollisionBox(
+      tabletopWidth,
+      tabletopDepth,
+      gapCenterX,
+      tabletopZ,
+      0,
+      true
+    );
     const tabletopBody = physicsWorld.createRigidBody(
       RAPIER.RigidBodyDesc.fixed().setTranslation(
         gapCenterX,
@@ -1461,7 +1485,8 @@ function createStairGapBoxes() {
         chairX,
         barstoolSeatY,
         barstoolZ,
-        "ellipse"
+        "ellipse",
+        true
       );
       addPlayerJumpPlatform(
         barstoolSeatRadius * 2,
@@ -1492,7 +1517,8 @@ function createStairGapBoxes() {
         chairX,
         boxTopY + barstoolPedestalHeight / 2,
         barstoolZ,
-        "ellipse"
+        "ellipse",
+        true
       );
 
       const backrest = new THREE.Mesh(
