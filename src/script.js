@@ -117,6 +117,7 @@ const playerWalkableRamps = [];
 const playerWalkableRaisedFloors = [];
 const playerJumpPlatforms = [];
 const seatingAreaLayouts = [];
+const spectatorRailFloorLayouts = [];
 let playerPlatformTopY = null;
 const PLAYER_JUMP_SPEED = 4.6;
 const PLAYER_JUMP_GRAVITY = 13;
@@ -1278,7 +1279,9 @@ function createConnectedSeatingFloor() {
 }
 
 function createSpectatorLoungeDecor() {
-  const topFloor = playerWalkableRaisedFloors[playerWalkableRaisedFloors.length - 1];
+  const topFloor = playerWalkableRaisedFloors.reduce((highest, floorLayout) =>
+    floorLayout.endZ > highest.endZ ? floorLayout : highest
+  );
   if (!topFloor || seatingAreaLayouts.length === 0) return;
 
   const minX = Math.min(...seatingAreaLayouts.map((layout) => layout.minX));
@@ -1328,29 +1331,24 @@ function createSpectatorLoungeDecor() {
   const carpetThickness = 0.018;
   const carpetMarginX = 0.18;
   const carpetFloorOffset = 0.001;
-  const lowerFrontZ = Math.min(
-    ...seatingAreaLayouts.map((layout) => layout.frontZ)
-  );
-  const lowerBackZ = Math.max(
-    ...seatingAreaLayouts.map((layout) => layout.backZ)
-  );
-  const lowerFloorY = seatingAreaLayouts[0].floorY;
-  const lowerCarpet = new THREE.Mesh(
-    new THREE.BoxGeometry(
-      maxX - minX - carpetMarginX * 2,
-      carpetThickness,
-      lowerBackZ - lowerFrontZ - 0.08
-    ),
-    carpetMaterial
-  );
-  lowerCarpet.name = "retro carpet under spectator seating";
-  lowerCarpet.position.set(
-    (minX + maxX) / 2,
-    lowerFloorY + 0.02 + carpetThickness / 2 + carpetFloorOffset,
-    (lowerFrontZ + lowerBackZ) / 2
-  );
-  lowerCarpet.receiveShadow = true;
-  scene.add(lowerCarpet);
+  for (const railFloor of spectatorRailFloorLayouts) {
+    const railCarpet = new THREE.Mesh(
+      new THREE.BoxGeometry(
+        railFloor.maxX - railFloor.minX - 0.08,
+        carpetThickness,
+        railFloor.endZ - railFloor.startZ - 0.08
+      ),
+      carpetMaterial
+    );
+    railCarpet.name = "retro carpet under raised rail seating";
+    railCarpet.position.set(
+      (railFloor.minX + railFloor.maxX) / 2,
+      railFloor.topY + carpetThickness / 2 + carpetFloorOffset,
+      (railFloor.startZ + railFloor.endZ) / 2
+    );
+    railCarpet.receiveShadow = true;
+    scene.add(railCarpet);
+  }
 
   const upperCarpetStartZ = topFloor.startZ + 0.04;
   const upperCarpetEndZ = wallZ - 0.07;
@@ -1645,6 +1643,13 @@ function createStairGapBoxes() {
     gapBox.castShadow = true;
     gapBox.receiveShadow = true;
     scene.add(gapBox);
+    spectatorRailFloorLayouts.push({
+      minX: leftRamp.maxX,
+      maxX: rightRamp.minX,
+      startZ: leftRamp.startZ,
+      endZ: leftRamp.endZ,
+      topY: boxTopY,
+    });
     playerWalkableRaisedFloors.push({
       minX: leftRamp.maxX,
       maxX: rightRamp.minX,
@@ -3588,8 +3593,8 @@ for (let pairIndex = 1; pairIndex < visualLanePairStarts.length; pairIndex += 1)
 }
 
 createConnectedSeatingFloor();
-createSpectatorLoungeDecor();
 createStairGapBoxes();
+createSpectatorLoungeDecor();
 createFoulLineSensorHousing();
 
 const pins = [];
