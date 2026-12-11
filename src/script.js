@@ -1255,7 +1255,6 @@ function createStairGapBoxes() {
     railingPart.receiveShadow = true;
     scene.add(railingPart);
 
-    addPlayerCollisionBox(width, depth, x, z);
     const railingBody = physicsWorld.createRigidBody(
       RAPIER.RigidBodyDesc.fixed().setTranslation(x, y, z)
     );
@@ -1382,6 +1381,14 @@ function createStairGapBoxes() {
         );
       }
     }
+
+    // Use four continuous player barriers around the rail perimeter instead
+    // of separate blockers for every post, corner, and rung. This prevents
+    // movement from slipping through the small visual seams between pieces.
+    addPlayerCollisionBox(gapWidth, railingThickness, gapCenterX, frontZ);
+    addPlayerCollisionBox(gapWidth, railingThickness, gapCenterX, backZ);
+    addPlayerCollisionBox(railingThickness, gapDepth, leftX, gapCenterZ);
+    addPlayerCollisionBox(railingThickness, gapDepth, rightX, gapCenterZ);
 
     const tabletopThickness = 0.1;
     const tabletopWidth = gapWidth - railingCornerSize;
