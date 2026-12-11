@@ -1351,24 +1351,38 @@ function createSpectatorLoungeDecor() {
 
   const wallZ = topFloor.endZ + 0.08;
   const wallHeight = 2.8;
-  const wallpaperMaterial = new THREE.MeshStandardMaterial({
-    color: 0xffffff,
+  const paintMaterial = new THREE.MeshStandardMaterial({
+    color: 0x197f83,
     roughness: 0.72,
-    metalness: 0.02,
+    metalness: 0,
   });
-  const wallpaperTexture = new THREE.TextureLoader().load(
-    "/retro-atomic-bowling-pattern.png"
-  );
-  wallpaperTexture.wrapS = THREE.RepeatWrapping;
-  wallpaperTexture.wrapT = THREE.RepeatWrapping;
-  wallpaperTexture.repeat.set(Math.max(2, (maxX - minX) / 4), 1.25);
-  wallpaperTexture.anisotropy = renderer.capabilities.getMaxAnisotropy();
-  wallpaperTexture.colorSpace = THREE.SRGBColorSpace;
-  wallpaperMaterial.map = wallpaperTexture;
+  const paintCanvas = document.createElement("canvas");
+  paintCanvas.width = 64;
+  paintCanvas.height = 64;
+  const paintContext = paintCanvas.getContext("2d");
+  paintContext.fillStyle = "#197f83";
+  paintContext.fillRect(0, 0, 64, 64);
+  for (let index = 0; index < 420; index += 1) {
+    const shade = 105 + Math.floor(Math.random() * 20);
+    paintContext.fillStyle = `rgba(${shade - 25}, ${shade + 35}, ${shade + 38}, 0.08)`;
+    paintContext.fillRect(
+      Math.floor(Math.random() * 64),
+      Math.floor(Math.random() * 64),
+      1,
+      1
+    );
+  }
+  const paintTexture = new THREE.CanvasTexture(paintCanvas);
+  paintTexture.wrapS = THREE.RepeatWrapping;
+  paintTexture.wrapT = THREE.RepeatWrapping;
+  paintTexture.repeat.set(Math.max(2, (maxX - minX) / 3), 2);
+  paintTexture.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  paintTexture.colorSpace = THREE.SRGBColorSpace;
+  paintMaterial.map = paintTexture;
 
   const wall = new THREE.Mesh(
     new THREE.BoxGeometry(maxX - minX, wallHeight, 0.12),
-    wallpaperMaterial
+    paintMaterial
   );
   wall.name = "retro wallpaper spectator lounge wall";
   wall.position.set((minX + maxX) / 2, topSurfaceY + wallHeight / 2, wallZ);
@@ -1387,53 +1401,99 @@ function createSpectatorLoungeDecor() {
 
   const wallTrim = new THREE.Mesh(
     new THREE.BoxGeometry(maxX - minX, 0.07, 0.18),
-    spectatorCoralMaterial
+    barTabletopMaterial
   );
   wallTrim.position.set((minX + maxX) / 2, topSurfaceY + 0.55, wallZ - 0.04);
   wallTrim.castShadow = true;
   scene.add(wallTrim);
 
-  const panelCount = Math.max(3, Math.min(8, Math.floor((maxX - minX) / 3.5)));
-  const panelSpacing = (maxX - minX) / panelCount;
-  for (let panelIndex = 0; panelIndex < panelCount; panelIndex += 1) {
-    const panelX = minX + panelSpacing * (panelIndex + 0.5);
-    const panel = new THREE.Mesh(
-      new THREE.BoxGeometry(1.2, 0.86, 0.06),
-      spectatorCreamMaterial
+  const stripeWidth = maxX - minX;
+  for (const stripe of [
+    { y: topSurfaceY + 1.93, material: spectatorCreamMaterial },
+    { y: topSurfaceY + 1.77, material: spectatorCoralMaterial },
+  ]) {
+    const accentStripe = new THREE.Mesh(
+      new THREE.BoxGeometry(stripeWidth, 0.075, 0.025),
+      stripe.material
     );
-    panel.position.set(panelX, topSurfaceY + 1.42, wallZ - 0.1);
-    panel.castShadow = true;
-    panel.receiveShadow = true;
-    scene.add(panel);
+    accentStripe.position.set((minX + maxX) / 2, stripe.y, wallZ - 0.075);
+    accentStripe.receiveShadow = true;
+    scene.add(accentStripe);
+  }
 
-    const panelStripe = new THREE.Mesh(
-      new THREE.BoxGeometry(1.02, 0.11, 0.025),
-      panelIndex % 2 === 0
-        ? spectatorTurquoiseMaterial
-        : spectatorCoralMaterial
+  const panelDivisionCount = Math.max(4, Math.floor(stripeWidth / 1.5));
+  const panelDivisionSpacing = stripeWidth / panelDivisionCount;
+  for (let divisionIndex = 1; divisionIndex < panelDivisionCount; divisionIndex += 1) {
+    const panelDivision = new THREE.Mesh(
+      new THREE.BoxGeometry(0.025, 0.43, 0.025),
+      railingMaterial
     );
-    panelStripe.position.set(panelX, topSurfaceY + 1.42, wallZ - 0.14);
-    scene.add(panelStripe);
+    panelDivision.position.set(
+      minX + divisionIndex * panelDivisionSpacing,
+      topSurfaceY + 0.29,
+      wallZ - 0.12
+    );
+    panelDivision.castShadow = true;
+    scene.add(panelDivision);
+  }
 
-    const bowlingBallAccent = new THREE.Mesh(
-      new THREE.SphereGeometry(0.16, 12, 8),
-      panelIndex % 2 === 0
-        ? spectatorCoralMaterial
-        : spectatorTurquoiseMaterial
+  const pinLightGeometry = new THREE.LatheGeometry(
+    [
+      new THREE.Vector2(0.06, 0),
+      new THREE.Vector2(0.1, 0.08),
+      new THREE.Vector2(0.12, 0.28),
+      new THREE.Vector2(0.1, 0.48),
+      new THREE.Vector2(0.07, 0.63),
+      new THREE.Vector2(0.08, 0.76),
+      new THREE.Vector2(0.11, 0.86),
+      new THREE.Vector2(0.08, 0.98),
+      new THREE.Vector2(0, 1.04),
+    ],
+    12
+  );
+  const pinLightMaterial = new THREE.MeshStandardMaterial({
+    color: 0xffefd0,
+    emissive: 0xffa94f,
+    emissiveIntensity: 0.28,
+    roughness: 0.42,
+    metalness: 0.02,
+  });
+  const pinStripeMaterial = new THREE.MeshStandardMaterial({
+    color: 0xc95a4c,
+    emissive: 0x3d100a,
+    emissiveIntensity: 0.12,
+    roughness: 0.5,
+  });
+  const lightCount = Math.max(4, Math.min(8, Math.floor(stripeWidth / 3.5)));
+  const lightSpacing = stripeWidth / lightCount;
+  for (let lightIndex = 0; lightIndex < lightCount; lightIndex += 1) {
+    const lightX = minX + lightSpacing * (lightIndex + 0.5);
+    const mountingPlate = new THREE.Mesh(
+      new THREE.BoxGeometry(0.26, 0.4, 0.05),
+      barTabletopMaterial
     );
-    bowlingBallAccent.position.set(panelX, topSurfaceY + 1.67, wallZ - 0.15);
-    bowlingBallAccent.castShadow = true;
-    scene.add(bowlingBallAccent);
+    mountingPlate.position.set(lightX, topSurfaceY + 1.42, wallZ - 0.095);
+    mountingPlate.castShadow = true;
+    scene.add(mountingPlate);
 
-    const sconce = new THREE.Mesh(
-      new THREE.BoxGeometry(0.1, 0.24, 0.08),
-      spectatorCreamMaterial
-    );
-    sconce.position.set(panelX, topSurfaceY + 2.1, wallZ - 0.12);
-    scene.add(sconce);
-    const sconceLight = new THREE.PointLight(0xffb36b, 0.8, 4.5, 2);
-    sconceLight.position.set(panelX, topSurfaceY + 2.0, wallZ - 0.3);
-    scene.add(sconceLight);
+    const pinLight = new THREE.Mesh(pinLightGeometry, pinLightMaterial);
+    pinLight.position.set(lightX, topSurfaceY + 1.02, wallZ - 0.14);
+    pinLight.castShadow = true;
+    scene.add(pinLight);
+
+    for (const stripeY of [0.68, 0.76]) {
+      const pinStripe = new THREE.Mesh(
+        new THREE.TorusGeometry(0.092, 0.013, 6, 12),
+        pinStripeMaterial
+      );
+      pinStripe.rotation.x = Math.PI / 2;
+      pinStripe.position.set(lightX, topSurfaceY + stripeY, wallZ - 0.145);
+      scene.add(pinStripe);
+    }
+
+    const pinLightSource = new THREE.PointLight(0xffbd70, 0.28, 3.2, 2);
+    pinLightSource.position.set(lightX, topSurfaceY + 1.45, wallZ - 0.3);
+    scene.add(pinLightSource);
   }
 }
 
