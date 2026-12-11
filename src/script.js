@@ -113,6 +113,7 @@ const PIN_CAMERA_HEIGHT = 1.05;
 const followCameraDirection = new THREE.Vector3();
 const followCameraTarget = new THREE.Vector3();
 const playerCollisionBoxes = [];
+const playerWalkableRamps = [];
 
 function addPlayerCollisionBox(width, depth, centerX, centerZ, padding = 0.2) {
   playerCollisionBoxes.push({
@@ -142,6 +143,31 @@ function resolvePlayerCollisions() {
     }
     if (!wasPushed) break;
   }
+}
+
+function updatePlayerRampHeight() {
+  let targetHeight = PLAYER_HEIGHT_WORLD;
+  for (const ramp of playerWalkableRamps) {
+    if (
+      camera.position.x < ramp.minX ||
+      camera.position.x > ramp.maxX ||
+      camera.position.z < ramp.startZ ||
+      camera.position.z > ramp.endZ
+    ) continue;
+
+    const progress = THREE.MathUtils.clamp(
+      (camera.position.z - ramp.startZ) / (ramp.endZ - ramp.startZ),
+      0,
+      1
+    );
+    targetHeight = THREE.MathUtils.lerp(
+      ramp.startHeight,
+      ramp.endHeight,
+      progress
+    );
+    break;
+  }
+  camera.position.y = targetHeight;
 }
 
 const lane = new THREE.Mesh(
@@ -792,9 +818,19 @@ function createSeatingArea(offsetX = 0, collisionEnabled = true) {
       stepDepth,
       seatingCenterX,
       step.position.y,
-      step.position.z
+      step.position.z,
+      0,
+      false
     );
   }
+  playerWalkableRamps.push({
+    minX: seatingCenterX - stepWidth / 2,
+    maxX: seatingCenterX + stepWidth / 2,
+    startZ: seatingFloorBackZ,
+    endZ: seatingFloorBackZ + stepCount * stepDepth,
+    startHeight: PLAYER_HEIGHT_WORLD,
+    endHeight: PLAYER_HEIGHT_WORLD + stepCount * stepHeight,
+  });
 
   const createSeat = (rowIndex, seatIndex, seatX, seatZ) => {
     const seat = new THREE.Group();
@@ -3876,6 +3912,7 @@ function updateMovement(deltaSeconds) {
   }
 
   resolvePlayerCollisions();
+  updatePlayerRampHeight();
 
   camera.position.x = THREE.MathUtils.clamp(
     camera.position.x,
