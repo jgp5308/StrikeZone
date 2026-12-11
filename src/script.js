@@ -1306,11 +1306,6 @@ function createSpectatorLoungeDecor() {
       carpetContext.fillStyle =
         (row + column) % 2 === 0 ? "#f1dfbd" : "#d35f54";
       carpetContext.fillRect(tileX, tileY, 28, 28);
-      carpetContext.strokeStyle = "#28575a";
-      carpetContext.lineWidth = 2;
-      carpetContext.strokeRect(tileX + 3, tileY + 3, 22, 22);
-      carpetContext.fillStyle = "#e1a546";
-      carpetContext.fillRect(tileX + 12, tileY + 12, 4, 4);
     }
   }
   const carpetTexture = new THREE.CanvasTexture(carpetCanvas);
