@@ -750,7 +750,6 @@ function fillBetweenLaneApproaches(centerX = 0) {
 }
 
 function createSeatingArea(offsetX = 0, collisionEnabled = true) {
-  const baseY = floor.position.y + 0.15;
   const seatingCenterX = SECOND_LANE_CENTER_X / 2 + offsetX;
   const seatingCenterZ = APPROACH_END_Z + 2.05;
   const gutterLineOffset = SECOND_LANE_CENTER_X / 2 + GUTTER_TRACK_X;
@@ -827,6 +826,26 @@ function createSeatingArea(offsetX = 0, collisionEnabled = true) {
     return geometry;
   };
 
+  const concaveSeatGeometry = (width, height, depth, dip) => {
+    const geometry = new THREE.BoxGeometry(width, height, depth, 8, 1, 8);
+    const positions = geometry.attributes.position;
+    for (let index = 0; index < positions.count; index += 1) {
+      const x = positions.getX(index);
+      const y = positions.getY(index);
+      const z = positions.getZ(index);
+      if (y <= 0) continue;
+
+      const xEdgeDistance = Math.min(1, Math.abs(x) / (width / 2));
+      const zEdgeDistance = Math.min(1, Math.abs(z) / (depth / 2));
+      const centerWeight =
+        Math.pow(1 - xEdgeDistance, 1.4) * Math.pow(1 - zEdgeDistance, 1.4);
+      positions.setY(index, y - dip * centerWeight);
+    }
+    positions.needsUpdate = true;
+    geometry.computeVertexNormals();
+    return geometry;
+  };
+
   const addPart = (group, geometry, material, x, y, z) => {
     const part = new THREE.Mesh(geometry, material);
     part.position.set(x, y, z);
@@ -891,7 +910,8 @@ function createSeatingArea(offsetX = 0, collisionEnabled = true) {
     seatZs[seatZs.length - 1] - seatZs[0] + 1.1 + seatingFloorBackExtension;
   // Lift the lounge floor clear of the environment floor to prevent
   // coplanar texture flicker along the seating base.
-  const seatingFloorY = floor.position.y + 0.13;
+  const seatingFloorY = floor.position.y + 0.15;
+  const baseY = seatingFloorY + 0.02;
   const seatingFloorCenterZ = seatingCenterZ - 0.2 + seatingFloorBackExtension / 2;
   const seatingFloor = new THREE.Mesh(
     new THREE.BoxGeometry(seatingFloorWidth, 0.04, seatingFloorDepth),
@@ -999,7 +1019,7 @@ function createSeatingArea(offsetX = 0, collisionEnabled = true) {
 
     addPart(
       chairShell,
-      rotateChairGeometry(roundedBoxGeometry(0.8, 0.11, 0.84, 0.065)),
+      rotateChairGeometry(roundedBoxGeometry(0.86, 0.11, 0.9, 0.065)),
       whiteOutlineMaterial,
       seatX,
       baseY + 0.36 + chairLift,
@@ -1007,7 +1027,7 @@ function createSeatingArea(offsetX = 0, collisionEnabled = true) {
     );
     addPart(
       chairShell,
-      rotateChairGeometry(roundedBoxGeometry(0.74, 0.15, 0.78, 0.08)),
+      rotateChairGeometry(concaveSeatGeometry(0.8, 0.15, 0.84, 0.032)),
       turquoiseMaterial,
       seatX,
       baseY + 0.405 + chairLift,
@@ -1048,9 +1068,9 @@ function createSeatingArea(offsetX = 0, collisionEnabled = true) {
       seatZ + 0.31
     );
     addFurnitureCollider(
-      0.84,
+      0.9,
       0.15,
-      0.8,
+      0.86,
       seatX,
       baseY + 0.36 + chairLift,
       seatZ,
