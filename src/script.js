@@ -146,6 +146,11 @@ const spectatorCoralMaterial = new THREE.MeshStandardMaterial({
   roughness: 0.52,
   metalness: 0.02,
 });
+const spectatorTurquoiseMaterial = new THREE.MeshStandardMaterial({
+  color: 0x2cabb0,
+  roughness: 0.66,
+  metalness: 0.03,
+});
 const spectatorCreamMaterial = new THREE.MeshStandardMaterial({
   color: 0xf0e2c4,
   roughness: 0.72,
@@ -773,15 +778,10 @@ function createSeatingArea(offsetX = 0, collisionEnabled = true) {
     roughness: 0.7,
     metalness: 0.04,
   });
-  const coralMaterial = new THREE.MeshStandardMaterial({
-    color: 0xd95b50,
-    roughness: 0.52,
+  const whiteOutlineMaterial = new THREE.MeshStandardMaterial({
+    color: 0xe6eeee,
+    roughness: 0.56,
     metalness: 0.02,
-  });
-  const creamMaterial = new THREE.MeshStandardMaterial({
-    color: 0xf0e2c4,
-    roughness: 0.72,
-    metalness: 0.01,
   });
   const barMaterial = new THREE.MeshStandardMaterial({
     color: 0x24292b,
@@ -790,8 +790,8 @@ function createSeatingArea(offsetX = 0, collisionEnabled = true) {
   });
   const seatingFloorMaterial = spectatorWalnutFloorMaterial;
   const tableMaterial = new THREE.MeshPhysicalMaterial({
-    color: 0x6b3d26,
-    roughness: 0.48,
+    color: 0xe6eeee,
+    roughness: 0.4,
     metalness: 0.02,
     clearcoat: 0.26,
     clearcoatRoughness: 0.2,
@@ -997,52 +997,36 @@ function createSeatingArea(offsetX = 0, collisionEnabled = true) {
 
     addPart(
       chairShell,
-      rotateChairGeometry(roundedBoxGeometry(0.86, 0.16, 0.82, 0.09)),
-      barMaterial,
+      rotateChairGeometry(roundedBoxGeometry(0.8, 0.11, 0.84, 0.065)),
+      whiteOutlineMaterial,
       seatX,
-      baseY + 0.31 + chairLift,
+      baseY + 0.36 + chairLift,
       seatZ
     );
     addPart(
       chairShell,
-      rotateChairGeometry(roundedBoxGeometry(0.72, 0.17, 0.68, 0.09)),
+      rotateChairGeometry(roundedBoxGeometry(0.74, 0.15, 0.78, 0.08)),
       turquoiseMaterial,
       seatX,
-      baseY + 0.41 + chairLift,
-      seatZ
-    );
-    addPart(
-      chairShell,
-      rotateChairGeometry(roundedBoxGeometry(0.66, 0.13, 0.62, 0.075)),
-      creamMaterial,
-      seatX,
-      baseY + 0.49 + chairLift,
+      baseY + 0.405 + chairLift,
       seatZ
     );
 
     addPart(
       chairShell,
-      rotateChairGeometry(roundedBoxGeometry(0.82, 0.84, 0.17, 0.08)),
-      barMaterial,
+      rotateChairGeometry(roundedBoxGeometry(0.8, 0.8, 0.15, 0.065)),
+      whiteOutlineMaterial,
       backrestX,
-      baseY + 0.65 + chairLift,
+      baseY + 0.66 + chairLift,
       backrestZ
     );
     addPart(
       chairShell,
-      rotateChairGeometry(roundedBoxGeometry(0.68, 0.67, 0.11, 0.06)),
+      rotateChairGeometry(roundedBoxGeometry(0.74, 0.74, 0.16, 0.075)),
       turquoiseMaterial,
       backrestX,
-      baseY + 0.69 + chairLift,
-      backrestZ
-    );
-    addPart(
-      chairShell,
-      rotateChairGeometry(roundedBoxGeometry(0.58, 0.5, 0.055, 0.035)),
-      coralMaterial,
-      backrestX,
       baseY + 0.67 + chairLift,
-      backrestZ - Math.cos(chairRotation) * 0.075
+      backrestZ
     );
 
     addPart(
@@ -1180,24 +1164,6 @@ function createSeatingArea(offsetX = 0, collisionEnabled = true) {
   turquoiseTableBand.castShadow = true;
   turquoiseTableBand.receiveShadow = true;
   table.add(turquoiseTableBand);
-  const creamTableInlay = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.78, 0.78, 0.025, 32),
-    creamMaterial
-  );
-  creamTableInlay.scale.x = 0.7;
-  creamTableInlay.position.set(seatingCenterX, tableY + 0.061, tableZ);
-  creamTableInlay.castShadow = true;
-  creamTableInlay.receiveShadow = true;
-  table.add(creamTableInlay);
-  const coralTableInlay = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.28, 0.28, 0.032, 24),
-    spectatorCoralMaterial
-  );
-  coralTableInlay.scale.x = 0.7;
-  coralTableInlay.position.set(seatingCenterX, tableY + 0.078, tableZ);
-  coralTableInlay.castShadow = true;
-  coralTableInlay.receiveShadow = true;
-  table.add(coralTableInlay);
   for (const edgeY of [tableY - 0.05, tableY + 0.05]) {
     const roundedTableEdge = new THREE.Mesh(
       new THREE.TorusGeometry(1.22, 0.018, 6, 64),
@@ -1223,14 +1189,6 @@ function createSeatingArea(offsetX = 0, collisionEnabled = true) {
 
   const tableLegHeight = 0.5;
   const tableLegY = baseY + 0.25;
-  const tablePedestal = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.16, 0.23, tableLegHeight, 12),
-    barMaterial
-  );
-  tablePedestal.position.set(seatingCenterX, tableLegY, tableZ);
-  tablePedestal.castShadow = true;
-  tablePedestal.receiveShadow = true;
-  table.add(tablePedestal);
   for (const xOffset of [-0.48, 0.48]) {
     for (const zOffset of [-0.58, 0.58]) {
       addPart(
@@ -1705,9 +1663,9 @@ function createStairGapBoxes() {
     const barstoolSpacing =
       (gapWidth - barstoolEdgeInset * 2) / 3;
     const barstoolZ = tabletopZ + tabletopDepth / 2 + 0.38;
-    const barstoolBackWidth = 0.34;
-    const barstoolBackHeight = 0.44;
-    const barstoolBackThickness = 0.08;
+    const barstoolBackWidth = 0.38;
+    const barstoolBackHeight = 0.5;
+    const barstoolBackThickness = 0.1;
     const barstoolBackZ = barstoolZ + 0.18;
     const barstoolBackY = barstoolSeatTopY + barstoolBackHeight / 2;
     const barstoolSeatGeometry = new THREE.CylinderGeometry(
@@ -1727,6 +1685,23 @@ function createStairGapBoxes() {
       barstoolBackHeight,
       barstoolBackThickness
     );
+    const barstoolSeatCushionGeometry = new THREE.CylinderGeometry(
+      barstoolSeatRadius * 0.85,
+      barstoolSeatRadius * 0.85,
+      0.09,
+      20
+    );
+    const barstoolBackCushionGeometry = new THREE.BoxGeometry(
+      0.29,
+      0.35,
+      0.055
+    );
+    const barstoolCushionRingGeometry = new THREE.TorusGeometry(
+      barstoolSeatRadius * 0.72,
+      0.012,
+      6,
+      16
+    );
     const barstoolFootrestGeometry = new THREE.TorusGeometry(
       barstoolPedestalRadius * 2.15,
       0.025,
@@ -1736,12 +1711,35 @@ function createStairGapBoxes() {
     for (let chairIndex = 0; chairIndex < 4; chairIndex += 1) {
       const chairX =
         leftX + barstoolEdgeInset + chairIndex * barstoolSpacing;
+      const cushionMaterial =
+        chairIndex % 3 === 0
+          ? spectatorTurquoiseMaterial
+          : chairIndex % 3 === 1
+            ? spectatorCreamMaterial
+            : spectatorCoralMaterial;
       const seat = new THREE.Mesh(barstoolSeatGeometry, barTabletopMaterial);
       seat.name = "barstool seat";
       seat.position.set(chairX, barstoolSeatY, barstoolZ);
       seat.castShadow = true;
       seat.receiveShadow = true;
       scene.add(seat);
+      const seatCushion = new THREE.Mesh(
+        barstoolSeatCushionGeometry,
+        cushionMaterial
+      );
+      seatCushion.name = "upholstered barstool seat cushion";
+      seatCushion.position.set(chairX, barstoolSeatTopY - 0.045, barstoolZ);
+      seatCushion.castShadow = true;
+      seatCushion.receiveShadow = true;
+      scene.add(seatCushion);
+      const cushionRing = new THREE.Mesh(
+        barstoolCushionRingGeometry,
+        spectatorCoralMaterial
+      );
+      cushionRing.rotation.x = Math.PI / 2;
+      cushionRing.position.set(chairX, barstoolSeatTopY + 0.006, barstoolZ);
+      cushionRing.castShadow = true;
+      scene.add(cushionRing);
       addBarstoolCollider(
         barstoolSeatRadius * 2,
         barstoolSeatThickness,
@@ -1775,13 +1773,26 @@ function createStairGapBoxes() {
 
       const backrest = new THREE.Mesh(
         barstoolBackGeometry,
-        barTabletopMaterial
+        railingMaterial
       );
       backrest.name = "barstool backrest";
       backrest.position.set(chairX, barstoolBackY, barstoolBackZ);
       backrest.castShadow = true;
       backrest.receiveShadow = true;
       scene.add(backrest);
+      const backCushion = new THREE.Mesh(
+        barstoolBackCushionGeometry,
+        cushionMaterial
+      );
+      backCushion.name = "upholstered barstool back cushion";
+      backCushion.position.set(
+        chairX,
+        barstoolBackY,
+        barstoolBackZ - barstoolBackThickness / 2 - 0.028
+      );
+      backCushion.castShadow = true;
+      backCushion.receiveShadow = true;
+      scene.add(backCushion);
       addBarstoolCollider(
         barstoolBackWidth,
         barstoolBackHeight,
