@@ -1117,6 +1117,19 @@ function createStairGapBoxes() {
     );
   };
 
+  const addBarstoolCollider = (width, height, depth, x, y, z) => {
+    addPlayerCollisionBox(width, depth, x, z);
+    const body = physicsWorld.createRigidBody(
+      RAPIER.RigidBodyDesc.fixed().setTranslation(x, y, z)
+    );
+    physicsWorld.createCollider(
+      RAPIER.ColliderDesc.cuboid(width / 2, height / 2, depth / 2)
+        .setFriction(0.7)
+        .setRestitution(0),
+      body
+    );
+  };
+
   for (let rampIndex = 0; rampIndex < ramps.length - 1; rampIndex += 1) {
     const leftRamp = ramps[rampIndex];
     const rightRamp = ramps[rampIndex + 1];
@@ -1280,7 +1293,7 @@ function createStairGapBoxes() {
       seat.castShadow = true;
       seat.receiveShadow = true;
       scene.add(seat);
-      addFurnitureCollider(
+      addBarstoolCollider(
         barstoolSeatRadius * 2,
         barstoolSeatThickness,
         barstoolSeatRadius * 2,
@@ -1302,7 +1315,7 @@ function createStairGapBoxes() {
       pedestal.castShadow = true;
       pedestal.receiveShadow = true;
       scene.add(pedestal);
-      addFurnitureCollider(
+      addBarstoolCollider(
         barstoolPedestalRadius * 2,
         barstoolPedestalHeight,
         barstoolPedestalRadius * 2,
