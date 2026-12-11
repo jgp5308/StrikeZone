@@ -956,6 +956,19 @@ function createSeatingArea(offsetX = 0, collisionEnabled = true) {
   const stepWidth = Math.min(2.6, seatingFloorWidth * 0.58);
   const seatingFloorBackZ = seatingFloorCenterZ + seatingFloorDepth / 2;
   const seatingFloorTopY = seatingFloorY + 0.02;
+  const seatingFloorTransitionBorder = new THREE.Mesh(
+    new THREE.BoxGeometry(seatingFloorWidth, 0.012, 0.035),
+    railingMaterial
+  );
+  seatingFloorTransitionBorder.name =
+    "flush black floor border at raised seating transition";
+  seatingFloorTransitionBorder.position.set(
+    seatingCenterX,
+    seatingFloorTopY - 0.006,
+    seatingFloorBackZ
+  );
+  seatingFloorTransitionBorder.receiveShadow = true;
+  scene.add(seatingFloorTransitionBorder);
   for (let stepIndex = 0; stepIndex < stepCount; stepIndex += 1) {
     const height = (stepIndex + 1) * stepHeight;
     const step = new THREE.Mesh(
@@ -1268,6 +1281,19 @@ function createConnectedSeatingFloor() {
   );
   connectedFloor.receiveShadow = true;
   scene.add(connectedFloor);
+  const raisedFloorTransitionBorder = new THREE.Mesh(
+    new THREE.BoxGeometry(maxX - minX, 0.012, 0.035),
+    railingMaterial
+  );
+  raisedFloorTransitionBorder.name =
+    "flush black floor border at raised platform seam";
+  raisedFloorTransitionBorder.position.set(
+    (minX + maxX) / 2,
+    topSurfaceY - 0.006,
+    startZ
+  );
+  raisedFloorTransitionBorder.receiveShadow = true;
+  scene.add(raisedFloorTransitionBorder);
   playerWalkableRaisedFloors.push({
     minX,
     maxX,
@@ -1789,12 +1815,6 @@ function createStairGapBoxes() {
       0.09,
       0.025
     );
-    const barstoolSeatBorderGeometry = new THREE.TorusGeometry(
-      barstoolSeatRadius * 0.74 + 0.012,
-      0.012,
-      8,
-      32
-    );
     const barstoolBackCushionGeometry = roundedBarstoolGeometry(
       0.35,
       0.41,
@@ -1839,20 +1859,6 @@ function createStairGapBoxes() {
       seatCushion.castShadow = true;
       seatCushion.receiveShadow = true;
       scene.add(seatCushion);
-      const seatBorder = new THREE.Mesh(
-        barstoolSeatBorderGeometry,
-        railingMaterial
-      );
-      seatBorder.name = "flush black border around barstool seat cushion";
-      seatBorder.rotation.x = Math.PI / 2;
-      seatBorder.position.set(
-        chairX,
-        barstoolSeatTopY - 0.012,
-        barstoolZ
-      );
-      seatBorder.castShadow = true;
-      seatBorder.receiveShadow = true;
-      scene.add(seatBorder);
       addBarstoolCollider(
         barstoolSeatRadius * 2,
         barstoolSeatThickness,
