@@ -1216,21 +1216,15 @@ function createConnectedSeatingFloor() {
     )
   );
   const floorY = topSurfaceY - floorThickness / 2;
-  const floorMaterial = new THREE.MeshStandardMaterial({
-    color: 0x050505,
-    roughness: 0.72,
-    metalness: 0.08,
-  });
-
   const connectedFloor = new THREE.Mesh(
     new THREE.BoxGeometry(
       maxX - minX,
       floorThickness,
       floorDepth
     ),
-    floorMaterial
+    stairMaterial
   );
-  connectedFloor.name = "continuous floor behind seating areas";
+  connectedFloor.name = "continuous black floor behind seating areas";
   connectedFloor.position.set(
     (minX + maxX) / 2,
     floorY,
@@ -1309,6 +1303,13 @@ function createStairGapBoxes() {
     gapBox.castShadow = true;
     gapBox.receiveShadow = true;
     scene.add(gapBox);
+    playerWalkableRaisedFloors.push({
+      minX: leftRamp.maxX,
+      maxX: rightRamp.minX,
+      startZ: leftRamp.startZ,
+      endZ: leftRamp.endZ,
+      cameraHeight: leftRamp.endHeight,
+    });
 
     const gapBody = physicsWorld.createRigidBody(
       RAPIER.RigidBodyDesc.fixed().setTranslation(
