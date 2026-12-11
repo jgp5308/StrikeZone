@@ -1795,6 +1795,8 @@ function createStairGapBoxes() {
           : chairIndex % 3 === 1
             ? spectatorCreamMaterial
             : spectatorCoralMaterial;
+      const visibleCushionMaterial = cushionMaterial.clone();
+      visibleCushionMaterial.side = THREE.DoubleSide;
       const seat = new THREE.Mesh(barstoolSeatGeometry, barstoolBaseMaterial);
       seat.name = "barstool seat";
       seat.position.set(chairX, barstoolSeatY, barstoolZ);
@@ -1803,10 +1805,10 @@ function createStairGapBoxes() {
       scene.add(seat);
       const seatCushion = new THREE.Mesh(
         barstoolSeatCushionGeometry,
-        cushionMaterial
+        visibleCushionMaterial
       );
       seatCushion.name = "upholstered barstool seat cushion";
-      seatCushion.position.set(chairX, barstoolSeatTopY - 0.045, barstoolZ);
+      seatCushion.position.set(chairX, barstoolSeatTopY + 0.045, barstoolZ);
       seatCushion.castShadow = true;
       seatCushion.receiveShadow = true;
       scene.add(seatCushion);
