@@ -1284,59 +1284,93 @@ function createSpectatorLoungeDecor() {
   const minX = Math.min(...seatingAreaLayouts.map((layout) => layout.minX));
   const maxX = Math.max(...seatingAreaLayouts.map((layout) => layout.maxX));
   const topSurfaceY = topFloor.cameraHeight - PLAYER_HEIGHT_WORLD;
+  const wallZ = topFloor.endZ + 0.08;
   const carpetMaterial = new THREE.MeshStandardMaterial({
     color: 0xffffff,
     roughness: 0.92,
     metalness: 0,
   });
   const carpetCanvas = document.createElement("canvas");
-  carpetCanvas.width = 48;
-  carpetCanvas.height = 48;
+  carpetCanvas.width = 128;
+  carpetCanvas.height = 128;
   const carpetContext = carpetCanvas.getContext("2d");
-  carpetContext.fillStyle = "#a9c7b6";
-  carpetContext.fillRect(0, 0, 48, 48);
-  for (let row = 0; row < 3; row += 1) {
-    for (let column = 0; column < 3; column += 1) {
-      const centerX = 8 + column * 16;
-      const centerY = 8 + row * 16;
+  carpetContext.fillStyle = "#28575a";
+  carpetContext.fillRect(0, 0, 128, 128);
+  for (let row = 0; row < 4; row += 1) {
+    for (let column = 0; column < 4; column += 1) {
+      const centerX = 16 + column * 32;
+      const centerY = 16 + row * 32;
       carpetContext.save();
       carpetContext.translate(centerX, centerY);
       carpetContext.rotate(Math.PI / 4);
-      carpetContext.fillStyle = row % 2 === 0 ? "#f0e2c4" : "#c96a59";
-      carpetContext.fillRect(-2, -2, 4, 4);
+      carpetContext.fillStyle = "#f1dfbd";
+      carpetContext.fillRect(-9, -9, 18, 18);
       carpetContext.restore();
-      carpetContext.fillStyle = "#d1a24a";
-      carpetContext.fillRect(centerX + 4, centerY - 1, 2, 2);
+      carpetContext.strokeStyle = "#d35f54";
+      carpetContext.lineWidth = 3;
+      carpetContext.beginPath();
+      carpetContext.arc(centerX, centerY, 13, 0, Math.PI * 2);
+      carpetContext.stroke();
+      carpetContext.fillStyle = "#e1a546";
+      carpetContext.beginPath();
+      carpetContext.arc(centerX + 10, centerY - 10, 3, 0, Math.PI * 2);
+      carpetContext.fill();
     }
   }
   const carpetTexture = new THREE.CanvasTexture(carpetCanvas);
   carpetTexture.wrapS = THREE.RepeatWrapping;
   carpetTexture.wrapT = THREE.RepeatWrapping;
-  carpetTexture.repeat.set(8, 4.5);
+  carpetTexture.repeat.set(5, 7);
   carpetTexture.anisotropy = renderer.capabilities.getMaxAnisotropy();
   carpetTexture.colorSpace = THREE.SRGBColorSpace;
   carpetMaterial.map = carpetTexture;
 
-  const carpetMarginX = 0.34;
-  const carpetMarginZ = 0.28;
-  const carpet = new THREE.Mesh(
+  const carpetThickness = 0.018;
+  const carpetMarginX = 0.18;
+  const carpetFloorOffset = 0.001;
+  const lowerFrontZ = Math.min(
+    ...seatingAreaLayouts.map((layout) => layout.frontZ)
+  );
+  const lowerBackZ = Math.max(
+    ...seatingAreaLayouts.map((layout) => layout.backZ)
+  );
+  const lowerFloorY = seatingAreaLayouts[0].floorY;
+  const lowerCarpet = new THREE.Mesh(
     new THREE.BoxGeometry(
       maxX - minX - carpetMarginX * 2,
-      0.018,
-      topFloor.endZ - topFloor.startZ - carpetMarginZ * 2
+      carpetThickness,
+      lowerBackZ - lowerFrontZ - 0.08
     ),
     carpetMaterial
   );
-  carpet.name = "retro bowling carpet behind spectator seating";
-  carpet.position.set(
+  lowerCarpet.name = "retro carpet under spectator seating";
+  lowerCarpet.position.set(
     (minX + maxX) / 2,
-    topSurfaceY + 0.01,
-    (topFloor.startZ + topFloor.endZ) / 2
+    lowerFloorY + 0.02 + carpetThickness / 2 + carpetFloorOffset,
+    (lowerFrontZ + lowerBackZ) / 2
   );
-  carpet.receiveShadow = true;
-  scene.add(carpet);
+  lowerCarpet.receiveShadow = true;
+  scene.add(lowerCarpet);
 
-  const wallZ = topFloor.endZ + 0.08;
+  const upperCarpetStartZ = topFloor.startZ + 0.04;
+  const upperCarpetEndZ = wallZ - 0.07;
+  const upperCarpet = new THREE.Mesh(
+    new THREE.BoxGeometry(
+      maxX - minX - carpetMarginX * 2,
+      carpetThickness,
+      upperCarpetEndZ - upperCarpetStartZ
+    ),
+    carpetMaterial
+  );
+  upperCarpet.name = "retro carpet across raised spectator floor";
+  upperCarpet.position.set(
+    (minX + maxX) / 2,
+    topSurfaceY + carpetThickness / 2 + carpetFloorOffset,
+    (upperCarpetStartZ + upperCarpetEndZ) / 2
+  );
+  upperCarpet.receiveShadow = true;
+  scene.add(upperCarpet);
+
   const wallHeight = 2.8;
   const paintMaterial = new THREE.MeshStandardMaterial({
     color: 0x197f83,
