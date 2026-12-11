@@ -750,7 +750,7 @@ function fillBetweenLaneApproaches(centerX = 0) {
 }
 
 function createSeatingArea(offsetX = 0, collisionEnabled = true) {
-  const baseY = floor.position.y + 0.14;
+  const baseY = floor.position.y + 0.15;
   const seatingCenterX = SECOND_LANE_CENTER_X / 2 + offsetX;
   const seatingCenterZ = APPROACH_END_Z + 2.05;
   const gutterLineOffset = SECOND_LANE_CENTER_X / 2 + GUTTER_TRACK_X;
@@ -889,7 +889,9 @@ function createSeatingArea(offsetX = 0, collisionEnabled = true) {
   const seatingFloorBackExtension = 3 * WORLD_UNITS_PER_FOOT;
   const seatingFloorDepth =
     seatZs[seatZs.length - 1] - seatZs[0] + 1.1 + seatingFloorBackExtension;
-  const seatingFloorY = floor.position.y + 0.12;
+  // Lift the lounge floor clear of the environment floor to prevent
+  // coplanar texture flicker along the seating base.
+  const seatingFloorY = floor.position.y + 0.13;
   const seatingFloorCenterZ = seatingCenterZ - 0.2 + seatingFloorBackExtension / 2;
   const seatingFloor = new THREE.Mesh(
     new THREE.BoxGeometry(seatingFloorWidth, 0.04, seatingFloorDepth),
@@ -1690,11 +1692,11 @@ function createStairGapBoxes() {
       ),
       tabletopBody
     );
-    const barstoolSeatRadius = 0.2;
-    const barstoolSeatThickness = 0.1;
+    const barstoolSeatRadius = 0.24;
+    const barstoolSeatThickness = 0.12;
     const barstoolSeatTopY = tabletopY + tabletopThickness / 2 - 0.08;
     const barstoolSeatY = barstoolSeatTopY - barstoolSeatThickness / 2;
-    const barstoolPedestalRadius = 0.075;
+    const barstoolPedestalRadius = 0.09;
     const barstoolPedestalTopY = barstoolSeatY - barstoolSeatThickness / 2;
     const barstoolPedestalHeight = barstoolPedestalTopY - boxTopY;
     const barstoolFootrestY = boxTopY + barstoolPedestalHeight * 0.34;
@@ -1702,9 +1704,9 @@ function createStairGapBoxes() {
     const barstoolSpacing =
       (gapWidth - barstoolEdgeInset * 2) / 3;
     const barstoolZ = tabletopZ + tabletopDepth / 2 + 0.38;
-    const barstoolBackWidth = 0.38;
-    const barstoolBackHeight = 0.5;
-    const barstoolBackThickness = 0.1;
+    const barstoolBackWidth = 0.45;
+    const barstoolBackHeight = 0.58;
+    const barstoolBackThickness = 0.11;
     const barstoolBackZ = barstoolZ + 0.18;
     const barstoolBackY = barstoolSeatTopY + barstoolBackHeight / 2;
     const barstoolSeatGeometry = new THREE.CylinderGeometry(
@@ -1732,16 +1734,16 @@ function createStairGapBoxes() {
       20
     );
     const barstoolBackCushionGeometry = roundedBarstoolGeometry(
-      0.29,
       0.35,
-      0.055,
-      0.045
+      0.41,
+      0.06,
+      0.05
     );
     const barstoolBackSeamGeometry = roundedBarstoolGeometry(
-      0.2,
-      0.018,
-      0.018,
-      0.008
+      0.24,
+      0.022,
+      0.02,
+      0.009
     );
     const barstoolCushionRingGeometry = new THREE.TorusGeometry(
       barstoolSeatRadius * 0.72,
