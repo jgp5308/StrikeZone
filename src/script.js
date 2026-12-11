@@ -1271,7 +1271,7 @@ function createSpectatorLoungeDecor() {
   carpetCanvas.width = 48;
   carpetCanvas.height = 48;
   const carpetContext = carpetCanvas.getContext("2d");
-  carpetContext.fillStyle = "#173f43";
+  carpetContext.fillStyle = "#a9c7b6";
   carpetContext.fillRect(0, 0, 48, 48);
   for (let row = 0; row < 3; row += 1) {
     for (let column = 0; column < 3; column += 1) {
@@ -1280,10 +1280,10 @@ function createSpectatorLoungeDecor() {
       carpetContext.save();
       carpetContext.translate(centerX, centerY);
       carpetContext.rotate(Math.PI / 4);
-      carpetContext.fillStyle = row % 2 === 0 ? "#dfcda9" : "#c96a59";
-      carpetContext.fillRect(-2.5, -2.5, 5, 5);
+      carpetContext.fillStyle = row % 2 === 0 ? "#f0e2c4" : "#c96a59";
+      carpetContext.fillRect(-2, -2, 4, 4);
       carpetContext.restore();
-      carpetContext.fillStyle = "#b58a45";
+      carpetContext.fillStyle = "#d1a24a";
       carpetContext.fillRect(centerX + 4, centerY - 1, 2, 2);
     }
   }
@@ -1469,6 +1469,36 @@ function createStairGapBoxes() {
   const railingPostSize = 0.06;
   const railingCornerSize = railingThickness;
   const railingPostHeight = railingHeight + railingThickness / 2;
+  const roundedBarstoolGeometry = (width, height, depth, radius) => {
+    const cornerRadius = Math.min(
+      radius,
+      width / 2 - 0.001,
+      height / 2 - 0.001
+    );
+    const shape = new THREE.Shape();
+    const left = -width / 2;
+    const right = width / 2;
+    const bottom = -height / 2;
+    const top = height / 2;
+    shape.moveTo(left + cornerRadius, bottom);
+    shape.lineTo(right - cornerRadius, bottom);
+    shape.quadraticCurveTo(right, bottom, right, bottom + cornerRadius);
+    shape.lineTo(right, top - cornerRadius);
+    shape.quadraticCurveTo(right, top, right - cornerRadius, top);
+    shape.lineTo(left + cornerRadius, top);
+    shape.quadraticCurveTo(left, top, left, top - cornerRadius);
+    shape.lineTo(left, bottom + cornerRadius);
+    shape.quadraticCurveTo(left, bottom, left + cornerRadius, bottom);
+    const geometry = new THREE.ExtrudeGeometry(shape, {
+      depth,
+      bevelEnabled: true,
+      bevelSegments: 2,
+      bevelSize: cornerRadius * 0.35,
+      bevelThickness: cornerRadius * 0.3,
+    });
+    geometry.translate(0, 0, -depth / 2);
+    return geometry;
+  };
 
   const addRailingPart = (width, height, depth, x, y, z) => {
     const railingPart = new THREE.Mesh(
@@ -1514,7 +1544,7 @@ function createStairGapBoxes() {
     const gapCenterZ = (leftRamp.startZ + leftRamp.endZ) / 2;
     const gapBox = new THREE.Mesh(
       new THREE.BoxGeometry(gapWidth, gapHeight, gapDepth),
-      stairMaterial
+      spectatorWalnutFloorMaterial
     );
     gapBox.position.set(
       gapCenterX,
@@ -1628,12 +1658,21 @@ function createStairGapBoxes() {
     const tabletopZ = frontZ + railingCornerSize / 2 + tabletopDepth / 2;
     const tabletop = new THREE.Mesh(
       new THREE.BoxGeometry(tabletopWidth, tabletopThickness, tabletopDepth),
-      barTabletopMaterial
+      spectatorTurquoiseMaterial
     );
     tabletop.position.set(gapCenterX, tabletopY, tabletopZ);
     tabletop.castShadow = true;
     tabletop.receiveShadow = true;
     scene.add(tabletop);
+    const tabletopTop = new THREE.Mesh(
+      new THREE.BoxGeometry(tabletopWidth - 0.08, 0.045, tabletopDepth - 0.08),
+      spectatorCreamMaterial
+    );
+    tabletopTop.name = "cream rail-side tabletop surface";
+    tabletopTop.position.set(gapCenterX, tabletopY + 0.052, tabletopZ);
+    tabletopTop.castShadow = true;
+    tabletopTop.receiveShadow = true;
+    scene.add(tabletopTop);
 
     addPlayerCollisionBox(tabletopWidth, tabletopDepth, gapCenterX, tabletopZ);
     const tabletopBody = physicsWorld.createRigidBody(
@@ -1680,10 +1719,11 @@ function createStairGapBoxes() {
       barstoolPedestalHeight,
       12
     );
-    const barstoolBackGeometry = new THREE.BoxGeometry(
+    const barstoolBackGeometry = roundedBarstoolGeometry(
       barstoolBackWidth,
       barstoolBackHeight,
-      barstoolBackThickness
+      barstoolBackThickness,
+      0.075
     );
     const barstoolSeatCushionGeometry = new THREE.CylinderGeometry(
       barstoolSeatRadius * 0.85,
@@ -1691,10 +1731,17 @@ function createStairGapBoxes() {
       0.09,
       20
     );
-    const barstoolBackCushionGeometry = new THREE.BoxGeometry(
+    const barstoolBackCushionGeometry = roundedBarstoolGeometry(
       0.29,
       0.35,
-      0.055
+      0.055,
+      0.045
+    );
+    const barstoolBackSeamGeometry = roundedBarstoolGeometry(
+      0.2,
+      0.018,
+      0.018,
+      0.008
     );
     const barstoolCushionRingGeometry = new THREE.TorusGeometry(
       barstoolSeatRadius * 0.72,
@@ -1793,6 +1840,17 @@ function createStairGapBoxes() {
       backCushion.castShadow = true;
       backCushion.receiveShadow = true;
       scene.add(backCushion);
+      const backSeam = new THREE.Mesh(
+        barstoolBackSeamGeometry,
+        spectatorCoralMaterial
+      );
+      backSeam.name = "subtle barstool back seam";
+      backSeam.position.set(
+        chairX,
+        barstoolBackY + 0.015,
+        barstoolBackZ - barstoolBackThickness / 2 - 0.06
+      );
+      scene.add(backSeam);
       addBarstoolCollider(
         barstoolBackWidth,
         barstoolBackHeight,
