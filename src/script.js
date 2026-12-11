@@ -1842,18 +1842,18 @@ function createStairGapBoxes() {
         barstoolZ
       );
 
-      const backSupportStartZ = barstoolZ + barstoolSeatRadius * 0.78;
+      const backSupportStartZ = barstoolZ + barstoolSeatRadius * 0.45;
       const backSupportEndZ = barstoolBackZ - barstoolBackThickness / 2;
       const backSupportLength = backSupportEndZ - backSupportStartZ;
       const backSupport = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.018, 0.018, backSupportLength, 10),
+        new THREE.CylinderGeometry(0.03, 0.03, backSupportLength, 10),
         railingMaterial
       );
       backSupport.name = "thin bar connecting barstool base to backrest";
       backSupport.rotation.x = Math.PI / 2;
       backSupport.position.set(
         chairX,
-        barstoolSeatTopY - 0.01,
+        barstoolSeatY - barstoolSeatThickness / 2 + 0.015,
         (backSupportStartZ + backSupportEndZ) / 2
       );
       backSupport.castShadow = true;
