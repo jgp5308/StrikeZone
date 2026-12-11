@@ -122,6 +122,11 @@ const stairMaterial = new THREE.MeshStandardMaterial({
   roughness: 0.58,
   metalness: 0.18,
 });
+const railingMaterial = new THREE.MeshStandardMaterial({
+  color: 0x0b0b0b,
+  roughness: 0.36,
+  metalness: 0.62,
+});
 
 function addPlayerCollisionBox(width, depth, centerX, centerZ, padding = 0.2) {
   playerCollisionBoxes.push({
@@ -1081,6 +1086,30 @@ function createSeatingArea(offsetX = 0, collisionEnabled = true) {
 
 function createStairGapBoxes() {
   const ramps = [...playerWalkableRamps].sort((left, right) => left.minX - right.minX);
+  const railingHeight = 0.82;
+  const railingThickness = 0.065;
+  const railingPostSize = 0.09;
+
+  const addRailingPart = (width, height, depth, x, y, z) => {
+    const railingPart = new THREE.Mesh(
+      new THREE.BoxGeometry(width, height, depth),
+      railingMaterial
+    );
+    railingPart.position.set(x, y, z);
+    railingPart.castShadow = true;
+    railingPart.receiveShadow = true;
+    scene.add(railingPart);
+
+    addPlayerCollisionBox(width, depth, x, z, 0.06);
+    const railingBody = physicsWorld.createRigidBody(
+      RAPIER.RigidBodyDesc.fixed().setTranslation(x, y, z)
+    );
+    physicsWorld.createCollider(
+      RAPIER.ColliderDesc.cuboid(width / 2, height / 2, depth / 2),
+      railingBody
+    );
+  };
+
   for (let rampIndex = 0; rampIndex < ramps.length - 1; rampIndex += 1) {
     const leftRamp = ramps[rampIndex];
     const rightRamp = ramps[rampIndex + 1];
@@ -1116,6 +1145,48 @@ function createStairGapBoxes() {
       RAPIER.ColliderDesc.cuboid(gapWidth / 2, gapHeight / 2, gapDepth / 2),
       gapBody
     );
+
+    const boxTopY = leftRamp.baseY + gapHeight;
+    const railTopY = boxTopY + railingHeight;
+    const railMidY = boxTopY + railingHeight * 0.48;
+    const leftX = gapCenterX - gapWidth / 2;
+    const rightX = gapCenterX + gapWidth / 2;
+    const frontZ = gapCenterZ - gapDepth / 2;
+    const backZ = gapCenterZ + gapDepth / 2;
+    for (const postX of [leftX, rightX]) {
+      for (const postZ of [frontZ, backZ]) {
+        addRailingPart(
+          railingPostSize,
+          railingHeight,
+          railingPostSize,
+          postX,
+          boxTopY + railingHeight / 2,
+          postZ
+        );
+      }
+    }
+    for (const railY of [railTopY, railMidY]) {
+      for (const railZ of [frontZ, backZ]) {
+        addRailingPart(
+          gapWidth,
+          railingThickness,
+          railingThickness,
+          gapCenterX,
+          railY,
+          railZ
+        );
+      }
+      for (const railX of [leftX, rightX]) {
+        addRailingPart(
+          railingThickness,
+          railingThickness,
+          gapDepth,
+          railX,
+          railY,
+          gapCenterZ
+        );
+      }
+    }
   }
 }
 
