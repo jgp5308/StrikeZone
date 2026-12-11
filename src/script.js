@@ -141,6 +141,21 @@ const barTabletopMaterial = new THREE.MeshStandardMaterial({
   roughness: 0.42,
   metalness: 0.08,
 });
+const spectatorCoralMaterial = new THREE.MeshStandardMaterial({
+  color: 0xd95b50,
+  roughness: 0.52,
+  metalness: 0.02,
+});
+const spectatorCreamMaterial = new THREE.MeshStandardMaterial({
+  color: 0xf0e2c4,
+  roughness: 0.72,
+  metalness: 0.01,
+});
+const spectatorTurquoiseMaterial = new THREE.MeshStandardMaterial({
+  color: 0x2cabb0,
+  roughness: 0.66,
+  metalness: 0.03,
+});
 
 function addPlayerCollisionBox(width, depth, centerX, centerZ, padding = 0.2) {
   playerCollisionBoxes.push({
@@ -749,6 +764,16 @@ function createSeatingArea(offsetX = 0, collisionEnabled = true) {
     roughness: 0.7,
     metalness: 0.04,
   });
+  const coralMaterial = new THREE.MeshStandardMaterial({
+    color: 0xd95b50,
+    roughness: 0.52,
+    metalness: 0.02,
+  });
+  const creamMaterial = new THREE.MeshStandardMaterial({
+    color: 0xf0e2c4,
+    roughness: 0.72,
+    metalness: 0.01,
+  });
   const whiteOutlineMaterial = new THREE.MeshStandardMaterial({
     color: 0xe6eeee,
     roughness: 0.56,
@@ -776,8 +801,8 @@ function createSeatingArea(offsetX = 0, collisionEnabled = true) {
   seatingFloorMaterial.color.set(0xffffff);
   seatingFloorMaterial.roughness = 0.5;
   const tableMaterial = new THREE.MeshPhysicalMaterial({
-    color: 0xe6eeee,
-    roughness: 0.4,
+    color: 0x6b3d26,
+    roughness: 0.48,
     metalness: 0.02,
     clearcoat: 0.26,
     clearcoatRoughness: 0.2,
@@ -997,6 +1022,14 @@ function createSeatingArea(offsetX = 0, collisionEnabled = true) {
       baseY + 0.405 + chairLift,
       seatZ
     );
+    addPart(
+      chairShell,
+      rotateChairGeometry(roundedBoxGeometry(0.66, 0.13, 0.62, 0.075)),
+      creamMaterial,
+      seatX,
+      baseY + 0.49 + chairLift,
+      seatZ
+    );
 
     addPart(
       chairShell,
@@ -1013,6 +1046,14 @@ function createSeatingArea(offsetX = 0, collisionEnabled = true) {
       backrestX,
       baseY + 0.67 + chairLift,
       backrestZ
+    );
+    addPart(
+      chairShell,
+      rotateChairGeometry(roundedBoxGeometry(0.58, 0.5, 0.055, 0.035)),
+      coralMaterial,
+      backrestX,
+      baseY + 0.67 + chairLift,
+      backrestZ - Math.cos(chairRotation) * 0.075
     );
 
     addPart(
@@ -1150,6 +1191,24 @@ function createSeatingArea(offsetX = 0, collisionEnabled = true) {
   turquoiseTableBand.castShadow = true;
   turquoiseTableBand.receiveShadow = true;
   table.add(turquoiseTableBand);
+  const creamTableInlay = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.78, 0.78, 0.025, 32),
+    creamMaterial
+  );
+  creamTableInlay.scale.x = 0.7;
+  creamTableInlay.position.set(seatingCenterX, tableY + 0.061, tableZ);
+  creamTableInlay.castShadow = true;
+  creamTableInlay.receiveShadow = true;
+  table.add(creamTableInlay);
+  const coralTableInlay = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.28, 0.28, 0.032, 24),
+    spectatorCoralMaterial
+  );
+  coralTableInlay.scale.x = 0.7;
+  coralTableInlay.position.set(seatingCenterX, tableY + 0.078, tableZ);
+  coralTableInlay.castShadow = true;
+  coralTableInlay.receiveShadow = true;
+  table.add(coralTableInlay);
   for (const edgeY of [tableY - 0.05, tableY + 0.05]) {
     const roundedTableEdge = new THREE.Mesh(
       new THREE.TorusGeometry(1.22, 0.018, 6, 64),
@@ -1175,6 +1234,14 @@ function createSeatingArea(offsetX = 0, collisionEnabled = true) {
 
   const tableLegHeight = 0.5;
   const tableLegY = baseY + 0.25;
+  const tablePedestal = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.16, 0.23, tableLegHeight, 12),
+    barMaterial
+  );
+  tablePedestal.position.set(seatingCenterX, tableLegY, tableZ);
+  tablePedestal.castShadow = true;
+  tablePedestal.receiveShadow = true;
+  table.add(tablePedestal);
   for (const xOffset of [-0.48, 0.48]) {
     for (const zOffset of [-0.58, 0.58]) {
       addPart(
@@ -1239,6 +1306,135 @@ function createConnectedSeatingFloor() {
     endZ,
     cameraHeight: topSurfaceY + PLAYER_HEIGHT_WORLD,
   });
+}
+
+function createSpectatorLoungeDecor() {
+  const topFloor = playerWalkableRaisedFloors[playerWalkableRaisedFloors.length - 1];
+  if (!topFloor || seatingAreaLayouts.length === 0) return;
+
+  const minX = Math.min(...seatingAreaLayouts.map((layout) => layout.minX));
+  const maxX = Math.max(...seatingAreaLayouts.map((layout) => layout.maxX));
+  const topSurfaceY = topFloor.cameraHeight - PLAYER_HEIGHT_WORLD;
+  const carpetMaterial = new THREE.MeshStandardMaterial({
+    color: 0xffffff,
+    roughness: 0.92,
+    metalness: 0,
+  });
+  const carpetTexture = new THREE.TextureLoader().load(
+    "/retro-atomic-bowling-pattern.png"
+  );
+  carpetTexture.wrapS = THREE.RepeatWrapping;
+  carpetTexture.wrapT = THREE.RepeatWrapping;
+  carpetTexture.repeat.set(4.5, 2.2);
+  carpetTexture.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  carpetTexture.colorSpace = THREE.SRGBColorSpace;
+  carpetMaterial.map = carpetTexture;
+
+  const carpetMarginX = 0.34;
+  const carpetMarginZ = 0.28;
+  const carpet = new THREE.Mesh(
+    new THREE.BoxGeometry(
+      maxX - minX - carpetMarginX * 2,
+      0.018,
+      topFloor.endZ - topFloor.startZ - carpetMarginZ * 2
+    ),
+    carpetMaterial
+  );
+  carpet.name = "retro bowling carpet behind spectator seating";
+  carpet.position.set(
+    (minX + maxX) / 2,
+    topSurfaceY + 0.01,
+    (topFloor.startZ + topFloor.endZ) / 2
+  );
+  carpet.receiveShadow = true;
+  scene.add(carpet);
+
+  const wallZ = topFloor.endZ + 0.08;
+  const wallHeight = 2.8;
+  const wallpaperMaterial = new THREE.MeshStandardMaterial({
+    color: 0xffffff,
+    roughness: 0.72,
+    metalness: 0.02,
+  });
+  const wallpaperTexture = new THREE.TextureLoader().load(
+    "/retro-atomic-bowling-pattern.png"
+  );
+  wallpaperTexture.wrapS = THREE.RepeatWrapping;
+  wallpaperTexture.wrapT = THREE.RepeatWrapping;
+  wallpaperTexture.repeat.set(Math.max(2, (maxX - minX) / 4), 1.25);
+  wallpaperTexture.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  wallpaperTexture.colorSpace = THREE.SRGBColorSpace;
+  wallpaperMaterial.map = wallpaperTexture;
+
+  const wall = new THREE.Mesh(
+    new THREE.BoxGeometry(maxX - minX, wallHeight, 0.12),
+    wallpaperMaterial
+  );
+  wall.name = "retro wallpaper spectator lounge wall";
+  wall.position.set((minX + maxX) / 2, topSurfaceY + wallHeight / 2, wallZ);
+  wall.receiveShadow = true;
+  scene.add(wall);
+
+  const wainscot = new THREE.Mesh(
+    new THREE.BoxGeometry(maxX - minX, 0.52, 0.16),
+    barTabletopMaterial
+  );
+  wainscot.name = "dark wood lounge wall wainscot";
+  wainscot.position.set((minX + maxX) / 2, topSurfaceY + 0.26, wallZ - 0.03);
+  wainscot.castShadow = true;
+  wainscot.receiveShadow = true;
+  scene.add(wainscot);
+
+  const wallTrim = new THREE.Mesh(
+    new THREE.BoxGeometry(maxX - minX, 0.07, 0.18),
+    spectatorCoralMaterial
+  );
+  wallTrim.position.set((minX + maxX) / 2, topSurfaceY + 0.55, wallZ - 0.04);
+  wallTrim.castShadow = true;
+  scene.add(wallTrim);
+
+  const panelCount = Math.max(3, Math.min(8, Math.floor((maxX - minX) / 3.5)));
+  const panelSpacing = (maxX - minX) / panelCount;
+  for (let panelIndex = 0; panelIndex < panelCount; panelIndex += 1) {
+    const panelX = minX + panelSpacing * (panelIndex + 0.5);
+    const panel = new THREE.Mesh(
+      new THREE.BoxGeometry(1.2, 0.86, 0.06),
+      spectatorCreamMaterial
+    );
+    panel.position.set(panelX, topSurfaceY + 1.42, wallZ - 0.1);
+    panel.castShadow = true;
+    panel.receiveShadow = true;
+    scene.add(panel);
+
+    const panelStripe = new THREE.Mesh(
+      new THREE.BoxGeometry(1.02, 0.11, 0.025),
+      panelIndex % 2 === 0
+        ? spectatorTurquoiseMaterial
+        : spectatorCoralMaterial
+    );
+    panelStripe.position.set(panelX, topSurfaceY + 1.42, wallZ - 0.14);
+    scene.add(panelStripe);
+
+    const bowlingBallAccent = new THREE.Mesh(
+      new THREE.SphereGeometry(0.16, 12, 8),
+      panelIndex % 2 === 0
+        ? spectatorCoralMaterial
+        : spectatorTurquoiseMaterial
+    );
+    bowlingBallAccent.position.set(panelX, topSurfaceY + 1.67, wallZ - 0.15);
+    bowlingBallAccent.castShadow = true;
+    scene.add(bowlingBallAccent);
+
+    const sconce = new THREE.Mesh(
+      new THREE.BoxGeometry(0.1, 0.24, 0.08),
+      spectatorCreamMaterial
+    );
+    sconce.position.set(panelX, topSurfaceY + 2.1, wallZ - 0.12);
+    scene.add(sconce);
+    const sconceLight = new THREE.PointLight(0xffb36b, 0.8, 4.5, 2);
+    sconceLight.position.set(panelX, topSurfaceY + 2.0, wallZ - 0.3);
+    scene.add(sconceLight);
+  }
 }
 
 function createStairGapBoxes() {
@@ -1378,6 +1574,21 @@ function createStairGapBoxes() {
         );
       }
     }
+
+    const addWoodTopRail = (width, depth, x, z) => {
+      const topRail = new THREE.Mesh(
+        new THREE.BoxGeometry(width, 0.085, depth),
+        barTabletopMaterial
+      );
+      topRail.position.set(x, railTopY + 0.035, z);
+      topRail.castShadow = true;
+      topRail.receiveShadow = true;
+      scene.add(topRail);
+    };
+    addWoodTopRail(gapWidth + 0.08, 0.11, gapCenterX, frontZ);
+    addWoodTopRail(gapWidth + 0.08, 0.11, gapCenterX, backZ);
+    addWoodTopRail(0.11, gapDepth + 0.08, leftX, gapCenterZ);
+    addWoodTopRail(0.11, gapDepth + 0.08, rightX, gapCenterZ);
 
     // Use continuous player barriers on the front and two sides instead of
     // separate blockers for every post, corner, and rung. Leave the rear open
@@ -3144,6 +3355,7 @@ for (let pairIndex = 1; pairIndex < visualLanePairStarts.length; pairIndex += 1)
 }
 
 createConnectedSeatingFloor();
+createSpectatorLoungeDecor();
 createStairGapBoxes();
 createFoulLineSensorHousing();
 
