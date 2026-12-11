@@ -1160,8 +1160,12 @@ function createStairGapBoxes() {
     const rightX = gapCenterX + gapWidth / 2;
     const frontZ = gapCenterZ - gapDepth / 2;
     const backZ = gapCenterZ + gapDepth / 2;
-    for (const postX of [leftX, rightX]) {
-      for (const postZ of [frontZ, backZ]) {
+    const postLeftX = leftX + railingPostSize / 2;
+    const postRightX = rightX - railingPostSize / 2;
+    const postFrontZ = frontZ + railingPostSize / 2;
+    const postBackZ = backZ - railingPostSize / 2;
+    for (const postX of [postLeftX, postRightX]) {
+      for (const postZ of [postFrontZ, postBackZ]) {
         addRailingPart(
           railingPostSize,
           railingPostHeight,
