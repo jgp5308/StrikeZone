@@ -1536,6 +1536,27 @@ function createStairGapBoxes() {
       24
     );
 
+  const cheeseWheelSeatGeometry = (radius, height, edgeRadius) =>
+    new THREE.LatheGeometry(
+      [
+        new THREE.Vector2(0, height / 2),
+        new THREE.Vector2(radius - edgeRadius, height / 2),
+        new THREE.Vector2(
+          radius - edgeRadius * 0.35,
+          height / 2 - edgeRadius * 0.35
+        ),
+        new THREE.Vector2(radius, height / 2 - edgeRadius),
+        new THREE.Vector2(radius, -height / 2 + edgeRadius),
+        new THREE.Vector2(
+          radius - edgeRadius * 0.35,
+          -height / 2 + edgeRadius * 0.35
+        ),
+        new THREE.Vector2(radius - edgeRadius, -height / 2),
+        new THREE.Vector2(0, -height / 2),
+      ],
+      32
+    );
+
   const addRailingPart = (width, height, depth, x, y, z) => {
     const railingPart = new THREE.Mesh(
       new THREE.BoxGeometry(width, height, depth),
@@ -1763,10 +1784,10 @@ function createStairGapBoxes() {
       barstoolBackThickness,
       0.075
     );
-    const barstoolSeatCushionGeometry = concaveRoundSeatGeometry(
+    const barstoolSeatCushionGeometry = cheeseWheelSeatGeometry(
       barstoolSeatRadius * 0.74,
       0.09,
-      0.024
+      0.025
     );
     const barstoolBackCushionGeometry = roundedBarstoolGeometry(
       0.35,
