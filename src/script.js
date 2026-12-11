@@ -1486,6 +1486,8 @@ function createSpectatorLoungeDecor() {
 
 function createStairGapBoxes() {
   const ramps = [...playerWalkableRamps].sort((left, right) => left.minX - right.minX);
+  const barstoolBaseMaterial = barTabletopMaterial.clone();
+  barstoolBaseMaterial.side = THREE.DoubleSide;
   const railingHeight = 1.2;
   const railingThickness = 0.045;
   const railingPostSize = 0.06;
@@ -1793,7 +1795,7 @@ function createStairGapBoxes() {
           : chairIndex % 3 === 1
             ? spectatorCreamMaterial
             : spectatorCoralMaterial;
-      const seat = new THREE.Mesh(barstoolSeatGeometry, barTabletopMaterial);
+      const seat = new THREE.Mesh(barstoolSeatGeometry, barstoolBaseMaterial);
       seat.name = "barstool seat";
       seat.position.set(chairX, barstoolSeatY, barstoolZ);
       seat.castShadow = true;
