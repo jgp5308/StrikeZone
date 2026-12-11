@@ -1789,6 +1789,12 @@ function createStairGapBoxes() {
       0.09,
       0.025
     );
+    const barstoolSeatBorderGeometry = new THREE.TorusGeometry(
+      barstoolSeatRadius * 0.74 + 0.012,
+      0.012,
+      8,
+      32
+    );
     const barstoolBackCushionGeometry = roundedBarstoolGeometry(
       0.35,
       0.41,
@@ -1833,6 +1839,20 @@ function createStairGapBoxes() {
       seatCushion.castShadow = true;
       seatCushion.receiveShadow = true;
       scene.add(seatCushion);
+      const seatBorder = new THREE.Mesh(
+        barstoolSeatBorderGeometry,
+        railingMaterial
+      );
+      seatBorder.name = "flush black border around barstool seat cushion";
+      seatBorder.rotation.x = Math.PI / 2;
+      seatBorder.position.set(
+        chairX,
+        barstoolSeatTopY - 0.012,
+        barstoolZ
+      );
+      seatBorder.castShadow = true;
+      seatBorder.receiveShadow = true;
+      scene.add(seatBorder);
       addBarstoolCollider(
         barstoolSeatRadius * 2,
         barstoolSeatThickness,
