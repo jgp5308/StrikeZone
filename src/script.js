@@ -151,10 +151,19 @@ const spectatorCreamMaterial = new THREE.MeshStandardMaterial({
   roughness: 0.72,
   metalness: 0.01,
 });
-const spectatorTurquoiseMaterial = new THREE.MeshStandardMaterial({
-  color: 0x2cabb0,
-  roughness: 0.66,
-  metalness: 0.03,
+const spectatorWalnutTexture = new THREE.TextureLoader().load(
+  "/warm-reddish-brown-hardwood.png"
+);
+spectatorWalnutTexture.wrapS = THREE.RepeatWrapping;
+spectatorWalnutTexture.wrapT = THREE.RepeatWrapping;
+spectatorWalnutTexture.repeat.set(1.2, 1.35);
+spectatorWalnutTexture.anisotropy = renderer.capabilities.getMaxAnisotropy();
+spectatorWalnutTexture.colorSpace = THREE.SRGBColorSpace;
+const spectatorWalnutFloorMaterial = new THREE.MeshStandardMaterial({
+  color: 0xffffff,
+  map: spectatorWalnutTexture,
+  roughness: 0.5,
+  metalness: 0.01,
 });
 
 function addPlayerCollisionBox(width, depth, centerX, centerZ, padding = 0.2) {
@@ -774,32 +783,12 @@ function createSeatingArea(offsetX = 0, collisionEnabled = true) {
     roughness: 0.72,
     metalness: 0.01,
   });
-  const whiteOutlineMaterial = new THREE.MeshStandardMaterial({
-    color: 0xe6eeee,
-    roughness: 0.56,
-    metalness: 0.02,
-  });
   const barMaterial = new THREE.MeshStandardMaterial({
     color: 0x24292b,
     roughness: 0.42,
     metalness: 0.64,
   });
-  const seatingFloorMaterial = new THREE.MeshStandardMaterial({
-    color: 0x32170f,
-    roughness: 0.78,
-    metalness: 0.01,
-  });
-  const hardwoodTexture = new THREE.TextureLoader().load(
-    "/warm-reddish-brown-hardwood.png"
-  );
-  hardwoodTexture.wrapS = THREE.RepeatWrapping;
-  hardwoodTexture.wrapT = THREE.RepeatWrapping;
-  hardwoodTexture.repeat.set(1.15, 1.2);
-  hardwoodTexture.anisotropy = renderer.capabilities.getMaxAnisotropy();
-  hardwoodTexture.colorSpace = THREE.SRGBColorSpace;
-  seatingFloorMaterial.map = hardwoodTexture;
-  seatingFloorMaterial.color.set(0xffffff);
-  seatingFloorMaterial.roughness = 0.5;
+  const seatingFloorMaterial = spectatorWalnutFloorMaterial;
   const tableMaterial = new THREE.MeshPhysicalMaterial({
     color: 0x6b3d26,
     roughness: 0.48,
@@ -1008,18 +997,18 @@ function createSeatingArea(offsetX = 0, collisionEnabled = true) {
 
     addPart(
       chairShell,
-      rotateChairGeometry(roundedBoxGeometry(0.8, 0.11, 0.84, 0.065)),
-      whiteOutlineMaterial,
+      rotateChairGeometry(roundedBoxGeometry(0.86, 0.16, 0.82, 0.09)),
+      barMaterial,
       seatX,
-      baseY + 0.36 + chairLift,
+      baseY + 0.31 + chairLift,
       seatZ
     );
     addPart(
       chairShell,
-      rotateChairGeometry(roundedBoxGeometry(0.74, 0.15, 0.78, 0.08)),
+      rotateChairGeometry(roundedBoxGeometry(0.72, 0.17, 0.68, 0.09)),
       turquoiseMaterial,
       seatX,
-      baseY + 0.405 + chairLift,
+      baseY + 0.41 + chairLift,
       seatZ
     );
     addPart(
@@ -1033,18 +1022,18 @@ function createSeatingArea(offsetX = 0, collisionEnabled = true) {
 
     addPart(
       chairShell,
-      rotateChairGeometry(roundedBoxGeometry(0.8, 0.8, 0.15, 0.065)),
-      whiteOutlineMaterial,
+      rotateChairGeometry(roundedBoxGeometry(0.82, 0.84, 0.17, 0.08)),
+      barMaterial,
       backrestX,
-      baseY + 0.66 + chairLift,
+      baseY + 0.65 + chairLift,
       backrestZ
     );
     addPart(
       chairShell,
-      rotateChairGeometry(roundedBoxGeometry(0.74, 0.74, 0.16, 0.075)),
+      rotateChairGeometry(roundedBoxGeometry(0.68, 0.67, 0.11, 0.06)),
       turquoiseMaterial,
       backrestX,
-      baseY + 0.67 + chairLift,
+      baseY + 0.69 + chairLift,
       backrestZ
     );
     addPart(
@@ -1289,9 +1278,9 @@ function createConnectedSeatingFloor() {
       floorThickness,
       floorDepth
     ),
-    stairMaterial
+    spectatorWalnutFloorMaterial
   );
-  connectedFloor.name = "continuous black floor behind seating areas";
+  connectedFloor.name = "continuous walnut floor behind seating areas";
   connectedFloor.position.set(
     (minX + maxX) / 2,
     floorY,
@@ -1320,12 +1309,30 @@ function createSpectatorLoungeDecor() {
     roughness: 0.92,
     metalness: 0,
   });
-  const carpetTexture = new THREE.TextureLoader().load(
-    "/retro-atomic-bowling-pattern.png"
-  );
+  const carpetCanvas = document.createElement("canvas");
+  carpetCanvas.width = 48;
+  carpetCanvas.height = 48;
+  const carpetContext = carpetCanvas.getContext("2d");
+  carpetContext.fillStyle = "#173f43";
+  carpetContext.fillRect(0, 0, 48, 48);
+  for (let row = 0; row < 3; row += 1) {
+    for (let column = 0; column < 3; column += 1) {
+      const centerX = 8 + column * 16;
+      const centerY = 8 + row * 16;
+      carpetContext.save();
+      carpetContext.translate(centerX, centerY);
+      carpetContext.rotate(Math.PI / 4);
+      carpetContext.fillStyle = row % 2 === 0 ? "#dfcda9" : "#c96a59";
+      carpetContext.fillRect(-2.5, -2.5, 5, 5);
+      carpetContext.restore();
+      carpetContext.fillStyle = "#b58a45";
+      carpetContext.fillRect(centerX + 4, centerY - 1, 2, 2);
+    }
+  }
+  const carpetTexture = new THREE.CanvasTexture(carpetCanvas);
   carpetTexture.wrapS = THREE.RepeatWrapping;
   carpetTexture.wrapT = THREE.RepeatWrapping;
-  carpetTexture.repeat.set(4.5, 2.2);
+  carpetTexture.repeat.set(8, 4.5);
   carpetTexture.anisotropy = renderer.capabilities.getMaxAnisotropy();
   carpetTexture.colorSpace = THREE.SRGBColorSpace;
   carpetMaterial.map = carpetTexture;
@@ -1500,8 +1507,8 @@ function createSpectatorLoungeDecor() {
 function createStairGapBoxes() {
   const ramps = [...playerWalkableRamps].sort((left, right) => left.minX - right.minX);
   const railingHeight = 1.2;
-  const railingThickness = 0.065;
-  const railingPostSize = 0.09;
+  const railingThickness = 0.045;
+  const railingPostSize = 0.06;
   const railingCornerSize = railingThickness;
   const railingPostHeight = railingHeight + railingThickness / 2;
 
@@ -1581,7 +1588,6 @@ function createStairGapBoxes() {
 
     const boxTopY = leftRamp.baseY + gapHeight;
     const railTopY = boxTopY + railingHeight;
-    const railMidY = boxTopY + railingHeight * 0.48;
     const leftX = gapCenterX - gapWidth / 2;
     const rightX = gapCenterX + gapWidth / 2;
     const frontZ = gapCenterZ - gapDepth / 2;
@@ -1602,7 +1608,7 @@ function createStairGapBoxes() {
         );
       }
     }
-    for (const railY of [railTopY, railMidY]) {
+    for (const railY of [railTopY]) {
       for (const cornerX of [leftX, rightX]) {
         for (const cornerZ of [frontZ, backZ]) {
           addRailingPart(
