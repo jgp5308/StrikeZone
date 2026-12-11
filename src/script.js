@@ -896,6 +896,13 @@ function createSeatingArea(offsetX = 0, collisionEnabled = true) {
     backZ: seatingFloorCenterZ + seatingFloorDepth / 2,
     floorY: seatingFloorY,
   });
+  playerWalkableRaisedFloors.push({
+    minX: seatingCenterX - seatingFloorWidth / 2,
+    maxX: seatingCenterX + seatingFloorWidth / 2,
+    startZ: seatingFloorCenterZ - seatingFloorDepth / 2,
+    endZ: seatingFloorCenterZ + seatingFloorDepth / 2,
+    cameraHeight: seatingFloorY + 0.02 + PLAYER_HEIGHT_WORLD,
+  });
   addFurnitureCollider(
     seatingFloorWidth,
     0.04,
