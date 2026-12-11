@@ -115,6 +115,7 @@ const followCameraTarget = new THREE.Vector3();
 const playerCollisionBoxes = [];
 const playerWalkableRamps = [];
 const playerJumpPlatforms = [];
+const seatingAreaLayouts = [];
 let playerPlatformTopY = null;
 const PLAYER_JUMP_SPEED = 4.6;
 const PLAYER_JUMP_GRAVITY = 13;
@@ -876,6 +877,14 @@ function createSeatingArea(offsetX = 0, collisionEnabled = true) {
   );
   seatingFloor.receiveShadow = true;
   scene.add(seatingFloor);
+
+  seatingAreaLayouts.push({
+    minX: seatingCenterX - seatingFloorWidth / 2,
+    maxX: seatingCenterX + seatingFloorWidth / 2,
+    frontZ: seatingFloorCenterZ - seatingFloorDepth / 2,
+    backZ: seatingFloorCenterZ + seatingFloorDepth / 2,
+    floorY: seatingFloorY,
+  });
   addFurnitureCollider(
     seatingFloorWidth,
     0.04,
@@ -1169,6 +1178,55 @@ function createSeatingArea(offsetX = 0, collisionEnabled = true) {
     }
   }
   scene.add(table);
+}
+
+function createConnectedSeatingFloor() {
+  if (seatingAreaLayouts.length === 0) return;
+
+  const minX = Math.min(...seatingAreaLayouts.map((layout) => layout.minX));
+  const maxX = Math.max(...seatingAreaLayouts.map((layout) => layout.maxX));
+  const minZ = Math.min(...seatingAreaLayouts.map((layout) => layout.frontZ));
+  const maxZ = Math.max(
+    ...playerWalkableRamps.map((ramp) => ramp.endZ),
+    ...seatingAreaLayouts.map((layout) => layout.backZ)
+  );
+  const floorThickness = 0.04;
+  const floorY = Math.min(...seatingAreaLayouts.map((layout) => layout.floorY)) -
+    0.045;
+  const floorMaterial = new THREE.MeshStandardMaterial({
+    color: 0x32170f,
+    roughness: 0.5,
+    metalness: 0.01,
+  });
+  const floorTexture = new THREE.TextureLoader().load(
+    "/warm-reddish-brown-hardwood.png"
+  );
+  floorTexture.wrapS = THREE.RepeatWrapping;
+  floorTexture.wrapT = THREE.RepeatWrapping;
+  floorTexture.repeat.set(
+    Math.max(1, (maxX - minX) / 4),
+    Math.max(1, (maxZ - minZ) / 4)
+  );
+  floorTexture.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  floorTexture.colorSpace = THREE.SRGBColorSpace;
+  floorMaterial.map = floorTexture;
+
+  const connectedFloor = new THREE.Mesh(
+    new THREE.BoxGeometry(
+      maxX - minX,
+      floorThickness,
+      maxZ - minZ
+    ),
+    floorMaterial
+  );
+  connectedFloor.name = "continuous floor behind seating areas";
+  connectedFloor.position.set(
+    (minX + maxX) / 2,
+    floorY,
+    (minZ + maxZ) / 2
+  );
+  connectedFloor.receiveShadow = true;
+  scene.add(connectedFloor);
 }
 
 function createStairGapBoxes() {
@@ -3068,6 +3126,7 @@ for (let pairIndex = 1; pairIndex < visualLanePairStarts.length; pairIndex += 1)
   createBallReturnSystem(pairStartX);
 }
 
+createConnectedSeatingFloor();
 createStairGapBoxes();
 createFoulLineSensorHousing();
 
