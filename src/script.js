@@ -1089,6 +1089,7 @@ function createStairGapBoxes() {
   const railingHeight = 1.2;
   const railingThickness = 0.065;
   const railingPostSize = 0.09;
+  const railingCornerSize = 0.14;
 
   const addRailingPart = (width, height, depth, x, y, z) => {
     const railingPart = new THREE.Mesh(
@@ -1166,6 +1167,18 @@ function createStairGapBoxes() {
       }
     }
     for (const railY of [railTopY, railMidY]) {
+      for (const cornerX of [leftX, rightX]) {
+        for (const cornerZ of [frontZ, backZ]) {
+          addRailingPart(
+            railingCornerSize,
+            railingCornerSize,
+            railingCornerSize,
+            cornerX,
+            railY,
+            cornerZ
+          );
+        }
+      }
       addRailingPart(
         gapWidth,
         railingThickness,
