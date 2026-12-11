@@ -235,6 +235,7 @@ function jumpPlayer() {
 
 function updatePlayerJump(deltaSeconds) {
   if (isBallView || pinResetAnimation) return;
+  if (playerJumpVelocity === 0 && playerJumpOffset === 0) return;
 
   playerJumpVelocity -= PLAYER_JUMP_GRAVITY * deltaSeconds;
   playerJumpOffset += playerJumpVelocity * deltaSeconds;
