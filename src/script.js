@@ -114,6 +114,8 @@ const followCameraDirection = new THREE.Vector3();
 const followCameraTarget = new THREE.Vector3();
 const playerCollisionBoxes = [];
 const playerWalkableRamps = [];
+const playerJumpPlatforms = [];
+let playerPlatformTopY = null;
 const PLAYER_JUMP_SPEED = 4.6;
 const PLAYER_JUMP_GRAVITY = 13;
 let playerJumpOffset = 0;
@@ -147,6 +149,7 @@ function addPlayerCollisionBox(width, depth, centerX, centerZ, padding = 0.2) {
 }
 
 function resolvePlayerCollisions() {
+  if (playerPlatformTopY !== null) return;
   for (let iteration = 0; iteration < 3; iteration += 1) {
     let wasPushed = false;
     for (const box of playerCollisionBoxes) {
@@ -167,7 +170,7 @@ function resolvePlayerCollisions() {
   }
 }
 
-function updatePlayerRampHeight() {
+function getPlayerRampCameraHeight() {
   let targetHeight = PLAYER_HEIGHT_WORLD;
   for (const ramp of playerWalkableRamps) {
     if (
@@ -189,7 +192,38 @@ function updatePlayerRampHeight() {
     );
     break;
   }
+  return targetHeight;
+}
+
+function updatePlayerRampHeight() {
+  let targetHeight = getPlayerRampCameraHeight();
+  if (playerPlatformTopY !== null) {
+    const standingPlatform = playerJumpPlatforms.find(
+      (platform) =>
+        platform.topY === playerPlatformTopY &&
+        Math.abs(camera.position.x - platform.centerX) <= platform.halfWidth &&
+        Math.abs(camera.position.z - platform.centerZ) <= platform.halfDepth
+    );
+    if (standingPlatform) {
+      targetHeight = Math.max(
+        targetHeight,
+        standingPlatform.topY + PLAYER_HEIGHT_WORLD
+      );
+    } else {
+      playerPlatformTopY = null;
+    }
+  }
   camera.position.y = targetHeight + playerJumpOffset;
+}
+
+function addPlayerJumpPlatform(width, depth, centerX, centerZ, topY) {
+  playerJumpPlatforms.push({
+    centerX,
+    centerZ,
+    halfWidth: width / 2,
+    halfDepth: depth / 2,
+    topY,
+  });
 }
 
 function jumpPlayer() {
@@ -204,9 +238,29 @@ function updatePlayerJump(deltaSeconds) {
 
   playerJumpVelocity -= PLAYER_JUMP_GRAVITY * deltaSeconds;
   playerJumpOffset += playerJumpVelocity * deltaSeconds;
+  if (playerJumpVelocity <= 0) {
+    const rampFeetY = getPlayerRampCameraHeight() - PLAYER_HEIGHT_WORLD;
+    const currentSupportY = playerPlatformTopY ?? rampFeetY;
+    const currentFeetY = currentSupportY + playerJumpOffset;
+    const landingPlatform = playerJumpPlatforms.find(
+      (platform) =>
+        platform.topY > currentSupportY + 0.05 &&
+        currentFeetY <= platform.topY + 0.12 &&
+        currentFeetY >= platform.topY - 0.35 &&
+        Math.abs(camera.position.x - platform.centerX) <= platform.halfWidth &&
+        Math.abs(camera.position.z - platform.centerZ) <= platform.halfDepth
+    );
+    if (landingPlatform) {
+      playerPlatformTopY = landingPlatform.topY;
+      playerJumpOffset = 0;
+      playerJumpVelocity = 0;
+      return;
+    }
+  }
   if (playerJumpOffset <= 0) {
     playerJumpOffset = 0;
     playerJumpVelocity = 0;
+    playerPlatformTopY = null;
   }
 }
 
@@ -1274,6 +1328,13 @@ function createStairGapBoxes() {
       ),
       tabletopBody
     );
+    addPlayerJumpPlatform(
+      tabletopWidth,
+      tabletopDepth,
+      gapCenterX,
+      tabletopZ,
+      tabletopY + tabletopThickness / 2
+    );
 
     const barstoolSeatRadius = 0.2;
     const barstoolSeatThickness = 0.1;
@@ -1331,6 +1392,13 @@ function createStairGapBoxes() {
         chairX,
         barstoolSeatY,
         barstoolZ
+      );
+      addPlayerJumpPlatform(
+        barstoolSeatRadius * 2,
+        barstoolSeatRadius * 2,
+        chairX,
+        barstoolZ,
+        barstoolSeatTopY
       );
 
       const pedestal = new THREE.Mesh(
