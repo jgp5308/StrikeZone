@@ -1166,16 +1166,14 @@ function createStairGapBoxes() {
       }
     }
     for (const railY of [railTopY, railMidY]) {
-      for (const railZ of [frontZ, backZ]) {
-        addRailingPart(
-          gapWidth,
-          railingThickness,
-          railingThickness,
-          gapCenterX,
-          railY,
-          railZ
-        );
-      }
+      addRailingPart(
+        gapWidth,
+        railingThickness,
+        railingThickness,
+        gapCenterX,
+        railY,
+        frontZ
+      );
       for (const railX of [leftX, rightX]) {
         addRailingPart(
           railingThickness,
