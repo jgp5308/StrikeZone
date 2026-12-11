@@ -1297,14 +1297,14 @@ function createSpectatorLoungeDecor() {
   carpetCanvas.width = 128;
   carpetCanvas.height = 128;
   const carpetContext = carpetCanvas.getContext("2d");
-  carpetContext.fillStyle = "#28575a";
+  carpetContext.fillStyle = "#234d50";
   carpetContext.fillRect(0, 0, 128, 128);
   for (let row = 0; row < 4; row += 1) {
     for (let column = 0; column < 4; column += 1) {
       const tileX = column * 32 + 2;
       const tileY = row * 32 + 2;
       carpetContext.fillStyle =
-        (row + column) % 2 === 0 ? "#f1dfbd" : "#d35f54";
+        (row + column) % 2 === 0 ? "#e2d0ad" : "#c05650";
       carpetContext.fillRect(tileX, tileY, 28, 28);
     }
   }
@@ -1331,11 +1331,10 @@ function createSpectatorLoungeDecor() {
   };
 
   const carpetThickness = 0.018;
-  const carpetMarginX = 0.18;
   const carpetFloorOffset = 0.001;
   for (const railFloor of spectatorRailFloorLayouts) {
-    const railCarpetWidth = railFloor.maxX - railFloor.minX - 0.08;
-    const railCarpetDepth = railFloor.endZ - railFloor.startZ - 0.08;
+    const railCarpetWidth = railFloor.maxX - railFloor.minX;
+    const railCarpetDepth = railFloor.endZ - railFloor.startZ;
     const railCarpet = new THREE.Mesh(
       new THREE.BoxGeometry(railCarpetWidth, carpetThickness, railCarpetDepth),
       createCarpetMaterial(railCarpetWidth, railCarpetDepth)
@@ -1350,9 +1349,9 @@ function createSpectatorLoungeDecor() {
     scene.add(railCarpet);
   }
 
-  const upperCarpetStartZ = topFloor.startZ + 0.04;
-  const upperCarpetEndZ = wallZ - 0.07;
-  const upperCarpetWidth = maxX - minX - carpetMarginX * 2;
+  const upperCarpetStartZ = topFloor.startZ;
+  const upperCarpetEndZ = wallZ;
+  const upperCarpetWidth = maxX - minX;
   const upperCarpetDepth = upperCarpetEndZ - upperCarpetStartZ;
   const upperCarpet = new THREE.Mesh(
     new THREE.BoxGeometry(upperCarpetWidth, carpetThickness, upperCarpetDepth),
