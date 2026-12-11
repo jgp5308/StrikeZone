@@ -118,6 +118,7 @@ const playerJumpPlatforms = [];
 let playerPlatformTopY = null;
 const PLAYER_JUMP_SPEED = 4.6;
 const PLAYER_JUMP_GRAVITY = 13;
+const PLAYER_PLATFORM_EDGE_MARGIN = 0.12;
 let playerJumpOffset = 0;
 let playerJumpVelocity = 0;
 const STAIR_STEP_COUNT = 5;
@@ -201,8 +202,10 @@ function updatePlayerRampHeight() {
     const standingPlatform = playerJumpPlatforms.find(
       (platform) =>
         platform.topY === playerPlatformTopY &&
-        Math.abs(camera.position.x - platform.centerX) <= platform.halfWidth &&
-        Math.abs(camera.position.z - platform.centerZ) <= platform.halfDepth
+        Math.abs(camera.position.x - platform.centerX) <=
+          platform.halfWidth + PLAYER_PLATFORM_EDGE_MARGIN &&
+        Math.abs(camera.position.z - platform.centerZ) <=
+          platform.halfDepth + PLAYER_PLATFORM_EDGE_MARGIN
     );
     if (standingPlatform) {
       targetHeight = Math.max(
@@ -248,8 +251,10 @@ function updatePlayerJump(deltaSeconds) {
         platform.topY > currentSupportY + 0.05 &&
         currentFeetY <= platform.topY + 0.12 &&
         currentFeetY >= platform.topY - 0.35 &&
-        Math.abs(camera.position.x - platform.centerX) <= platform.halfWidth &&
-        Math.abs(camera.position.z - platform.centerZ) <= platform.halfDepth
+        Math.abs(camera.position.x - platform.centerX) <=
+          platform.halfWidth + PLAYER_PLATFORM_EDGE_MARGIN &&
+        Math.abs(camera.position.z - platform.centerZ) <=
+          platform.halfDepth + PLAYER_PLATFORM_EDGE_MARGIN
     );
     if (landingPlatform) {
       playerPlatformTopY = landingPlatform.topY;
