@@ -1047,6 +1047,11 @@ const oilPattern = LANE_DESIGN.oilPattern;
 const oilMaterialColor = new THREE.Color(0xf0b44f);
 const maxOilMicroliters = 6500;
 const oilBandMaterials = [];
+const oilHeatmapGeometry = new THREE.BoxGeometry(
+  BOARD_WIDTH * 1.02,
+  0.006,
+  WORLD_UNITS_PER_FOOT
+);
 
 const darkBrownMaterial = new THREE.MeshStandardMaterial({
   color: 0x4b2618,
@@ -2800,30 +2805,53 @@ function getVisualOilDensity(boardNumber, distanceFeet) {
 }
 
 function createOilHeatmap() {
+  const tilesByDensity = new Map();
+
   for (let distanceIndex = 0; distanceIndex < oilPattern.distanceFeet; distanceIndex += 1) {
     for (let boardNumber = 1; boardNumber <= BOARD_COUNT; boardNumber += 1) {
       const oilDensity = getVisualOilDensity(boardNumber, distanceIndex + 0.5);
       if (oilDensity === 0) continue;
 
-      const material = new THREE.MeshBasicMaterial({
-        color: oilMaterialColor,
-        transparent: true,
-        opacity: 0.04 + oilDensity * 0.1,
-        depthWrite: false,
+      const densityKey = oilDensity.toFixed(2);
+      let densityTiles = tilesByDensity.get(densityKey);
+      if (!densityTiles) {
+        densityTiles = { oilDensity, positions: [] };
+        tilesByDensity.set(densityKey, densityTiles);
+      }
+      densityTiles.positions.push({
+        x: boardCenter(boardNumber),
+        z: LANE_FRONT_Z - (distanceIndex + 0.5) * WORLD_UNITS_PER_FOOT,
       });
-      const tile = new THREE.Mesh(
-        new THREE.BoxGeometry(BOARD_WIDTH * 1.02, 0.006, WORLD_UNITS_PER_FOOT),
-        material
-      );
-      tile.position.set(
-        boardCenter(boardNumber),
-        LANE_SURFACE_Y + 0.014,
-        LANE_FRONT_Z - (distanceIndex + 0.5) * WORLD_UNITS_PER_FOOT
-      );
-      tile.renderOrder = 1;
-      oilBandMaterials.push({ material, oilDensity });
-      scene.add(tile);
     }
+  }
+
+  for (const { oilDensity, positions } of tilesByDensity.values()) {
+    const material = new THREE.MeshBasicMaterial({
+      color: oilMaterialColor,
+      transparent: true,
+      opacity: 0.04 + oilDensity * 0.1,
+      depthWrite: false,
+    });
+    const tiles = new THREE.InstancedMesh(
+      oilHeatmapGeometry,
+      material,
+      positions.length
+    );
+    const tileMatrix = new THREE.Matrix4();
+    for (const [index, position] of positions.entries()) {
+      tileMatrix.makeTranslation(
+        position.x,
+        LANE_SURFACE_Y + 0.014,
+        position.z
+      );
+      tiles.setMatrixAt(index, tileMatrix);
+    }
+    tiles.instanceMatrix.setUsage(THREE.StaticDrawUsage);
+    tiles.instanceMatrix.needsUpdate = true;
+    tiles.computeBoundingSphere();
+    tiles.renderOrder = 1;
+    oilBandMaterials.push({ material, oilDensity });
+    scene.add(tiles);
   }
 }
 
