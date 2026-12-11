@@ -114,6 +114,10 @@ const followCameraDirection = new THREE.Vector3();
 const followCameraTarget = new THREE.Vector3();
 const playerCollisionBoxes = [];
 const playerWalkableRamps = [];
+const PLAYER_JUMP_SPEED = 4.6;
+const PLAYER_JUMP_GRAVITY = 13;
+let playerJumpOffset = 0;
+let playerJumpVelocity = 0;
 const STAIR_STEP_COUNT = 5;
 const STAIR_STEP_HEIGHT = 0.2;
 const STAIR_STEP_DEPTH = 0.48;
@@ -185,7 +189,25 @@ function updatePlayerRampHeight() {
     );
     break;
   }
-  camera.position.y = targetHeight;
+  camera.position.y = targetHeight + playerJumpOffset;
+}
+
+function jumpPlayer() {
+  if (isBallView || ballInPlay || pinResetAnimation || playerJumpOffset > 0) {
+    return;
+  }
+  playerJumpVelocity = PLAYER_JUMP_SPEED;
+}
+
+function updatePlayerJump(deltaSeconds) {
+  if (isBallView || pinResetAnimation) return;
+
+  playerJumpVelocity -= PLAYER_JUMP_GRAVITY * deltaSeconds;
+  playerJumpOffset += playerJumpVelocity * deltaSeconds;
+  if (playerJumpOffset <= 0) {
+    playerJumpOffset = 0;
+    playerJumpVelocity = 0;
+  }
 }
 
 const lane = new THREE.Mesh(
@@ -4127,9 +4149,12 @@ window.addEventListener("keydown", (event) => {
     return;
   }
   if (key === " ") {
-    if (!isBallView) return;
     event.preventDefault();
-    throwBall();
+    if (isBallView) {
+      throwBall();
+    } else {
+      jumpPlayer();
+    }
     return;
   }
   if (key === "-") {
@@ -4185,6 +4210,8 @@ window.addEventListener("resize", resize);
 
 function updateMovement(deltaSeconds) {
   if (isBallView || pinResetAnimation) return;
+
+  updatePlayerJump(deltaSeconds);
 
   const forward = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw));
   const right = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw));
