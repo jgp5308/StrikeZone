@@ -114,6 +114,7 @@ const followCameraDirection = new THREE.Vector3();
 const followCameraTarget = new THREE.Vector3();
 const playerCollisionBoxes = [];
 const playerWalkableRamps = [];
+const playerWalkableRaisedFloors = [];
 const playerJumpPlatforms = [];
 const seatingAreaLayouts = [];
 let playerPlatformTopY = null;
@@ -192,6 +193,16 @@ function getPlayerRampCameraHeight() {
       ramp.endHeight,
       progress
     );
+    break;
+  }
+  for (const raisedFloor of playerWalkableRaisedFloors) {
+    if (
+      camera.position.x < raisedFloor.minX ||
+      camera.position.x > raisedFloor.maxX ||
+      camera.position.z < raisedFloor.startZ ||
+      camera.position.z > raisedFloor.endZ
+    ) continue;
+    targetHeight = Math.max(targetHeight, raisedFloor.cameraHeight);
     break;
   }
   return targetHeight;
@@ -1185,37 +1196,30 @@ function createConnectedSeatingFloor() {
 
   const minX = Math.min(...seatingAreaLayouts.map((layout) => layout.minX));
   const maxX = Math.max(...seatingAreaLayouts.map((layout) => layout.maxX));
-  const minZ = Math.min(...seatingAreaLayouts.map((layout) => layout.frontZ));
-  const maxZ = Math.max(
-    ...playerWalkableRamps.map((ramp) => ramp.endZ),
-    ...seatingAreaLayouts.map((layout) => layout.backZ)
+  const startZ = Math.max(...playerWalkableRamps.map((ramp) => ramp.endZ));
+  const floorDepth = Math.max(
+    3.5,
+    ...seatingAreaLayouts.map((layout) => layout.backZ - layout.frontZ)
   );
+  const endZ = startZ + floorDepth;
   const floorThickness = 0.04;
-  const floorY = Math.min(...seatingAreaLayouts.map((layout) => layout.floorY)) -
-    0.045;
+  const topSurfaceY = Math.max(
+    ...playerWalkableRamps.map(
+      (ramp) => ramp.baseY + (ramp.endHeight - ramp.startHeight)
+    )
+  );
+  const floorY = topSurfaceY - floorThickness / 2;
   const floorMaterial = new THREE.MeshStandardMaterial({
-    color: 0x32170f,
-    roughness: 0.5,
-    metalness: 0.01,
+    color: 0x050505,
+    roughness: 0.72,
+    metalness: 0.08,
   });
-  const floorTexture = new THREE.TextureLoader().load(
-    "/warm-reddish-brown-hardwood.png"
-  );
-  floorTexture.wrapS = THREE.RepeatWrapping;
-  floorTexture.wrapT = THREE.RepeatWrapping;
-  floorTexture.repeat.set(
-    Math.max(1, (maxX - minX) / 4),
-    Math.max(1, (maxZ - minZ) / 4)
-  );
-  floorTexture.anisotropy = renderer.capabilities.getMaxAnisotropy();
-  floorTexture.colorSpace = THREE.SRGBColorSpace;
-  floorMaterial.map = floorTexture;
 
   const connectedFloor = new THREE.Mesh(
     new THREE.BoxGeometry(
       maxX - minX,
       floorThickness,
-      maxZ - minZ
+      floorDepth
     ),
     floorMaterial
   );
@@ -1223,10 +1227,17 @@ function createConnectedSeatingFloor() {
   connectedFloor.position.set(
     (minX + maxX) / 2,
     floorY,
-    (minZ + maxZ) / 2
+    (startZ + endZ) / 2
   );
   connectedFloor.receiveShadow = true;
   scene.add(connectedFloor);
+  playerWalkableRaisedFloors.push({
+    minX,
+    maxX,
+    startZ,
+    endZ,
+    cameraHeight: topSurfaceY + PLAYER_HEIGHT_WORLD,
+  });
 }
 
 function createStairGapBoxes() {
