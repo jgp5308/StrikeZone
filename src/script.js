@@ -1261,11 +1261,15 @@ function createStairGapBoxes() {
     const barstoolPedestalTopY = barstoolSeatY - barstoolSeatThickness / 2;
     const barstoolPedestalHeight = barstoolPedestalTopY - boxTopY;
     const barstoolFootrestY = boxTopY + barstoolPedestalHeight * 0.34;
-    const barstoolSpacing = Math.min(
-      0.62,
-      (tabletopWidth - barstoolSeatRadius * 2) / 3
-    );
+    const barstoolEdgeInset = railingPostSize / 2 + barstoolSeatRadius;
+    const barstoolSpacing =
+      (gapWidth - barstoolEdgeInset * 2) / 3;
     const barstoolZ = tabletopZ + tabletopDepth / 2 + 0.38;
+    const barstoolBackWidth = 0.34;
+    const barstoolBackHeight = 0.44;
+    const barstoolBackThickness = 0.08;
+    const barstoolBackZ = barstoolZ + 0.18;
+    const barstoolBackY = barstoolSeatTopY + barstoolBackHeight / 2;
     const barstoolSeatGeometry = new THREE.CylinderGeometry(
       barstoolSeatRadius,
       barstoolSeatRadius,
@@ -1278,6 +1282,11 @@ function createStairGapBoxes() {
       barstoolPedestalHeight,
       12
     );
+    const barstoolBackGeometry = new THREE.BoxGeometry(
+      barstoolBackWidth,
+      barstoolBackHeight,
+      barstoolBackThickness
+    );
     const barstoolFootrestGeometry = new THREE.TorusGeometry(
       barstoolPedestalRadius * 2.15,
       0.025,
@@ -1286,7 +1295,7 @@ function createStairGapBoxes() {
     );
     for (let chairIndex = 0; chairIndex < 4; chairIndex += 1) {
       const chairX =
-        gapCenterX + (chairIndex - 1.5) * barstoolSpacing;
+        leftX + barstoolEdgeInset + chairIndex * barstoolSpacing;
       const seat = new THREE.Mesh(barstoolSeatGeometry, barTabletopMaterial);
       seat.name = "barstool seat";
       seat.position.set(chairX, barstoolSeatY, barstoolZ);
@@ -1322,6 +1331,24 @@ function createStairGapBoxes() {
         chairX,
         boxTopY + barstoolPedestalHeight / 2,
         barstoolZ
+      );
+
+      const backrest = new THREE.Mesh(
+        barstoolBackGeometry,
+        barTabletopMaterial
+      );
+      backrest.name = "barstool backrest";
+      backrest.position.set(chairX, barstoolBackY, barstoolBackZ);
+      backrest.castShadow = true;
+      backrest.receiveShadow = true;
+      scene.add(backrest);
+      addBarstoolCollider(
+        barstoolBackWidth,
+        barstoolBackHeight,
+        barstoolBackThickness,
+        chairX,
+        barstoolBackY,
+        barstoolBackZ
       );
 
       const footrest = new THREE.Mesh(
