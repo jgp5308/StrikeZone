@@ -626,6 +626,11 @@ function createSeatingArea(offsetX = 0, collisionEnabled = true) {
     roughness: 0.78,
     metalness: 0.01,
   });
+  const stepMaterial = new THREE.MeshStandardMaterial({
+    color: 0x050505,
+    roughness: 0.58,
+    metalness: 0.18,
+  });
   const hardwoodTexture = new THREE.TextureLoader().load(
     "/warm-reddish-brown-hardwood.png"
   );
@@ -760,6 +765,36 @@ function createSeatingArea(offsetX = 0, collisionEnabled = true) {
     0,
     false
   );
+
+  const stepCount = 4;
+  const stepHeight = 0.14;
+  const stepDepth = 0.48;
+  const stepWidth = Math.min(2.6, seatingFloorWidth * 0.58);
+  const seatingFloorBackZ = seatingFloorCenterZ + seatingFloorDepth / 2;
+  const seatingFloorTopY = seatingFloorY + 0.02;
+  for (let stepIndex = 0; stepIndex < stepCount; stepIndex += 1) {
+    const height = (stepIndex + 1) * stepHeight;
+    const step = new THREE.Mesh(
+      new THREE.BoxGeometry(stepWidth, height, stepDepth),
+      stepMaterial
+    );
+    step.position.set(
+      seatingCenterX,
+      seatingFloorTopY + height / 2,
+      seatingFloorBackZ + stepIndex * stepDepth + stepDepth / 2
+    );
+    step.castShadow = true;
+    step.receiveShadow = true;
+    scene.add(step);
+    addFurnitureCollider(
+      stepWidth,
+      height,
+      stepDepth,
+      seatingCenterX,
+      step.position.y,
+      step.position.z
+    );
+  }
 
   const createSeat = (rowIndex, seatIndex, seatX, seatZ) => {
     const seat = new THREE.Group();
