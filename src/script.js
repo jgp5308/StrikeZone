@@ -1301,23 +1301,16 @@ function createSpectatorLoungeDecor() {
   carpetContext.fillRect(0, 0, 128, 128);
   for (let row = 0; row < 4; row += 1) {
     for (let column = 0; column < 4; column += 1) {
-      const centerX = 16 + column * 32;
-      const centerY = 16 + row * 32;
-      carpetContext.save();
-      carpetContext.translate(centerX, centerY);
-      carpetContext.rotate(Math.PI / 4);
-      carpetContext.fillStyle = "#f1dfbd";
-      carpetContext.fillRect(-9, -9, 18, 18);
-      carpetContext.restore();
-      carpetContext.strokeStyle = "#d35f54";
-      carpetContext.lineWidth = 3;
-      carpetContext.beginPath();
-      carpetContext.arc(centerX, centerY, 13, 0, Math.PI * 2);
-      carpetContext.stroke();
+      const tileX = column * 32 + 2;
+      const tileY = row * 32 + 2;
+      carpetContext.fillStyle =
+        (row + column) % 2 === 0 ? "#f1dfbd" : "#d35f54";
+      carpetContext.fillRect(tileX, tileY, 28, 28);
+      carpetContext.strokeStyle = "#28575a";
+      carpetContext.lineWidth = 2;
+      carpetContext.strokeRect(tileX + 3, tileY + 3, 22, 22);
       carpetContext.fillStyle = "#e1a546";
-      carpetContext.beginPath();
-      carpetContext.arc(centerX + 10, centerY - 10, 3, 0, Math.PI * 2);
-      carpetContext.fill();
+      carpetContext.fillRect(tileX + 12, tileY + 12, 4, 4);
     }
   }
   const carpetTexture = new THREE.CanvasTexture(carpetCanvas);
