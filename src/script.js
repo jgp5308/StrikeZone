@@ -114,6 +114,14 @@ const followCameraDirection = new THREE.Vector3();
 const followCameraTarget = new THREE.Vector3();
 const playerCollisionBoxes = [];
 const playerWalkableRamps = [];
+const STAIR_STEP_COUNT = 5;
+const STAIR_STEP_HEIGHT = 0.2;
+const STAIR_STEP_DEPTH = 0.48;
+const stairMaterial = new THREE.MeshStandardMaterial({
+  color: 0x050505,
+  roughness: 0.58,
+  metalness: 0.18,
+});
 
 function addPlayerCollisionBox(width, depth, centerX, centerZ, padding = 0.2) {
   playerCollisionBoxes.push({
@@ -652,11 +660,6 @@ function createSeatingArea(offsetX = 0, collisionEnabled = true) {
     roughness: 0.78,
     metalness: 0.01,
   });
-  const stepMaterial = new THREE.MeshStandardMaterial({
-    color: 0x050505,
-    roughness: 0.58,
-    metalness: 0.18,
-  });
   const hardwoodTexture = new THREE.TextureLoader().load(
     "/warm-reddish-brown-hardwood.png"
   );
@@ -792,9 +795,9 @@ function createSeatingArea(offsetX = 0, collisionEnabled = true) {
     false
   );
 
-  const stepCount = 5;
-  const stepHeight = 0.2;
-  const stepDepth = 0.48;
+  const stepCount = STAIR_STEP_COUNT;
+  const stepHeight = STAIR_STEP_HEIGHT;
+  const stepDepth = STAIR_STEP_DEPTH;
   const stepWidth = Math.min(2.6, seatingFloorWidth * 0.58);
   const seatingFloorBackZ = seatingFloorCenterZ + seatingFloorDepth / 2;
   const seatingFloorTopY = seatingFloorY + 0.02;
@@ -802,7 +805,7 @@ function createSeatingArea(offsetX = 0, collisionEnabled = true) {
     const height = (stepIndex + 1) * stepHeight;
     const step = new THREE.Mesh(
       new THREE.BoxGeometry(stepWidth, height, stepDepth),
-      stepMaterial
+      stairMaterial
     );
     step.position.set(
       seatingCenterX,
@@ -828,6 +831,7 @@ function createSeatingArea(offsetX = 0, collisionEnabled = true) {
     maxX: seatingCenterX + stepWidth / 2,
     startZ: seatingFloorBackZ,
     endZ: seatingFloorBackZ + stepCount * stepDepth,
+    baseY: seatingFloorTopY,
     startHeight: PLAYER_HEIGHT_WORLD,
     endHeight: PLAYER_HEIGHT_WORLD + stepCount * stepHeight,
   });
@@ -1074,6 +1078,47 @@ function createSeatingArea(offsetX = 0, collisionEnabled = true) {
   }
   scene.add(table);
 }
+
+function createStairGapBoxes() {
+  const ramps = [...playerWalkableRamps].sort((left, right) => left.minX - right.minX);
+  for (let rampIndex = 0; rampIndex < ramps.length - 1; rampIndex += 1) {
+    const leftRamp = ramps[rampIndex];
+    const rightRamp = ramps[rampIndex + 1];
+    const gapWidth = rightRamp.minX - leftRamp.maxX;
+    if (gapWidth <= 0) continue;
+
+    const gapHeight = leftRamp.endHeight - leftRamp.startHeight;
+    const gapDepth = leftRamp.endZ - leftRamp.startZ;
+    const gapCenterX = (leftRamp.maxX + rightRamp.minX) / 2;
+    const gapCenterZ = (leftRamp.startZ + leftRamp.endZ) / 2;
+    const gapBox = new THREE.Mesh(
+      new THREE.BoxGeometry(gapWidth, gapHeight, gapDepth),
+      stairMaterial
+    );
+    gapBox.position.set(
+      gapCenterX,
+      leftRamp.baseY + gapHeight / 2,
+      gapCenterZ
+    );
+    gapBox.castShadow = true;
+    gapBox.receiveShadow = true;
+    scene.add(gapBox);
+
+    addPlayerCollisionBox(gapWidth, gapDepth, gapCenterX, gapCenterZ);
+    const gapBody = physicsWorld.createRigidBody(
+      RAPIER.RigidBodyDesc.fixed().setTranslation(
+        gapCenterX,
+        leftRamp.baseY + gapHeight / 2,
+        gapCenterZ
+      )
+    );
+    physicsWorld.createCollider(
+      RAPIER.ColliderDesc.cuboid(gapWidth / 2, gapHeight / 2, gapDepth / 2),
+      gapBody
+    );
+  }
+}
+
 const approachEndDropMaterial = new THREE.MeshStandardMaterial({
   color: 0x151719,
   roughness: 0.72,
@@ -2689,6 +2734,7 @@ for (let pairIndex = 1; pairIndex < visualLanePairStarts.length; pairIndex += 1)
   createBallReturnSystem(pairStartX);
 }
 
+createStairGapBoxes();
 createFoulLineSensorHousing();
 
 const pins = [];
