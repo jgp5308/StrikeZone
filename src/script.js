@@ -1724,8 +1724,8 @@ function createStairGapBoxes() {
       ),
       tabletopBody
     );
-    const barstoolSeatRadius = 0.28;
-    const barstoolSeatThickness = 0.12;
+    const barstoolSeatRadius = 0.32;
+    const barstoolSeatThickness = 0.14;
     const barstoolSeatTopY = tabletopY + tabletopThickness / 2 - 0.08;
     const barstoolSeatY = barstoolSeatTopY - barstoolSeatThickness / 2;
     const barstoolPedestalRadius = 0.09;
@@ -1762,7 +1762,7 @@ function createStairGapBoxes() {
       0.075
     );
     const barstoolSeatCushionGeometry = concaveRoundSeatGeometry(
-      barstoolSeatRadius * 0.85,
+      barstoolSeatRadius * 0.74,
       0.09,
       0.024
     );
