@@ -1765,7 +1765,7 @@ function createStairGapBoxes() {
     const barstoolBackWidth = 0.45;
     const barstoolBackHeight = 0.58;
     const barstoolBackThickness = 0.11;
-    const barstoolBackZ = barstoolZ + 0.18;
+    const barstoolBackZ = barstoolZ + 0.4;
     const barstoolBackY = barstoolSeatTopY + barstoolBackHeight / 2;
     const barstoolSeatGeometry = concaveRoundSeatGeometry(
       barstoolSeatRadius,
@@ -1841,6 +1841,24 @@ function createStairGapBoxes() {
         barstoolSeatY,
         barstoolZ
       );
+
+      const backSupportStartZ = barstoolZ + barstoolSeatRadius * 0.78;
+      const backSupportEndZ = barstoolBackZ - barstoolBackThickness / 2;
+      const backSupportLength = backSupportEndZ - backSupportStartZ;
+      const backSupport = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.018, 0.018, backSupportLength, 10),
+        railingMaterial
+      );
+      backSupport.name = "thin bar connecting barstool base to backrest";
+      backSupport.rotation.x = Math.PI / 2;
+      backSupport.position.set(
+        chairX,
+        barstoolSeatTopY - 0.01,
+        (backSupportStartZ + backSupportEndZ) / 2
+      );
+      backSupport.castShadow = true;
+      backSupport.receiveShadow = true;
+      scene.add(backSupport);
 
       const pedestal = new THREE.Mesh(
         barstoolPedestalGeometry,
