@@ -766,8 +766,8 @@ function createSeatingArea(offsetX = 0, collisionEnabled = true) {
     false
   );
 
-  const stepCount = 4;
-  const stepHeight = 0.14;
+  const stepCount = 5;
+  const stepHeight = 0.2;
   const stepDepth = 0.48;
   const stepWidth = Math.min(2.6, seatingFloorWidth * 0.58);
   const seatingFloorBackZ = seatingFloorCenterZ + seatingFloorDepth / 2;
