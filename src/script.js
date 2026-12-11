@@ -1239,6 +1239,89 @@ function createStairGapBoxes() {
       ),
       tabletopBody
     );
+
+    const barstoolSeatRadius = 0.2;
+    const barstoolSeatThickness = 0.1;
+    const barstoolSeatTopY = tabletopY + tabletopThickness / 2 - 0.08;
+    const barstoolSeatY = barstoolSeatTopY - barstoolSeatThickness / 2;
+    const barstoolPedestalRadius = 0.075;
+    const barstoolPedestalTopY = barstoolSeatY - barstoolSeatThickness / 2;
+    const barstoolPedestalHeight = barstoolPedestalTopY - boxTopY;
+    const barstoolFootrestY = boxTopY + barstoolPedestalHeight * 0.34;
+    const barstoolSpacing = Math.min(
+      0.62,
+      (tabletopWidth - barstoolSeatRadius * 2) / 3
+    );
+    const barstoolZ = tabletopZ + tabletopDepth / 2 + 0.38;
+    const barstoolSeatGeometry = new THREE.CylinderGeometry(
+      barstoolSeatRadius,
+      barstoolSeatRadius,
+      barstoolSeatThickness,
+      20
+    );
+    const barstoolPedestalGeometry = new THREE.CylinderGeometry(
+      barstoolPedestalRadius,
+      barstoolPedestalRadius * 1.2,
+      barstoolPedestalHeight,
+      12
+    );
+    const barstoolFootrestGeometry = new THREE.TorusGeometry(
+      barstoolPedestalRadius * 2.15,
+      0.025,
+      6,
+      16
+    );
+    for (let chairIndex = 0; chairIndex < 4; chairIndex += 1) {
+      const chairX =
+        gapCenterX + (chairIndex - 1.5) * barstoolSpacing;
+      const seat = new THREE.Mesh(barstoolSeatGeometry, barTabletopMaterial);
+      seat.name = "barstool seat";
+      seat.position.set(chairX, barstoolSeatY, barstoolZ);
+      seat.castShadow = true;
+      seat.receiveShadow = true;
+      scene.add(seat);
+      addFurnitureCollider(
+        barstoolSeatRadius * 2,
+        barstoolSeatThickness,
+        barstoolSeatRadius * 2,
+        chairX,
+        barstoolSeatY,
+        barstoolZ
+      );
+
+      const pedestal = new THREE.Mesh(
+        barstoolPedestalGeometry,
+        railingMaterial
+      );
+      pedestal.name = "barstool pedestal";
+      pedestal.position.set(
+        chairX,
+        boxTopY + barstoolPedestalHeight / 2,
+        barstoolZ
+      );
+      pedestal.castShadow = true;
+      pedestal.receiveShadow = true;
+      scene.add(pedestal);
+      addFurnitureCollider(
+        barstoolPedestalRadius * 2,
+        barstoolPedestalHeight,
+        barstoolPedestalRadius * 2,
+        chairX,
+        boxTopY + barstoolPedestalHeight / 2,
+        barstoolZ
+      );
+
+      const footrest = new THREE.Mesh(
+        barstoolFootrestGeometry,
+        railingMaterial
+      );
+      footrest.name = "barstool footrest";
+      footrest.rotation.x = Math.PI / 2;
+      footrest.position.set(chairX, barstoolFootrestY, barstoolZ);
+      footrest.castShadow = true;
+      footrest.receiveShadow = true;
+      scene.add(footrest);
+    }
   }
 }
 
