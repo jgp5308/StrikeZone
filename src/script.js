@@ -1086,7 +1086,7 @@ function createSeatingArea(offsetX = 0, collisionEnabled = true) {
 
 function createStairGapBoxes() {
   const ramps = [...playerWalkableRamps].sort((left, right) => left.minX - right.minX);
-  const railingHeight = 0.82;
+  const railingHeight = 0.55;
   const railingThickness = 0.065;
   const railingPostSize = 0.09;
 
