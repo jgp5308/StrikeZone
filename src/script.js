@@ -149,7 +149,7 @@ function addPlayerCollisionBox(width, depth, centerX, centerZ, padding = 0.2) {
 }
 
 function resolvePlayerCollisions() {
-  if (playerPlatformTopY !== null) return;
+  if (playerPlatformTopY !== null || playerJumpOffset > 0.05) return;
   for (let iteration = 0; iteration < 3; iteration += 1) {
     let wasPushed = false;
     for (const box of playerCollisionBoxes) {
