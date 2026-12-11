@@ -32,6 +32,15 @@ renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.shadowMap.enabled = true;
 document.body.appendChild(renderer.domElement);
 
+function configureColorTexture(texture) {
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.generateMipmaps = true;
+  texture.minFilter = THREE.LinearMipmapLinearFilter;
+  texture.magFilter = THREE.LinearFilter;
+  texture.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  return texture;
+}
+
 scene.add(new THREE.HemisphereLight(0xffffff, 0x24324a, 2));
 
 const keyLight = new THREE.DirectionalLight(0xffffff, 2.5);
@@ -629,11 +638,10 @@ function createSeatingArea(offsetX = 0, collisionEnabled = true) {
   const hardwoodTexture = new THREE.TextureLoader().load(
     "/warm-reddish-brown-hardwood.png"
   );
+  configureColorTexture(hardwoodTexture);
   hardwoodTexture.wrapS = THREE.RepeatWrapping;
   hardwoodTexture.wrapT = THREE.RepeatWrapping;
   hardwoodTexture.repeat.set(1.15, 1.2);
-  hardwoodTexture.anisotropy = renderer.capabilities.getMaxAnisotropy();
-  hardwoodTexture.colorSpace = THREE.SRGBColorSpace;
   seatingFloorMaterial.map = hardwoodTexture;
   seatingFloorMaterial.color.set(0xffffff);
   seatingFloorMaterial.roughness = 0.5;
@@ -1047,6 +1055,12 @@ const oilPattern = LANE_DESIGN.oilPattern;
 const oilMaterialColor = new THREE.Color(0xf0b44f);
 const maxOilMicroliters = 6500;
 const oilBandMaterials = [];
+const oilHeatmapMaterialCache = new Map();
+const oilHeatmapGeometry = new THREE.BoxGeometry(
+  BOARD_WIDTH * 0.96,
+  0.006,
+  WORLD_UNITS_PER_FOOT * 0.98
+);
 
 const darkBrownMaterial = new THREE.MeshStandardMaterial({
   color: 0x4b2618,
@@ -2800,20 +2814,33 @@ function getVisualOilDensity(boardNumber, distanceFeet) {
 }
 
 function createOilHeatmap() {
+  const getOilHeatmapMaterial = (oilDensity) => {
+    const materialKey = oilDensity.toFixed(2);
+    let material = oilHeatmapMaterialCache.get(materialKey);
+    if (material) return material;
+
+    material = new THREE.MeshBasicMaterial({
+      color: oilMaterialColor,
+      transparent: true,
+      opacity: 0.04 + oilDensity * 0.1,
+      depthWrite: false,
+      polygonOffset: true,
+      polygonOffsetFactor: -1,
+      polygonOffsetUnits: -1,
+    });
+    oilHeatmapMaterialCache.set(materialKey, material);
+    oilBandMaterials.push({ material, oilDensity });
+    return material;
+  };
+
   for (let distanceIndex = 0; distanceIndex < oilPattern.distanceFeet; distanceIndex += 1) {
     for (let boardNumber = 1; boardNumber <= BOARD_COUNT; boardNumber += 1) {
       const oilDensity = getVisualOilDensity(boardNumber, distanceIndex + 0.5);
       if (oilDensity === 0) continue;
 
-      const material = new THREE.MeshBasicMaterial({
-        color: oilMaterialColor,
-        transparent: true,
-        opacity: 0.04 + oilDensity * 0.1,
-        depthWrite: false,
-      });
       const tile = new THREE.Mesh(
-        new THREE.BoxGeometry(BOARD_WIDTH * 1.02, 0.006, WORLD_UNITS_PER_FOOT),
-        material
+        oilHeatmapGeometry,
+        getOilHeatmapMaterial(oilDensity)
       );
       tile.position.set(
         boardCenter(boardNumber),
@@ -2821,7 +2848,6 @@ function createOilHeatmap() {
         LANE_FRONT_Z - (distanceIndex + 0.5) * WORLD_UNITS_PER_FOOT
       );
       tile.renderOrder = 1;
-      oilBandMaterials.push({ material, oilDensity });
       scene.add(tile);
     }
   }
@@ -2980,8 +3006,7 @@ function loadBackdrop(backdropId) {
   const texture = new THREE.TextureLoader().load(
     "/retro-atomic-bowling-pattern.png"
   );
-  texture.colorSpace = THREE.SRGBColorSpace;
-  texture.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  configureColorTexture(texture);
   backdropPanelMaterial.map = texture;
   backdropPanelMaterial.color.set(0xffffff);
   backdropPanelMaterial.needsUpdate = true;
