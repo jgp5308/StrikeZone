@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { LANE_DESIGN, LANE_TEMPLATE } from "./lane-design.js";
 import RAPIER from "@dimforge/rapier3d-compat";
 
@@ -1337,33 +1338,34 @@ function createSpectatorLoungeDecor() {
   const upperCarpetEndZ = wallZ;
   const upperCarpetWidth = maxX - minX;
   const upperCarpetDepth = upperCarpetEndZ - upperCarpetStartZ;
-  const carpetShapes = [];
-  const addCarpetRectangle = (minRectangleX, maxRectangleX, startZ, endZ) => {
-    const shape = new THREE.Shape();
-    shape.moveTo(minRectangleX, -startZ);
-    shape.lineTo(maxRectangleX, -startZ);
-    shape.lineTo(maxRectangleX, -endZ);
-    shape.lineTo(minRectangleX, -endZ);
-    shape.closePath();
-    carpetShapes.push(shape);
+  const carpetThickness = 0.018;
+  const carpetGeometries = [];
+  const addCarpetBox = (minRectangleX, maxRectangleX, startZ, endZ, floorY) => {
+    const width = maxRectangleX - minRectangleX;
+    const depth = endZ - startZ;
+    const geometry = new THREE.BoxGeometry(width, carpetThickness, depth);
+    geometry.translate(
+      (minRectangleX + maxRectangleX) / 2,
+      floorY + carpetFloorOffset + carpetThickness / 2,
+      (startZ + endZ) / 2
+    );
+    carpetGeometries.push(geometry);
   };
-  addCarpetRectangle(minX, maxX, upperCarpetStartZ, upperCarpetEndZ);
+  addCarpetBox(minX, maxX, upperCarpetStartZ, upperCarpetEndZ, topSurfaceY);
   for (const railFloor of spectatorRailFloorLayouts) {
-    addCarpetRectangle(
+    addCarpetBox(
       railFloor.minX,
       railFloor.maxX,
       railFloor.startZ,
-      railFloor.endZ
+      railFloor.endZ,
+      railFloor.topY
     );
   }
   const loungeCarpet = new THREE.Mesh(
-    new THREE.ShapeGeometry(carpetShapes),
+    mergeGeometries(carpetGeometries),
     createCarpetMaterial(upperCarpetWidth, upperCarpetDepth)
   );
-  loungeCarpet.name =
-    "continuous raised lounge carpet excluding stair sections";
-  loungeCarpet.rotation.x = -Math.PI / 2;
-  loungeCarpet.position.y = topSurfaceY + carpetFloorOffset;
+  loungeCarpet.name = "continuous raised lounge carpet excluding stair sections";
   loungeCarpet.receiveShadow = true;
   scene.add(loungeCarpet);
 
