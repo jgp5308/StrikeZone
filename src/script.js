@@ -181,13 +181,13 @@ const spectatorPlatformTexture = spectatorWalnutTexture.clone();
 spectatorPlatformTexture.repeat.set(1.6, 2.4);
 spectatorPlatformTexture.needsUpdate = true;
 const spectatorPlatformWalnutMaterial = new THREE.MeshStandardMaterial({
-  color: 0x8a5937,
+  color: 0x6f452c,
   map: spectatorPlatformTexture,
   roughness: 0.6,
   metalness: 0.01,
 });
 const spectatorPlatformPanelMaterial = new THREE.MeshStandardMaterial({
-  color: 0x74472d,
+  color: 0x59351f,
   map: spectatorPlatformTexture,
   roughness: 0.66,
   metalness: 0.01,
