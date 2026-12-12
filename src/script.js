@@ -1314,8 +1314,9 @@ function createSpectatorLoungeDecor() {
   carpetTexture.anisotropy = renderer.capabilities.getMaxAnisotropy();
   carpetTexture.colorSpace = THREE.SRGBColorSpace;
   carpetMaterial.map = carpetTexture;
-  const carpetTilesWide = 6;
-  const carpetTileWorldSize = (maxX - minX) / carpetTilesWide;
+  const carpetTilesAlongDepth = 6;
+  const carpetTileWorldSize =
+    (wallZ - topFloor.startZ) / carpetTilesAlongDepth;
   const createCarpetMaterial = (width, depth) => {
     const material = carpetMaterial.clone();
     const texture = carpetTexture.clone();
