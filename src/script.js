@@ -135,8 +135,8 @@ const stairRiserMaterial = new THREE.MeshStandardMaterial({
 });
 const stairAccentMaterial = new THREE.MeshStandardMaterial({
   color: 0x249da0,
-  roughness: 0.58,
-  metalness: 0.04,
+  roughness: 0.86,
+  metalness: 0,
 });
 const railingMaterial = new THREE.MeshStandardMaterial({
   color: 0x0b0b0b,
