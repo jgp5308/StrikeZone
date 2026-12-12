@@ -1361,8 +1361,20 @@ function createSpectatorLoungeDecor() {
       railFloor.topY
     );
   }
+  const loungeCarpetGeometry = mergeGeometries(carpetGeometries);
+  const loungeCarpetPositions = loungeCarpetGeometry.attributes.position;
+  const loungeCarpetUvs = loungeCarpetGeometry.attributes.uv;
+  for (let index = 0; index < loungeCarpetPositions.count; index += 1) {
+    loungeCarpetUvs.setXY(
+      index,
+      (loungeCarpetPositions.getX(index) - minX) / upperCarpetWidth,
+      (loungeCarpetPositions.getZ(index) - upperCarpetStartZ) /
+        upperCarpetDepth
+    );
+  }
+  loungeCarpetUvs.needsUpdate = true;
   const loungeCarpet = new THREE.Mesh(
-    mergeGeometries(carpetGeometries),
+    loungeCarpetGeometry,
     createCarpetMaterial(upperCarpetWidth, upperCarpetDepth)
   );
   loungeCarpet.name = "continuous raised lounge carpet excluding stair sections";
