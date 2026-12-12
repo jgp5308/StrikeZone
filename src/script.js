@@ -1395,32 +1395,36 @@ function createSpectatorLoungeDecor() {
   carpetCanvas.width = carpetTilesPerTextureSide * carpetTilePixels;
   carpetCanvas.height = carpetTilesPerTextureSide * carpetTilePixels;
   const carpetContext = carpetCanvas.getContext("2d");
+  const carpetGroutPixels = 1;
+  carpetContext.fillStyle = "#234d50";
+  carpetContext.fillRect(0, 0, carpetCanvas.width, carpetCanvas.height);
   const seededRandom = (seed) => {
     const value = Math.sin(seed * 12.9898) * 43758.5453;
     return value - Math.floor(value);
   };
   for (let row = 0; row < carpetTilesPerTextureSide; row += 1) {
     for (let column = 0; column < carpetTilesPerTextureSide; column += 1) {
-      const tileX = column * carpetTilePixels;
-      const tileY = row * carpetTilePixels;
+      const tileX = column * carpetTilePixels + carpetGroutPixels / 2;
+      const tileY = row * carpetTilePixels + carpetGroutPixels / 2;
+      const tileDrawSize = carpetTilePixels - carpetGroutPixels;
       const tileColor =
         (row + column) % 2 === 0 ? "#e2d0ad" : "#c05650";
-      // Fill the whole tile footprint so there is no grout or background gap.
+      // Leave only a very thin grout line between adjacent tile faces.
       carpetContext.fillStyle = tileColor;
-      carpetContext.fillRect(tileX, tileY, carpetTilePixels, carpetTilePixels);
+      carpetContext.fillRect(tileX, tileY, tileDrawSize, tileDrawSize);
 
       // A soft directional highlight gives the tile a subtle polished sheen.
       const highlight = carpetContext.createLinearGradient(
         tileX,
         tileY,
-        tileX + carpetTilePixels,
-        tileY + carpetTilePixels
+        tileX + tileDrawSize,
+        tileY + tileDrawSize
       );
       highlight.addColorStop(0, "rgba(255, 255, 255, 0.16)");
       highlight.addColorStop(0.42, "rgba(255, 255, 255, 0.025)");
       highlight.addColorStop(1, "rgba(20, 25, 30, 0.12)");
       carpetContext.fillStyle = highlight;
-      carpetContext.fillRect(tileX, tileY, carpetTilePixels, carpetTilePixels);
+      carpetContext.fillRect(tileX, tileY, tileDrawSize, tileDrawSize);
 
       // Scatter wear across the larger atlas so it does not repeat with every
       // four tiles. Most tiles stay clean while walked-on tiles get varied,
