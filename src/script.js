@@ -1386,22 +1386,66 @@ function createSpectatorLoungeDecor() {
   const wallZ = topFloor.endZ + 0.08;
   const carpetMaterial = new THREE.MeshStandardMaterial({
     color: 0xffffff,
-    roughness: 0.92,
+    roughness: 0.62,
     metalness: 0,
   });
   const carpetCanvas = document.createElement("canvas");
   carpetCanvas.width = 128;
   carpetCanvas.height = 128;
   const carpetContext = carpetCanvas.getContext("2d");
-  carpetContext.fillStyle = "#234d50";
-  carpetContext.fillRect(0, 0, 128, 128);
   for (let row = 0; row < 4; row += 1) {
     for (let column = 0; column < 4; column += 1) {
-      const tileX = column * 32 + 2;
-      const tileY = row * 32 + 2;
-      carpetContext.fillStyle =
+      const tileX = column * 32;
+      const tileY = row * 32;
+      const tileColor =
         (row + column) % 2 === 0 ? "#e2d0ad" : "#c05650";
-      carpetContext.fillRect(tileX, tileY, 28, 28);
+      // Fill the whole tile footprint so there is no grout or background gap.
+      carpetContext.fillStyle = tileColor;
+      carpetContext.fillRect(tileX, tileY, 32, 32);
+
+      // A soft directional highlight gives the tile a subtle polished sheen.
+      const highlight = carpetContext.createLinearGradient(
+        tileX,
+        tileY,
+        tileX + 32,
+        tileY + 32
+      );
+      highlight.addColorStop(0, "rgba(255, 255, 255, 0.16)");
+      highlight.addColorStop(0.42, "rgba(255, 255, 255, 0.025)");
+      highlight.addColorStop(1, "rgba(20, 25, 30, 0.12)");
+      carpetContext.fillStyle = highlight;
+      carpetContext.fillRect(tileX, tileY, 32, 32);
+
+      // Add subtle, deterministic wear so every repeated tile has a little
+      // variation without introducing harsh dirt or visible seams.
+      const wearSeed = row * 4 + column + 1;
+      carpetContext.strokeStyle = "rgba(55, 45, 40, 0.14)";
+      carpetContext.lineWidth = 0.8;
+      for (let markIndex = 0; markIndex < 3; markIndex += 1) {
+        const markX = tileX + 5 + ((wearSeed * 13 + markIndex * 11) % 21);
+        const markY = tileY + 5 + ((wearSeed * 17 + markIndex * 7) % 21);
+        carpetContext.beginPath();
+        carpetContext.moveTo(markX, markY);
+        carpetContext.quadraticCurveTo(
+          markX + 3,
+          markY - 1.5,
+          markX + 6,
+          markY + 0.5
+        );
+        carpetContext.stroke();
+      }
+      carpetContext.fillStyle = "rgba(255, 248, 225, 0.12)";
+      carpetContext.beginPath();
+      carpetContext.ellipse(
+        tileX + 8 + (wearSeed % 12),
+        tileY + 10 + ((wearSeed * 3) % 12),
+        4.5,
+        1.2,
+        -0.35,
+        0,
+        Math.PI * 2
+      );
+      carpetContext.fill();
     }
   }
   const carpetTexture = new THREE.CanvasTexture(carpetCanvas);
