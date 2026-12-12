@@ -1314,15 +1314,16 @@ function createSpectatorLoungeDecor() {
   carpetTexture.anisotropy = renderer.capabilities.getMaxAnisotropy();
   carpetTexture.colorSpace = THREE.SRGBColorSpace;
   carpetMaterial.map = carpetTexture;
-  const carpetTileWorldSize = (maxX - minX) / 6;
+  const carpetTilesWide = 6;
+  const carpetTileWorldSize = (maxX - minX) / carpetTilesWide;
   const createCarpetMaterial = (width, depth) => {
     const material = carpetMaterial.clone();
     const texture = carpetTexture.clone();
     texture.wrapS = THREE.RepeatWrapping;
     texture.wrapT = THREE.RepeatWrapping;
     texture.repeat.set(
-      width / (carpetTileWorldSize * 4),
-      depth / (carpetTileWorldSize * 4)
+      depth / (carpetTileWorldSize * 4),
+      width / (carpetTileWorldSize * 4)
     );
     texture.needsUpdate = true;
     material.map = texture;
