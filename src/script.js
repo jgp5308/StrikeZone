@@ -129,9 +129,19 @@ const STAIR_STEP_COUNT = 5;
 const STAIR_STEP_HEIGHT = 0.2;
 const STAIR_STEP_DEPTH = 0.48;
 const stairMaterial = new THREE.MeshStandardMaterial({
-  color: 0x050505,
+  color: 0x6b3d25,
+  roughness: 0.62,
+  metalness: 0.02,
+});
+const stairRiserMaterial = new THREE.MeshStandardMaterial({
+  color: 0xe8d7b4,
+  roughness: 0.68,
+  metalness: 0.01,
+});
+const stairAccentMaterial = new THREE.MeshStandardMaterial({
+  color: 0x249da0,
   roughness: 0.58,
-  metalness: 0.18,
+  metalness: 0.04,
 });
 const railingMaterial = new THREE.MeshStandardMaterial({
   color: 0x0b0b0b,
@@ -171,6 +181,31 @@ const spectatorWalnutFloorMaterial = new THREE.MeshStandardMaterial({
   map: spectatorWalnutTexture,
   roughness: 0.5,
   metalness: 0.01,
+});
+const spectatorPlatformTexture = spectatorWalnutTexture.clone();
+spectatorPlatformTexture.repeat.set(1.6, 2.4);
+spectatorPlatformTexture.needsUpdate = true;
+const spectatorPlatformWalnutMaterial = new THREE.MeshStandardMaterial({
+  color: 0x704128,
+  map: spectatorPlatformTexture,
+  roughness: 0.6,
+  metalness: 0.01,
+});
+const spectatorPlatformPanelMaterial = new THREE.MeshStandardMaterial({
+  color: 0x5a321f,
+  map: spectatorPlatformTexture,
+  roughness: 0.66,
+  metalness: 0.01,
+});
+const spectatorPlatformCreamMaterial = new THREE.MeshStandardMaterial({
+  color: 0xe8d7b4,
+  roughness: 0.62,
+  metalness: 0.01,
+});
+const spectatorPlatformTurquoiseMaterial = new THREE.MeshStandardMaterial({
+  color: 0x249da0,
+  roughness: 0.58,
+  metalness: 0.03,
 });
 
 function addPlayerCollisionBox(width, depth, centerX, centerZ, padding = 0.2) {
@@ -972,6 +1007,33 @@ function createSeatingArea(offsetX = 0, collisionEnabled = true) {
     step.castShadow = true;
     step.receiveShadow = true;
     scene.add(step);
+    const stepFrontZ = step.position.z - stepDepth / 2;
+    const riser = new THREE.Mesh(
+      new THREE.BoxGeometry(stepWidth, height, 0.014),
+      stairRiserMaterial
+    );
+    riser.name = "cream stair riser";
+    riser.position.set(
+      seatingCenterX,
+      step.position.y,
+      stepFrontZ - 0.003
+    );
+    riser.castShadow = true;
+    riser.receiveShadow = true;
+    scene.add(riser);
+    const stepAccent = new THREE.Mesh(
+      new THREE.BoxGeometry(stepWidth, 0.025, 0.026),
+      stairAccentMaterial
+    );
+    stepAccent.name = "turquoise stair front accent";
+    stepAccent.position.set(
+      seatingCenterX,
+      step.position.y + height / 2 - 0.0125,
+      stepFrontZ - 0.004
+    );
+    stepAccent.castShadow = true;
+    stepAccent.receiveShadow = true;
+    scene.add(stepAccent);
     addFurnitureCollider(
       stepWidth,
       height,
@@ -1645,7 +1707,7 @@ function createStairGapBoxes() {
     const gapCenterZ = (leftRamp.startZ + leftRamp.endZ) / 2;
     const gapBox = new THREE.Mesh(
       new THREE.BoxGeometry(gapWidth, gapHeight, gapDepth),
-      spectatorWalnutFloorMaterial
+      spectatorPlatformWalnutMaterial
     );
     gapBox.position.set(
       gapCenterX,
@@ -1655,6 +1717,74 @@ function createStairGapBoxes() {
     gapBox.castShadow = true;
     gapBox.receiveShadow = true;
     scene.add(gapBox);
+    const gapLeftX = leftRamp.maxX;
+    const gapRightX = rightRamp.minX;
+    const panelCount = Math.max(2, Math.round(gapWidth / 0.55));
+    const panelWidth = gapWidth / panelCount;
+    for (let panelIndex = 0; panelIndex < panelCount; panelIndex += 1) {
+      const panel = new THREE.Mesh(
+        new THREE.BoxGeometry(panelWidth - 0.012, gapHeight - 0.08, 0.014),
+        panelIndex % 2 === 0
+          ? spectatorPlatformPanelMaterial
+          : spectatorPlatformWalnutMaterial
+      );
+      panel.name = "vertical walnut platform panel";
+      panel.position.set(
+        gapLeftX + panelWidth * (panelIndex + 0.5),
+        leftRamp.baseY + gapHeight / 2,
+        gapCenterZ - gapDepth / 2 - 0.008
+      );
+      panel.castShadow = true;
+      panel.receiveShadow = true;
+      scene.add(panel);
+    }
+    const boxTopY = leftRamp.baseY + gapHeight;
+    const platformTrimHeight = 0.035;
+    const platformTrimDepth = 0.018;
+    const addPlatformTrim = (geometry, x, y, z, material, name) => {
+      const trim = new THREE.Mesh(geometry, material);
+      trim.name = name;
+      trim.position.set(x, y, z);
+      trim.castShadow = true;
+      trim.receiveShadow = true;
+      scene.add(trim);
+    };
+    const platformTrimY = boxTopY - 0.026;
+    const platformAccentY = boxTopY - 0.074;
+    addPlatformTrim(
+      new THREE.BoxGeometry(gapWidth, platformTrimHeight, platformTrimDepth),
+      gapCenterX,
+      platformTrimY,
+      gapCenterZ - gapDepth / 2 - platformTrimDepth / 2,
+      spectatorPlatformCreamMaterial,
+      "cream trim beneath raised platform edge"
+    );
+    addPlatformTrim(
+      new THREE.BoxGeometry(gapWidth, platformTrimHeight, platformTrimDepth),
+      gapCenterX,
+      platformAccentY,
+      gapCenterZ - gapDepth / 2 - platformTrimDepth / 2,
+      spectatorPlatformTurquoiseMaterial,
+      "turquoise stripe on raised platform base"
+    );
+    for (const sideX of [gapLeftX, gapRightX]) {
+      addPlatformTrim(
+        new THREE.BoxGeometry(platformTrimDepth, platformTrimHeight, gapDepth),
+        sideX + (sideX === gapLeftX ? -platformTrimDepth / 2 : platformTrimDepth / 2),
+        platformTrimY,
+        gapCenterZ,
+        spectatorPlatformCreamMaterial,
+        "cream side trim beneath raised platform edge"
+      );
+      addPlatformTrim(
+        new THREE.BoxGeometry(platformTrimDepth, platformTrimHeight, gapDepth),
+        sideX + (sideX === gapLeftX ? -platformTrimDepth / 2 : platformTrimDepth / 2),
+        platformAccentY,
+        gapCenterZ,
+        spectatorPlatformTurquoiseMaterial,
+        "turquoise side stripe on raised platform base"
+      );
+    }
     playerWalkableRaisedFloors.push({
       minX: leftRamp.maxX,
       maxX: rightRamp.minX,
@@ -1675,7 +1805,6 @@ function createStairGapBoxes() {
       gapBody
     );
 
-    const boxTopY = leftRamp.baseY + gapHeight;
     spectatorRailFloorLayouts.push({
       minX: leftRamp.maxX,
       maxX: rightRamp.minX,
