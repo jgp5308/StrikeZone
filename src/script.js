@@ -1332,55 +1332,40 @@ function createSpectatorLoungeDecor() {
     return material;
   };
 
-  const carpetThickness = 0.018;
   const carpetFloorOffset = 0.001;
-  if (spectatorRailFloorLayouts.length > 0) {
-    const railMinX = Math.min(
-      ...spectatorRailFloorLayouts.map((layout) => layout.minX)
-    );
-    const railMaxX = Math.max(
-      ...spectatorRailFloorLayouts.map((layout) => layout.maxX)
-    );
-    const railStartZ = Math.min(
-      ...spectatorRailFloorLayouts.map((layout) => layout.startZ)
-    );
-    const railEndZ = Math.max(
-      ...spectatorRailFloorLayouts.map((layout) => layout.endZ)
-    );
-    const railCarpetWidth = railMaxX - railMinX;
-    const railCarpetDepth = railEndZ - railStartZ;
-    const railCarpet = new THREE.Mesh(
-      new THREE.BoxGeometry(railCarpetWidth, carpetThickness, railCarpetDepth),
-      createCarpetMaterial(railCarpetWidth, railCarpetDepth)
-    );
-    railCarpet.name = "continuous retro carpet under raised rail seating";
-    railCarpet.position.set(
-      (railMinX + railMaxX) / 2,
-      spectatorRailFloorLayouts[0].topY +
-        carpetThickness / 2 +
-        carpetFloorOffset,
-      (railStartZ + railEndZ) / 2
-    );
-    railCarpet.receiveShadow = true;
-    scene.add(railCarpet);
-  }
-
   const upperCarpetStartZ = topFloor.startZ;
   const upperCarpetEndZ = wallZ;
   const upperCarpetWidth = maxX - minX;
   const upperCarpetDepth = upperCarpetEndZ - upperCarpetStartZ;
-  const upperCarpet = new THREE.Mesh(
-    new THREE.BoxGeometry(upperCarpetWidth, carpetThickness, upperCarpetDepth),
+  const carpetShapes = [];
+  const addCarpetRectangle = (minRectangleX, maxRectangleX, startZ, endZ) => {
+    const shape = new THREE.Shape();
+    shape.moveTo(minRectangleX, -startZ);
+    shape.lineTo(maxRectangleX, -startZ);
+    shape.lineTo(maxRectangleX, -endZ);
+    shape.lineTo(minRectangleX, -endZ);
+    shape.closePath();
+    carpetShapes.push(shape);
+  };
+  addCarpetRectangle(minX, maxX, upperCarpetStartZ, upperCarpetEndZ);
+  for (const railFloor of spectatorRailFloorLayouts) {
+    addCarpetRectangle(
+      railFloor.minX,
+      railFloor.maxX,
+      railFloor.startZ,
+      railFloor.endZ
+    );
+  }
+  const loungeCarpet = new THREE.Mesh(
+    new THREE.ShapeGeometry(carpetShapes),
     createCarpetMaterial(upperCarpetWidth, upperCarpetDepth)
   );
-  upperCarpet.name = "retro carpet across raised spectator floor";
-  upperCarpet.position.set(
-    (minX + maxX) / 2,
-    topSurfaceY + carpetThickness / 2 + carpetFloorOffset,
-    (upperCarpetStartZ + upperCarpetEndZ) / 2
-  );
-  upperCarpet.receiveShadow = true;
-  scene.add(upperCarpet);
+  loungeCarpet.name =
+    "continuous raised lounge carpet excluding stair sections";
+  loungeCarpet.rotation.x = -Math.PI / 2;
+  loungeCarpet.position.y = topSurfaceY + carpetFloorOffset;
+  loungeCarpet.receiveShadow = true;
+  scene.add(loungeCarpet);
 
   const wallHeight = 2.8;
   const paintMaterial = new THREE.MeshStandardMaterial({
