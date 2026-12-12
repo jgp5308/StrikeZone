@@ -203,6 +203,37 @@ const spectatorPlatformTurquoiseMaterial = new THREE.MeshStandardMaterial({
   metalness: 0.03,
 });
 
+function beveledBoxGeometry(width, height, depth, radius = 0.018) {
+  const cornerRadius = Math.min(
+    radius,
+    width / 2 - 0.001,
+    height / 2 - 0.001
+  );
+  const shape = new THREE.Shape();
+  const left = -width / 2;
+  const right = width / 2;
+  const bottom = -height / 2;
+  const top = height / 2;
+  shape.moveTo(left + cornerRadius, bottom);
+  shape.lineTo(right - cornerRadius, bottom);
+  shape.quadraticCurveTo(right, bottom, right, bottom + cornerRadius);
+  shape.lineTo(right, top - cornerRadius);
+  shape.quadraticCurveTo(right, top, right - cornerRadius, top);
+  shape.lineTo(left + cornerRadius, top);
+  shape.quadraticCurveTo(left, top, left, top - cornerRadius);
+  shape.lineTo(left, bottom + cornerRadius);
+  shape.quadraticCurveTo(left, bottom, left + cornerRadius, bottom);
+  const geometry = new THREE.ExtrudeGeometry(shape, {
+    depth,
+    bevelEnabled: true,
+    bevelSegments: 2,
+    bevelSize: cornerRadius * 0.35,
+    bevelThickness: Math.min(cornerRadius * 0.3, depth / 2 - 0.001),
+  });
+  geometry.translate(0, 0, -depth / 2);
+  return geometry;
+}
+
 function addPlayerCollisionBox(width, depth, centerX, centerZ, padding = 0.2) {
   playerCollisionBoxes.push({
     centerX,
@@ -991,7 +1022,7 @@ function createSeatingArea(offsetX = 0, collisionEnabled = true) {
   for (let stepIndex = 0; stepIndex < stepCount; stepIndex += 1) {
     const height = (stepIndex + 1) * stepHeight;
     const step = new THREE.Mesh(
-      new THREE.BoxGeometry(stepWidth, height, stepDepth),
+      beveledBoxGeometry(stepWidth, height, stepDepth, 0.012),
       spectatorPlatformWalnutMaterial
     );
     step.position.set(
@@ -1005,7 +1036,7 @@ function createSeatingArea(offsetX = 0, collisionEnabled = true) {
     const stepFrontZ = step.position.z - stepDepth / 2;
     const stairAccentHeight = 0.025;
     const riser = new THREE.Mesh(
-      new THREE.BoxGeometry(stepWidth, height - stairAccentHeight, 0.014),
+      beveledBoxGeometry(stepWidth, height - stairAccentHeight, 0.014, 0.004),
       stairRiserMaterial
     );
     riser.name = "cream stair riser";
@@ -1018,7 +1049,7 @@ function createSeatingArea(offsetX = 0, collisionEnabled = true) {
     riser.receiveShadow = true;
     scene.add(riser);
     const stepAccent = new THREE.Mesh(
-      new THREE.BoxGeometry(stepWidth, stairAccentHeight, 0.014),
+      beveledBoxGeometry(stepWidth, stairAccentHeight, 0.014, 0.004),
       stairAccentMaterial
     );
     stepAccent.name = "turquoise stair front accent";
@@ -1702,7 +1733,7 @@ function createStairGapBoxes() {
     const gapCenterX = (leftRamp.maxX + rightRamp.minX) / 2;
     const gapCenterZ = (leftRamp.startZ + leftRamp.endZ) / 2;
     const gapBox = new THREE.Mesh(
-      new THREE.BoxGeometry(gapWidth, gapHeight, gapDepth),
+      beveledBoxGeometry(gapWidth, gapHeight, gapDepth, 0.02),
       spectatorPlatformWalnutMaterial
     );
     gapBox.position.set(
@@ -1719,7 +1750,7 @@ function createStairGapBoxes() {
     const panelWidth = gapWidth / panelCount;
     for (let panelIndex = 0; panelIndex < panelCount; panelIndex += 1) {
       const panel = new THREE.Mesh(
-        new THREE.BoxGeometry(panelWidth - 0.012, gapHeight - 0.08, 0.014),
+        beveledBoxGeometry(panelWidth - 0.012, gapHeight - 0.08, 0.014, 0.004),
         panelIndex % 2 === 0
           ? spectatorPlatformPanelMaterial
           : spectatorPlatformWalnutMaterial
@@ -1748,7 +1779,7 @@ function createStairGapBoxes() {
     const platformTrimY = boxTopY - 0.026;
     const platformAccentY = boxTopY - 0.074;
     addPlatformTrim(
-      new THREE.BoxGeometry(gapWidth, platformTrimHeight, platformTrimDepth),
+      beveledBoxGeometry(gapWidth, platformTrimHeight, platformTrimDepth, 0.004),
       gapCenterX,
       platformTrimY,
       gapCenterZ - gapDepth / 2 - platformTrimDepth / 2,
@@ -1756,7 +1787,7 @@ function createStairGapBoxes() {
       "cream trim beneath raised platform edge"
     );
     addPlatformTrim(
-      new THREE.BoxGeometry(gapWidth, platformTrimHeight, platformTrimDepth),
+      beveledBoxGeometry(gapWidth, platformTrimHeight, platformTrimDepth, 0.004),
       gapCenterX,
       platformAccentY,
       gapCenterZ - gapDepth / 2 - platformTrimDepth / 2,
@@ -1765,7 +1796,7 @@ function createStairGapBoxes() {
     );
     for (const sideX of [gapLeftX, gapRightX]) {
       addPlatformTrim(
-        new THREE.BoxGeometry(platformTrimDepth, platformTrimHeight, gapDepth),
+        beveledBoxGeometry(platformTrimDepth, platformTrimHeight, gapDepth, 0.004),
         sideX + (sideX === gapLeftX ? -platformTrimDepth / 2 : platformTrimDepth / 2),
         platformTrimY,
         gapCenterZ,
@@ -1773,7 +1804,7 @@ function createStairGapBoxes() {
         "cream side trim beneath raised platform edge"
       );
       addPlatformTrim(
-        new THREE.BoxGeometry(platformTrimDepth, platformTrimHeight, gapDepth),
+        beveledBoxGeometry(platformTrimDepth, platformTrimHeight, gapDepth, 0.004),
         sideX + (sideX === gapLeftX ? -platformTrimDepth / 2 : platformTrimDepth / 2),
         platformAccentY,
         gapCenterZ,
