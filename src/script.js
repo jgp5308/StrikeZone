@@ -1003,28 +1003,29 @@ function createSeatingArea(offsetX = 0, collisionEnabled = true) {
     step.receiveShadow = true;
     scene.add(step);
     const stepFrontZ = step.position.z - stepDepth / 2;
+    const stairAccentHeight = 0.025;
     const riser = new THREE.Mesh(
-      new THREE.BoxGeometry(stepWidth, height, 0.014),
+      new THREE.BoxGeometry(stepWidth, height - stairAccentHeight, 0.014),
       stairRiserMaterial
     );
     riser.name = "cream stair riser";
     riser.position.set(
       seatingCenterX,
-      step.position.y,
+      step.position.y - stairAccentHeight / 2,
       stepFrontZ - 0.003
     );
     riser.castShadow = true;
     riser.receiveShadow = true;
     scene.add(riser);
     const stepAccent = new THREE.Mesh(
-      new THREE.BoxGeometry(stepWidth, 0.025, 0.026),
+      new THREE.BoxGeometry(stepWidth, stairAccentHeight, 0.014),
       stairAccentMaterial
     );
     stepAccent.name = "turquoise stair front accent";
     stepAccent.position.set(
       seatingCenterX,
-      step.position.y + height / 2 - 0.0125,
-      stepFrontZ - 0.004
+      step.position.y + height / 2 - stairAccentHeight / 2,
+      stepFrontZ - 0.003
     );
     stepAccent.castShadow = true;
     stepAccent.receiveShadow = true;
