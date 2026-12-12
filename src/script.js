@@ -1691,31 +1691,26 @@ function createStairGapBoxes() {
     const postLeftX = leftX + railingPostSize / 2;
     const postRightX = rightX - railingPostSize / 2;
     const postFrontZ = frontZ + railingPostSize / 2;
-    const postBackZ = backZ - railingPostSize / 2;
     for (const postX of [postLeftX, postRightX]) {
-      for (const postZ of [postFrontZ, postBackZ]) {
-        addRailingPart(
-          railingPostSize,
-          railingPostHeight,
-          railingPostSize,
-          postX,
-          boxTopY + railingPostHeight / 2,
-          postZ
-        );
-      }
+      addRailingPart(
+        railingPostSize,
+        railingPostHeight,
+        railingPostSize,
+        postX,
+        boxTopY + railingPostHeight / 2,
+        postFrontZ
+      );
     }
     for (const railY of [railTopY]) {
       for (const cornerX of [leftX, rightX]) {
-        for (const cornerZ of [frontZ, backZ]) {
-          addRailingPart(
-            railingCornerSize,
-            railingCornerSize,
-            railingCornerSize,
-            cornerX,
-            railY,
-            cornerZ
-          );
-        }
+        addRailingPart(
+          railingCornerSize,
+          railingCornerSize,
+          railingCornerSize,
+          cornerX,
+          railY,
+          frontZ
+        );
       }
       addRailingPart(
         gapWidth,
@@ -1748,7 +1743,6 @@ function createStairGapBoxes() {
       scene.add(topRail);
     };
     addWoodTopRail(gapWidth + 0.08, 0.11, gapCenterX, frontZ);
-    addWoodTopRail(gapWidth + 0.08, 0.11, gapCenterX, backZ);
     addWoodTopRail(0.11, gapDepth + 0.08, leftX, gapCenterZ);
     addWoodTopRail(0.11, gapDepth + 0.08, rightX, gapCenterZ);
 
