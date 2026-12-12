@@ -128,11 +128,6 @@ let playerJumpVelocity = 0;
 const STAIR_STEP_COUNT = 5;
 const STAIR_STEP_HEIGHT = 0.2;
 const STAIR_STEP_DEPTH = 0.48;
-const stairMaterial = new THREE.MeshStandardMaterial({
-  color: 0x6b3d25,
-  roughness: 0.62,
-  metalness: 0.02,
-});
 const stairRiserMaterial = new THREE.MeshStandardMaterial({
   color: 0xe8d7b4,
   roughness: 0.68,
@@ -186,13 +181,13 @@ const spectatorPlatformTexture = spectatorWalnutTexture.clone();
 spectatorPlatformTexture.repeat.set(1.6, 2.4);
 spectatorPlatformTexture.needsUpdate = true;
 const spectatorPlatformWalnutMaterial = new THREE.MeshStandardMaterial({
-  color: 0x704128,
+  color: 0x8a5937,
   map: spectatorPlatformTexture,
   roughness: 0.6,
   metalness: 0.01,
 });
 const spectatorPlatformPanelMaterial = new THREE.MeshStandardMaterial({
-  color: 0x5a321f,
+  color: 0x74472d,
   map: spectatorPlatformTexture,
   roughness: 0.66,
   metalness: 0.01,
@@ -997,7 +992,7 @@ function createSeatingArea(offsetX = 0, collisionEnabled = true) {
     const height = (stepIndex + 1) * stepHeight;
     const step = new THREE.Mesh(
       new THREE.BoxGeometry(stepWidth, height, stepDepth),
-      stairMaterial
+      spectatorPlatformWalnutMaterial
     );
     step.position.set(
       seatingCenterX,
