@@ -1389,63 +1389,93 @@ function createSpectatorLoungeDecor() {
     roughness: 0.62,
     metalness: 0,
   });
+  const carpetTilesPerTextureSide = 16;
+  const carpetTilePixels = 32;
   const carpetCanvas = document.createElement("canvas");
-  carpetCanvas.width = 128;
-  carpetCanvas.height = 128;
+  carpetCanvas.width = carpetTilesPerTextureSide * carpetTilePixels;
+  carpetCanvas.height = carpetTilesPerTextureSide * carpetTilePixels;
   const carpetContext = carpetCanvas.getContext("2d");
-  for (let row = 0; row < 4; row += 1) {
-    for (let column = 0; column < 4; column += 1) {
-      const tileX = column * 32;
-      const tileY = row * 32;
+  const seededRandom = (seed) => {
+    const value = Math.sin(seed * 12.9898) * 43758.5453;
+    return value - Math.floor(value);
+  };
+  for (let row = 0; row < carpetTilesPerTextureSide; row += 1) {
+    for (let column = 0; column < carpetTilesPerTextureSide; column += 1) {
+      const tileX = column * carpetTilePixels;
+      const tileY = row * carpetTilePixels;
       const tileColor =
         (row + column) % 2 === 0 ? "#e2d0ad" : "#c05650";
       // Fill the whole tile footprint so there is no grout or background gap.
       carpetContext.fillStyle = tileColor;
-      carpetContext.fillRect(tileX, tileY, 32, 32);
+      carpetContext.fillRect(tileX, tileY, carpetTilePixels, carpetTilePixels);
 
       // A soft directional highlight gives the tile a subtle polished sheen.
       const highlight = carpetContext.createLinearGradient(
         tileX,
         tileY,
-        tileX + 32,
-        tileY + 32
+        tileX + carpetTilePixels,
+        tileY + carpetTilePixels
       );
       highlight.addColorStop(0, "rgba(255, 255, 255, 0.16)");
       highlight.addColorStop(0.42, "rgba(255, 255, 255, 0.025)");
       highlight.addColorStop(1, "rgba(20, 25, 30, 0.12)");
       carpetContext.fillStyle = highlight;
-      carpetContext.fillRect(tileX, tileY, 32, 32);
+      carpetContext.fillRect(tileX, tileY, carpetTilePixels, carpetTilePixels);
 
-      // Add subtle, deterministic wear so every repeated tile has a little
-      // variation without introducing harsh dirt or visible seams.
-      const wearSeed = row * 4 + column + 1;
-      carpetContext.strokeStyle = "rgba(55, 45, 40, 0.14)";
-      carpetContext.lineWidth = 0.8;
-      for (let markIndex = 0; markIndex < 3; markIndex += 1) {
-        const markX = tileX + 5 + ((wearSeed * 13 + markIndex * 11) % 21);
-        const markY = tileY + 5 + ((wearSeed * 17 + markIndex * 7) % 21);
-        carpetContext.beginPath();
-        carpetContext.moveTo(markX, markY);
-        carpetContext.quadraticCurveTo(
-          markX + 3,
-          markY - 1.5,
-          markX + 6,
-          markY + 0.5
+      // Scatter wear across the larger atlas so it does not repeat with every
+      // four tiles. Most tiles stay clean while walked-on tiles get varied,
+      // irregular scuffs and faded pressure marks.
+      const wearSeed = row * carpetTilesPerTextureSide + column + 1;
+      if (seededRandom(wearSeed) > 0.46) {
+        const markCount = 1 + Math.floor(seededRandom(wearSeed + 19) * 3);
+        for (let markIndex = 0; markIndex < markCount; markIndex += 1) {
+          const markSeed = wearSeed * 31 + markIndex * 17;
+          const markX = tileX + 5 + seededRandom(markSeed) * 20;
+          const markY = tileY + 5 + seededRandom(markSeed + 1) * 20;
+          const markLength = 4 + seededRandom(markSeed + 2) * 8;
+          const markBend = (seededRandom(markSeed + 3) - 0.5) * 3;
+          carpetContext.strokeStyle = `rgba(55, 45, 40, ${
+            0.08 + seededRandom(markSeed + 4) * 0.1
+          })`;
+          carpetContext.lineWidth = 0.55 + seededRandom(markSeed + 5) * 0.85;
+          carpetContext.beginPath();
+          carpetContext.moveTo(markX, markY);
+          carpetContext.quadraticCurveTo(
+            markX + markLength * 0.45,
+            markY + markBend,
+            markX + markLength,
+            markY + (seededRandom(markSeed + 6) - 0.5) * 2
+          );
+          carpetContext.stroke();
+
+          // A faint light edge makes the scuff look like compressed fibers.
+          carpetContext.strokeStyle = "rgba(255, 248, 225, 0.1)";
+          carpetContext.lineWidth *= 0.55;
+          carpetContext.beginPath();
+          carpetContext.moveTo(markX, markY - 1);
+          carpetContext.quadraticCurveTo(
+            markX + markLength * 0.45,
+            markY + markBend - 1,
+            markX + markLength,
+            markY + (seededRandom(markSeed + 6) - 0.5) * 2 - 1
+          );
+          carpetContext.stroke();
+        }
+
+        const smudgeSeed = wearSeed * 43;
+        carpetContext.save();
+        carpetContext.translate(
+          tileX + 7 + seededRandom(smudgeSeed) * 18,
+          tileY + 7 + seededRandom(smudgeSeed + 1) * 18
         );
-        carpetContext.stroke();
+        carpetContext.rotate((seededRandom(smudgeSeed + 2) - 0.5) * 0.8);
+        carpetContext.scale(1, 0.32 + seededRandom(smudgeSeed + 3) * 0.25);
+        carpetContext.fillStyle = "rgba(75, 55, 45, 0.07)";
+        carpetContext.beginPath();
+        carpetContext.ellipse(0, 0, 7, 2.2, 0, 0, Math.PI * 2);
+        carpetContext.fill();
+        carpetContext.restore();
       }
-      carpetContext.fillStyle = "rgba(255, 248, 225, 0.12)";
-      carpetContext.beginPath();
-      carpetContext.ellipse(
-        tileX + 8 + (wearSeed % 12),
-        tileY + 10 + ((wearSeed * 3) % 12),
-        4.5,
-        1.2,
-        -0.35,
-        0,
-        Math.PI * 2
-      );
-      carpetContext.fill();
     }
   }
   const carpetTexture = new THREE.CanvasTexture(carpetCanvas);
@@ -1464,8 +1494,8 @@ function createSpectatorLoungeDecor() {
     texture.wrapS = THREE.RepeatWrapping;
     texture.wrapT = THREE.RepeatWrapping;
     texture.repeat.set(
-      width / (carpetTileWorldSize * 4),
-      depth / (carpetTileWorldSize * 4)
+      width / (carpetTileWorldSize * carpetTilesPerTextureSide),
+      depth / (carpetTileWorldSize * carpetTilesPerTextureSide)
     );
     texture.needsUpdate = true;
     material.map = texture;
