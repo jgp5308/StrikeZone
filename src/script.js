@@ -56,6 +56,10 @@ const FOUL_LINE_DEPTH_WORLD = LANE_DESIGN.foulLineDepthWorld;
 const LANE_SURFACE_LENGTH_WORLD = LANE_LENGTH_WORLD - FOUL_LINE_DEPTH_WORLD;
 const APPROACH_LENGTH_FEET = LANE_TEMPLATE.approachLengthFeet + 0.5;
 const APPROACH_LENGTH_WORLD = APPROACH_LENGTH_FEET * WORLD_UNITS_PER_FOOT;
+// Leave room behind the seating area for additional lounge props. Keep this
+// separate from the original floor depth so the existing carpet scale can be
+// preserved while the pattern repeats across the extension.
+const SPECTATOR_LOUNGE_BACK_EXTENSION_WORLD = 8 * WORLD_UNITS_PER_FOOT;
 const APPROACH_SIDE_BOARD_COUNT = LANE_TEMPLATE.approachSideBoardCount;
 const APPROACH_GUTTER_WIDTH_WORLD = APPROACH_SIDE_BOARD_COUNT * BOARD_WIDTH;
 const APPROACH_WIDTH_WORLD = LANE_WIDTH + 2 * APPROACH_GUTTER_WIDTH_WORLD;
@@ -1331,10 +1335,11 @@ function createConnectedSeatingFloor() {
   const minX = Math.min(...seatingAreaLayouts.map((layout) => layout.minX));
   const maxX = Math.max(...seatingAreaLayouts.map((layout) => layout.maxX));
   const startZ = Math.max(...playerWalkableRamps.map((ramp) => ramp.endZ));
-  const floorDepth = Math.max(
+  const baseFloorDepth = Math.max(
     3.5,
     ...seatingAreaLayouts.map((layout) => layout.backZ - layout.frontZ)
   );
+  const floorDepth = baseFloorDepth + SPECTATOR_LOUNGE_BACK_EXTENSION_WORLD;
   const endZ = startZ + floorDepth;
   const floorThickness = 0.04;
   const topSurfaceY = Math.max(
@@ -1364,6 +1369,7 @@ function createConnectedSeatingFloor() {
     maxX,
     startZ,
     endZ,
+    patternDepth: baseFloorDepth,
     cameraHeight: topSurfaceY + PLAYER_HEIGHT_WORLD,
   });
 }
@@ -1406,7 +1412,8 @@ function createSpectatorLoungeDecor() {
   carpetMaterial.map = carpetTexture;
   const carpetTilesAlongDepth = 6;
   const carpetTileWorldSize =
-    (wallZ - topFloor.startZ) / carpetTilesAlongDepth;
+    (topFloor.patternDepth ?? wallZ - topFloor.startZ) /
+    carpetTilesAlongDepth;
   const createCarpetMaterial = (width, depth) => {
     const material = carpetMaterial.clone();
     const texture = carpetTexture.clone();
