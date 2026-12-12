@@ -1323,8 +1323,8 @@ function createSpectatorLoungeDecor() {
     texture.wrapS = THREE.RepeatWrapping;
     texture.wrapT = THREE.RepeatWrapping;
     texture.repeat.set(
-      depth / (carpetTileWorldSize * 4),
-      width / (carpetTileWorldSize * 4)
+      width / (carpetTileWorldSize * 4),
+      depth / (carpetTileWorldSize * 4)
     );
     texture.needsUpdate = true;
     material.map = texture;
