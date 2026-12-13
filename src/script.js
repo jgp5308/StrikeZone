@@ -2040,7 +2040,6 @@ function createSpectatorLoungeDecor() {
   const deskWorkZ = deskCenterZ + deskWorkRadius * Math.sin(deskWorkAngle);
   monitor.position.set(deskWorkX, deskSurfaceY + 0.25, deskWorkZ);
   monitor.castShadow = true;
-  scene.add(monitor);
   const monitorScreen = new THREE.Mesh(
     new THREE.BoxGeometry(0.44, 0.29, 0.018),
     new THREE.MeshStandardMaterial({
@@ -2055,21 +2054,18 @@ function createSpectatorLoungeDecor() {
     monitor.position.y + 0.025,
     monitor.position.z + 0.235
   );
-  scene.add(monitorScreen);
   const monitorStand = new THREE.Mesh(
     new THREE.BoxGeometry(0.12, 0.14, 0.14),
     monitorBodyMaterial
   );
   monitorStand.position.set(monitor.position.x, deskSurfaceY + 0.07, monitor.position.z);
   monitorStand.castShadow = true;
-  scene.add(monitorStand);
   const keyboard = new THREE.Mesh(
     new THREE.BoxGeometry(0.44, 0.035, 0.18),
     new THREE.MeshStandardMaterial({ color: 0x292827, roughness: 0.55 })
   );
   keyboard.position.set(deskWorkX, deskSurfaceY + 0.02, deskWorkZ - 0.25);
   keyboard.rotation.x = -0.08;
-  scene.add(keyboard);
   const deskPhone = new THREE.Mesh(
     new THREE.BoxGeometry(0.2, 0.1, 0.25),
     new THREE.MeshStandardMaterial({ color: 0x242323, roughness: 0.5 })
@@ -2080,7 +2076,6 @@ function createSpectatorLoungeDecor() {
     deskCenterZ + (deskInnerRadius + 0.28) * Math.sin(Math.PI * 1.42)
   );
   deskPhone.castShadow = true;
-  scene.add(deskPhone);
   const deskBall = new THREE.Mesh(
     new THREE.SphereGeometry(0.12, 16, 12),
     new THREE.MeshPhysicalMaterial({
@@ -2096,7 +2091,6 @@ function createSpectatorLoungeDecor() {
     deskCenterZ + (deskInnerRadius + 0.3) * Math.sin(Math.PI * 1.1)
   );
   deskBall.castShadow = true;
-  scene.add(deskBall);
 
   // Square shoe cubbies sit against the back wall behind the counter.
   const cubbyColumns = 6;
