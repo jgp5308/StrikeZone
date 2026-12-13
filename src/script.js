@@ -2422,18 +2422,31 @@ function createSpectatorLoungeDecor() {
     windowPanel.receiveShadow = true;
     windowPanel.visible = false;
   }
+  const proShopDoorHeight = entranceHeight;
   const proShopDoor = new THREE.Mesh(
-    new THREE.BoxGeometry(proShopDoorWidth, proShopHeight - 0.08, 0.05),
+    new THREE.BoxGeometry(proShopDoorWidth, proShopDoorHeight, 0.05),
     proShopGlassMaterial
   );
   proShopDoor.name = "centered pro-shop glass entrance door";
   proShopDoor.position.set(
     proShopDoorCenterX,
-    topSurfaceY + (proShopHeight - 0.08) / 2 + 0.04,
+    topSurfaceY + proShopDoorHeight / 2,
     proShopFrontZ - 0.01
   );
   proShopDoor.castShadow = true;
   scene.add(proShopDoor);
+  const proShopDoorHandle = new THREE.Mesh(
+    new THREE.BoxGeometry(0.045, 0.46, 0.045),
+    proShopFrameMaterial
+  );
+  proShopDoorHandle.name = "pro-shop door handle";
+  proShopDoorHandle.position.set(
+    proShopDoorCenterX + 0.22,
+    topSurfaceY + proShopDoorHeight / 2,
+    proShopFrontZ - 0.09
+  );
+  proShopDoorHandle.castShadow = true;
+  scene.add(proShopDoorHandle);
 
   const proShopFrameHeight = proShopHeight + 0.12;
   const proShopFrameXs = [
@@ -2490,6 +2503,40 @@ function createSpectatorLoungeDecor() {
       scene.add(cornerPost);
     }
   }
+
+  const hoursCanvas = document.createElement("canvas");
+  hoursCanvas.width = 512;
+  hoursCanvas.height = 160;
+  const hoursContext = hoursCanvas.getContext("2d");
+  hoursContext.fillStyle = "#171313";
+  hoursContext.fillRect(0, 0, hoursCanvas.width, hoursCanvas.height);
+  hoursContext.strokeStyle = "#c18a55";
+  hoursContext.lineWidth = 8;
+  hoursContext.strokeRect(8, 8, hoursCanvas.width - 16, hoursCanvas.height - 16);
+  hoursContext.fillStyle = "#fff0d0";
+  hoursContext.textAlign = "center";
+  hoursContext.textBaseline = "middle";
+  hoursContext.font = "bold 30px sans-serif";
+  hoursContext.fillText("HOURS OF OPERATION", hoursCanvas.width / 2, 42);
+  hoursContext.font = "24px sans-serif";
+  hoursContext.fillText("MON–THU  4–10 PM   •   FRI–SUN  12–11 PM", hoursCanvas.width / 2, 98);
+  const hoursTexture = new THREE.CanvasTexture(hoursCanvas);
+  hoursTexture.colorSpace = THREE.SRGBColorSpace;
+  const hoursSign = new THREE.Mesh(
+    new THREE.PlaneGeometry(2.35, 0.58),
+    new THREE.MeshBasicMaterial({
+      map: hoursTexture,
+      side: THREE.DoubleSide,
+    })
+  );
+  hoursSign.name = "pro-shop hours of operation sign";
+  hoursSign.rotation.y = Math.PI;
+  hoursSign.position.set(
+    proShopDoorCenterX,
+    topSurfaceY + proShopDoorHeight + 0.32,
+    proShopFrontZ - 0.14
+  );
+  scene.add(hoursSign);
 
   const ballShelfMaterial = new THREE.MeshStandardMaterial({
     color: 0x5b321f,
