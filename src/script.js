@@ -2100,7 +2100,9 @@ function createSpectatorLoungeDecor() {
   const cubbyGap = 0.07;
   const cubbyWidth = cubbyColumns * cubbyCellWidth + (cubbyColumns - 1) * cubbyGap;
   const cubbyHeight = cubbyRows * cubbyCellHeight + (cubbyRows - 1) * cubbyGap;
-  const cubbyStartX = deskAttachX + 1.88;
+  // Keep the shelving end aligned with the desk's outer endpoint so the new
+  // side partition can connect the two features cleanly.
+  const cubbyStartX = deskCenterX - cubbyWidth;
   const cubbyBottomY = topSurfaceY + 1.12;
   const cubbyZ = wallZ - 0.11;
   const cubbyBacking = new THREE.Mesh(
@@ -2200,6 +2202,115 @@ function createSpectatorLoungeDecor() {
       }
     }
   }
+
+  // A built-in side wall closes the reception area from the end of the
+  // cubbies to the front of the quarter-circle desk, with a framed doorway.
+  const partitionWallX = cubbyStartX + cubbyWidth;
+  const partitionBackZ = wallZ - 0.075;
+  const partitionFrontZ = deskCenterZ - deskOuterRadius + 0.04;
+  const partitionDepth = partitionBackZ - partitionFrontZ;
+  const partitionHeight = wallHeight;
+  const partitionDoorWidth = 1.05;
+  const partitionDoorHeight = 2.25;
+  const partitionDoorZ = partitionFrontZ + partitionDepth * 0.56;
+  const partitionWallMaterial = new THREE.MeshStandardMaterial({
+    color: 0x3a2118,
+    roughness: 0.56,
+    metalness: 0.03,
+  });
+  const partitionFrameMaterial = new THREE.MeshStandardMaterial({
+    color: 0xc18a55,
+    roughness: 0.3,
+    metalness: 0.32,
+  });
+  const addPartitionSection = (startZ, endZ) => {
+    const depth = endZ - startZ;
+    if (depth <= 0.02) return;
+    const section = new THREE.Mesh(
+      new THREE.BoxGeometry(0.14, partitionHeight, depth),
+      partitionWallMaterial
+    );
+    section.name = "solid reception side partition wall";
+    section.position.set(
+      partitionWallX,
+      topSurfaceY + partitionHeight / 2,
+      (startZ + endZ) / 2
+    );
+    section.castShadow = true;
+    section.receiveShadow = true;
+    scene.add(section);
+    addPlayerCollisionBox(0.14, depth, partitionWallX, (startZ + endZ) / 2);
+    const body = physicsWorld.createRigidBody(
+      RAPIER.RigidBodyDesc.fixed().setTranslation(
+        partitionWallX,
+        topSurfaceY + partitionHeight / 2,
+        (startZ + endZ) / 2
+      )
+    );
+    physicsWorld.createCollider(
+      RAPIER.ColliderDesc.cuboid(0.07, partitionHeight / 2, depth / 2)
+        .setFriction(0.7)
+        .setRestitution(0),
+      body
+    );
+  };
+  addPartitionSection(
+    partitionFrontZ,
+    partitionDoorZ - partitionDoorWidth / 2
+  );
+  addPartitionSection(
+    partitionDoorZ + partitionDoorWidth / 2,
+    partitionBackZ
+  );
+
+  const partitionDoor = new THREE.Mesh(
+    new THREE.BoxGeometry(0.045, partitionDoorHeight, partitionDoorWidth - 0.08),
+    new THREE.MeshPhysicalMaterial({
+      color: 0x557c80,
+      roughness: 0.28,
+      metalness: 0.08,
+      transparent: true,
+      opacity: 0.78,
+      clearcoat: 0.55,
+      clearcoatRoughness: 0.18,
+    })
+  );
+  partitionDoor.name = "reception side partition door";
+  partitionDoor.position.set(
+    partitionWallX - 0.085,
+    topSurfaceY + partitionDoorHeight / 2,
+    partitionDoorZ
+  );
+  partitionDoor.castShadow = true;
+  partitionDoor.receiveShadow = true;
+  scene.add(partitionDoor);
+  for (const doorPostZ of [
+    partitionDoorZ - partitionDoorWidth / 2,
+    partitionDoorZ + partitionDoorWidth / 2,
+  ]) {
+    const doorPost = new THREE.Mesh(
+      new THREE.BoxGeometry(0.12, partitionDoorHeight + 0.12, 0.08),
+      partitionFrameMaterial
+    );
+    doorPost.position.set(
+      partitionWallX - 0.1,
+      topSurfaceY + (partitionDoorHeight + 0.12) / 2,
+      doorPostZ
+    );
+    doorPost.castShadow = true;
+    scene.add(doorPost);
+  }
+  const partitionDoorHeader = new THREE.Mesh(
+    new THREE.BoxGeometry(0.12, 0.1, partitionDoorWidth + 0.12),
+    partitionFrameMaterial
+  );
+  partitionDoorHeader.position.set(
+    partitionWallX - 0.1,
+    topSurfaceY + partitionDoorHeight + 0.05,
+    partitionDoorZ
+  );
+  partitionDoorHeader.castShadow = true;
+  scene.add(partitionDoorHeader);
 
   const wainscot = new THREE.Mesh(
     new THREE.BoxGeometry(maxX - minX, 0.52, 0.16),
