@@ -2365,9 +2365,9 @@ function createSpectatorLoungeDecor() {
     side: THREE.DoubleSide,
   });
   const proShopFrameMaterial = new THREE.MeshStandardMaterial({
-    color: 0x090909,
-    roughness: 0.34,
-    metalness: 0.48,
+    color: 0x27150f,
+    roughness: 0.32,
+    metalness: 0.18,
   });
   const proShopFloor = new THREE.Mesh(
     new THREE.BoxGeometry(proShopWidth, 0.04, proShopDepth),
@@ -2441,9 +2441,9 @@ function createSpectatorLoungeDecor() {
   );
   proShopFrontWall.castShadow = true;
   proShopFrontWall.receiveShadow = true;
-  scene.add(proShopFrontWall);
+  proShopFrontWall.visible = false;
 
-  const proShopWindowWidth = 2.4;
+  const proShopWindowWidth = 3.0;
   const proShopDoorWidth = 1.3;
   const proShopPanelGap = 0.16;
   const proShopDoorCenterX = proShopCenterX;
@@ -2452,6 +2452,39 @@ function createSpectatorLoungeDecor() {
   const proShopRightWindowX =
     proShopDoorCenterX + proShopDoorWidth / 2 + proShopPanelGap + proShopWindowWidth / 2;
   const proShopGlassY = topSurfaceY + proShopHeight / 2;
+  const addProShopFrontSection = (startX, endX) => {
+    const width = endX - startX;
+    if (width <= 0.02) return;
+    const wallSection = new THREE.Mesh(
+      new THREE.BoxGeometry(width, proShopHeight, 0.12),
+      barTabletopMaterial
+    );
+    wallSection.name = "dark walnut pro-shop front wall section";
+    wallSection.position.set(
+      (startX + endX) / 2,
+      topSurfaceY + proShopHeight / 2,
+      proShopFrontZ + 0.1
+    );
+    wallSection.castShadow = true;
+    wallSection.receiveShadow = true;
+    scene.add(wallSection);
+  };
+  addProShopFrontSection(
+    proShopStartX,
+    proShopLeftWindowX - proShopWindowWidth / 2
+  );
+  addProShopFrontSection(
+    proShopLeftWindowX + proShopWindowWidth / 2,
+    proShopDoorCenterX - proShopDoorWidth / 2
+  );
+  addProShopFrontSection(
+    proShopDoorCenterX + proShopDoorWidth / 2,
+    proShopRightWindowX - proShopWindowWidth / 2
+  );
+  addProShopFrontSection(
+    proShopRightWindowX + proShopWindowWidth / 2,
+    proShopStartX + proShopWidth
+  );
   for (const [name, x, width] of [
     ["left", proShopLeftWindowX, proShopWindowWidth],
     ["right", proShopRightWindowX, proShopWindowWidth],
@@ -2633,7 +2666,7 @@ function createSpectatorLoungeDecor() {
     metalness: 0.04,
   });
   const ballColors = [0xd3453c, 0x263c8c, 0xe2b24d, 0x27969b, 0x242424];
-  for (const shelfX of [proShopRightWindowX]) {
+  for (const shelfX of [proShopLeftWindowX, proShopRightWindowX]) {
     for (let shelfIndex = 0; shelfIndex < 3; shelfIndex += 1) {
       const shelfY = topSurfaceY + 0.62 + shelfIndex * 0.68;
       const shelf = new THREE.Mesh(
@@ -2676,6 +2709,25 @@ function createSpectatorLoungeDecor() {
         );
         accessoryBox.castShadow = true;
         scene.add(accessoryBox);
+        const shoeDisplayMaterial = new THREE.MeshStandardMaterial({
+          color: 0x7b4a38,
+          roughness: 0.62,
+          metalness: 0.02,
+        });
+        for (const shoeSide of [-1, 1]) {
+          const shoeDisplay = new THREE.Mesh(
+            new THREE.BoxGeometry(0.16, 0.08, 0.3),
+            shoeDisplayMaterial
+          );
+          shoeDisplay.position.set(
+            shelfX + 0.35 + shoeSide * 0.12,
+            shelfY + 0.12,
+            proShopFrontZ - 0.05
+          );
+          shoeDisplay.rotation.y = shoeSide * 0.14;
+          shoeDisplay.castShadow = true;
+          scene.add(shoeDisplay);
+        }
       }
     }
   }
@@ -2696,11 +2748,11 @@ function createSpectatorLoungeDecor() {
   scene.add(cubbyWarmLight);
 
   const neonCanvas = document.createElement("canvas");
-  neonCanvas.width = 512;
-  neonCanvas.height = 128;
+  neonCanvas.width = 768;
+  neonCanvas.height = 180;
   const neonContext = neonCanvas.getContext("2d");
   neonContext.clearRect(0, 0, neonCanvas.width, neonCanvas.height);
-  neonContext.font = "bold italic 70px sans-serif";
+  neonContext.font = "bold italic 104px sans-serif";
   neonContext.textAlign = "center";
   neonContext.textBaseline = "middle";
   neonContext.shadowColor = "#ff4ab8";
@@ -2713,7 +2765,7 @@ function createSpectatorLoungeDecor() {
   const neonTexture = new THREE.CanvasTexture(neonCanvas);
   neonTexture.colorSpace = THREE.SRGBColorSpace;
   const neonSign = new THREE.Mesh(
-    new THREE.PlaneGeometry(1.8, 0.45),
+    new THREE.PlaneGeometry(3.1, 0.68),
     new THREE.MeshBasicMaterial({
       map: neonTexture,
       transparent: true,
