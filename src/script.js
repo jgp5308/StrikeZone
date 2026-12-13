@@ -2026,6 +2026,38 @@ function createSpectatorLoungeDecor() {
   deskAccent.position.set(deskCenterX, deskTopY + 0.006, deskCenterZ);
   deskAccent.scale.set(1, 1, 1);
   scene.add(deskAccent);
+  const deskBrassStrip = new THREE.Mesh(
+    new THREE.CylinderGeometry(
+      deskFrontRadius + 0.015,
+      deskFrontRadius + 0.015,
+      0.045,
+      48,
+      1,
+      true,
+      Math.PI,
+      Math.PI / 2
+    ),
+    deskAccentMaterial
+  );
+  deskBrassStrip.name = "thin brass strip beneath reception countertop";
+  deskBrassStrip.position.set(deskCenterX, deskTopY - 0.025, deskCenterZ);
+  scene.add(deskBrassStrip);
+  const deskBottomTrim = new THREE.Mesh(
+    new THREE.CylinderGeometry(
+      deskFrontRadius + 0.01,
+      deskFrontRadius + 0.01,
+      0.1,
+      48,
+      1,
+      true,
+      Math.PI,
+      Math.PI / 2
+    ),
+    deskFrontMaterial
+  );
+  deskBottomTrim.name = "walnut lower trim on reception counter";
+  deskBottomTrim.position.set(deskCenterX, topSurfaceY + 0.1, deskCenterZ);
+  scene.add(deskBottomTrim);
 
   const deskLetterCanvas = document.createElement("canvas");
   deskLetterCanvas.width = 512;
@@ -2118,6 +2150,28 @@ function createSpectatorLoungeDecor() {
   );
   deskPhone.castShadow = true;
   scene.add(deskPhone);
+  const receiptPrinter = new THREE.Mesh(
+    new THREE.BoxGeometry(0.24, 0.18, 0.24),
+    new THREE.MeshStandardMaterial({ color: 0xf0e2c4, roughness: 0.5 })
+  );
+  receiptPrinter.name = "small reception receipt printer";
+  receiptPrinter.position.set(
+    deskCenterX + (deskInnerRadius + 0.3) * Math.cos(Math.PI * 1.34),
+    deskSurfaceY + 0.09,
+    deskCenterZ + (deskInnerRadius + 0.3) * Math.sin(Math.PI * 1.34)
+  );
+  receiptPrinter.castShadow = true;
+  scene.add(receiptPrinter);
+  const receiptPaper = new THREE.Mesh(
+    new THREE.BoxGeometry(0.12, 0.07, 0.015),
+    new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.7 })
+  );
+  receiptPaper.position.set(
+    receiptPrinter.position.x,
+    receiptPrinter.position.y + 0.11,
+    receiptPrinter.position.z - 0.02
+  );
+  scene.add(receiptPaper);
   const deskBall = new THREE.Mesh(
     new THREE.SphereGeometry(0.12, 16, 12),
     new THREE.MeshPhysicalMaterial({
@@ -2345,6 +2399,98 @@ function createSpectatorLoungeDecor() {
   );
   partitionDoorHeader.castShadow = true;
 
+  const connectingWallPanelMaterial = new THREE.MeshStandardMaterial({
+    color: 0x24130e,
+    roughness: 0.5,
+    metalness: 0.03,
+  });
+  const connectingWallPanel = new THREE.Mesh(
+    new THREE.BoxGeometry(0.08, 0.78, partitionDepth - 0.18),
+    connectingWallPanelMaterial
+  );
+  connectingWallPanel.name = "walnut decorative paneling on connecting wall";
+  connectingWallPanel.position.set(
+    partitionWallX - 0.08,
+    topSurfaceY + 0.39,
+    (partitionFrontZ + partitionBackZ) / 2
+  );
+  connectingWallPanel.receiveShadow = true;
+  scene.add(connectingWallPanel);
+  for (let panelIndex = 1; panelIndex < 6; panelIndex += 1) {
+    const panelDivider = new THREE.Mesh(
+      new THREE.BoxGeometry(0.035, 0.76, 0.035),
+      partitionFrameMaterial
+    );
+    panelDivider.position.set(
+      partitionWallX - 0.13,
+      topSurfaceY + 0.39,
+      partitionFrontZ + (partitionDepth * panelIndex) / 6
+    );
+    panelDivider.castShadow = true;
+    scene.add(panelDivider);
+  }
+  const photoFrameMaterial = new THREE.MeshStandardMaterial({
+    color: 0x17100d,
+    roughness: 0.34,
+    metalness: 0.22,
+  });
+  const photoPositions = [
+    partitionFrontZ + partitionDepth * 0.2,
+    partitionFrontZ + partitionDepth * 0.5,
+    partitionFrontZ + partitionDepth * 0.8,
+  ];
+  for (const [photoIndex, photoZ] of photoPositions.entries()) {
+    const photoFrame = new THREE.Mesh(
+      new THREE.BoxGeometry(0.045, 0.78, 0.98),
+      photoFrameMaterial
+    );
+    photoFrame.position.set(partitionWallX - 0.13, topSurfaceY + 1.6, photoZ);
+    photoFrame.castShadow = true;
+    scene.add(photoFrame);
+    const photoCanvas = document.createElement("canvas");
+    photoCanvas.width = 256;
+    photoCanvas.height = 192;
+    const photoContext = photoCanvas.getContext("2d");
+    photoContext.fillStyle = "#b58b61";
+    photoContext.fillRect(0, 0, 256, 192);
+    photoContext.fillStyle = photoIndex % 2 === 0 ? "#304b52" : "#6c3b31";
+    photoContext.fillRect(0, 112, 256, 80);
+    photoContext.strokeStyle = "#f0d5a5";
+    photoContext.lineWidth = 7;
+    photoContext.beginPath();
+    photoContext.moveTo(18, 145);
+    photoContext.lineTo(238, 145);
+    photoContext.stroke();
+    photoContext.fillStyle = "#f1e1b8";
+    photoContext.beginPath();
+    photoContext.arc(128, 92, 22, 0, Math.PI * 2);
+    photoContext.fill();
+    photoContext.fillStyle = "#8b2f2a";
+    photoContext.beginPath();
+    photoContext.arc(113, 72, 6, 0, Math.PI * 2);
+    photoContext.arc(128, 68, 6, 0, Math.PI * 2);
+    photoContext.arc(143, 72, 6, 0, Math.PI * 2);
+    photoContext.fill();
+    const photoTexture = new THREE.CanvasTexture(photoCanvas);
+    photoTexture.colorSpace = THREE.SRGBColorSpace;
+    const photo = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.82, 0.62),
+      new THREE.MeshStandardMaterial({ map: photoTexture, roughness: 0.72 })
+    );
+    photo.name = "framed vintage bowling photograph";
+    photo.rotation.y = -Math.PI / 2;
+    photo.position.set(partitionWallX - 0.16, topSurfaceY + 1.6, photoZ);
+    scene.add(photo);
+  }
+  for (const lightZ of [
+    partitionFrontZ + partitionDepth * 0.33,
+    partitionFrontZ + partitionDepth * 0.67,
+  ]) {
+    const wallLight = new THREE.PointLight(0xffb76a, 0.34, 2.6, 2);
+    wallLight.position.set(partitionWallX - 0.42, topSurfaceY + 2.2, lightZ);
+    scene.add(wallLight);
+  }
+
   // Pro-shop room extending out from the partition wall toward the lanes.
   const proShopWidth = 12;
   const proShopStartX = partitionWallX + 0.14;
@@ -2451,6 +2597,8 @@ function createSpectatorLoungeDecor() {
     proShopDoorCenterX - proShopDoorWidth / 2 - proShopPanelGap - proShopWindowWidth / 2;
   const proShopRightWindowX =
     proShopDoorCenterX + proShopDoorWidth / 2 + proShopPanelGap + proShopWindowWidth / 2;
+  const proShopEndWindowWidth = 2.0;
+  const proShopEndWindowX = proShopStartX + proShopWidth - 1.1;
   const proShopGlassY = topSurfaceY + proShopHeight / 2;
   const addProShopFrontSection = (startX, endX) => {
     const width = endX - startX;
@@ -2483,11 +2631,16 @@ function createSpectatorLoungeDecor() {
   );
   addProShopFrontSection(
     proShopRightWindowX + proShopWindowWidth / 2,
+    proShopEndWindowX - proShopEndWindowWidth / 2
+  );
+  addProShopFrontSection(
+    proShopEndWindowX + proShopEndWindowWidth / 2,
     proShopStartX + proShopWidth
   );
   for (const [name, x, width] of [
     ["left", proShopLeftWindowX, proShopWindowWidth],
     ["right", proShopRightWindowX, proShopWindowWidth],
+    ["end", proShopEndWindowX, proShopEndWindowWidth],
   ]) {
     const windowPanel = new THREE.Mesh(
       new THREE.BoxGeometry(width, proShopHeight, 0.045),
@@ -2556,8 +2709,14 @@ function createSpectatorLoungeDecor() {
   const proShopFrameHeight = proShopHeight + 0.12;
   const proShopFrameXs = [
     proShopStartX,
+    proShopLeftWindowX - proShopWindowWidth / 2,
+    proShopLeftWindowX + proShopWindowWidth / 2,
     proShopDoorCenterX - proShopDoorWidth / 2 - proShopPanelGap / 2,
     proShopDoorCenterX + proShopDoorWidth / 2 + proShopPanelGap / 2,
+    proShopRightWindowX - proShopWindowWidth / 2,
+    proShopRightWindowX + proShopWindowWidth / 2,
+    proShopEndWindowX - proShopEndWindowWidth / 2,
+    proShopEndWindowX + proShopEndWindowWidth / 2,
     proShopStartX + proShopWidth,
   ];
   for (const frameX of proShopFrameXs) {
@@ -2666,7 +2825,11 @@ function createSpectatorLoungeDecor() {
     metalness: 0.04,
   });
   const ballColors = [0xd3453c, 0x263c8c, 0xe2b24d, 0x27969b, 0x242424];
-  for (const shelfX of [proShopLeftWindowX, proShopRightWindowX]) {
+  for (const shelfX of [
+    proShopLeftWindowX,
+    proShopRightWindowX,
+    proShopEndWindowX,
+  ]) {
     for (let shelfIndex = 0; shelfIndex < 3; shelfIndex += 1) {
       const shelfY = topSurfaceY + 0.62 + shelfIndex * 0.68;
       const shelf = new THREE.Mesh(
