@@ -2614,7 +2614,11 @@ function createSpectatorLoungeDecor() {
     proShopDoorCenterX + proShopDoorWidth / 2 + proShopPanelGap + proShopWindowWidth / 2;
   const proShopEndWindowWidth = 2.0;
   const proShopEndWindowX = proShopStartX + proShopWidth - 1.1;
-  const proShopGlassY = topSurfaceY + proShopHeight / 2;
+  const proShopCaseWidth = 2.72;
+  const proShopCaseHeight = 1.82;
+  const proShopCaseBottomY = topSurfaceY + 0.82;
+  const proShopCaseTopY = proShopCaseBottomY + proShopCaseHeight;
+  const proShopCaseCenterY = (proShopCaseBottomY + proShopCaseTopY) / 2;
   const addProShopFrontSection = (startX, endX) => {
     const width = endX - startX;
     if (width <= 0.02) return;
@@ -2652,20 +2656,60 @@ function createSpectatorLoungeDecor() {
     proShopEndWindowX + proShopEndWindowWidth / 2,
     proShopStartX + proShopWidth
   );
+  const addProShopCaseInfill = (x, width) => {
+    const caseMaterial = barTabletopMaterial;
+    const lowerPanel = new THREE.Mesh(
+      new THREE.BoxGeometry(width, proShopCaseBottomY - topSurfaceY, 0.12),
+      caseMaterial
+    );
+    lowerPanel.name = "solid walnut wall below recessed pro-shop case";
+    lowerPanel.position.set(x, (topSurfaceY + proShopCaseBottomY) / 2, proShopFrontZ + 0.1);
+    lowerPanel.castShadow = true;
+    lowerPanel.receiveShadow = true;
+    scene.add(lowerPanel);
+    const upperPanel = new THREE.Mesh(
+      new THREE.BoxGeometry(width, topSurfaceY + proShopHeight - proShopCaseTopY, 0.12),
+      caseMaterial
+    );
+    upperPanel.name = "solid walnut wall above recessed pro-shop case";
+    upperPanel.position.set(
+      x,
+      (proShopCaseTopY + topSurfaceY + proShopHeight) / 2,
+      proShopFrontZ + 0.1
+    );
+    upperPanel.castShadow = true;
+    upperPanel.receiveShadow = true;
+    scene.add(upperPanel);
+  };
+  addProShopCaseInfill(proShopLeftWindowX, proShopWindowWidth);
+  addProShopCaseInfill(proShopRightWindowX, proShopWindowWidth);
   for (const [name, x, width] of [
     ["left", proShopLeftWindowX, proShopWindowWidth],
     ["right", proShopRightWindowX, proShopWindowWidth],
-    ["end", proShopEndWindowX, proShopEndWindowWidth],
   ]) {
     const windowPanel = new THREE.Mesh(
-      new THREE.BoxGeometry(width, proShopHeight, 0.045),
+      new THREE.BoxGeometry(proShopCaseWidth, proShopCaseHeight, 0.045),
       proShopGlassMaterial
     );
-    windowPanel.name = `${name} pro-shop display window`;
-    windowPanel.position.set(x, proShopGlassY, proShopFrontZ);
+    windowPanel.name = `${name} recessed pro-shop display case glass`;
+    windowPanel.position.set(x, proShopCaseCenterY, proShopFrontZ - 0.055);
     windowPanel.castShadow = true;
     windowPanel.receiveShadow = true;
     scene.add(windowPanel);
+    const caseFrameDepth = 0.14;
+    const caseFramePieces = [
+      [new THREE.BoxGeometry(proShopCaseWidth + 0.16, 0.1, caseFrameDepth), x, proShopCaseTopY + 0.04],
+      [new THREE.BoxGeometry(proShopCaseWidth + 0.16, 0.1, caseFrameDepth), x, proShopCaseBottomY - 0.04],
+      [new THREE.BoxGeometry(0.1, proShopCaseHeight + 0.16, caseFrameDepth), x - proShopCaseWidth / 2 - 0.04, proShopCaseCenterY],
+      [new THREE.BoxGeometry(0.1, proShopCaseHeight + 0.16, caseFrameDepth), x + proShopCaseWidth / 2 + 0.04, proShopCaseCenterY],
+    ];
+    for (const [geometry, frameX, frameY] of caseFramePieces) {
+      const caseFrame = new THREE.Mesh(geometry, proShopFrameMaterial);
+      caseFrame.name = "dark walnut recessed display case frame";
+      caseFrame.position.set(frameX, frameY, proShopFrontZ - 0.105);
+      caseFrame.castShadow = true;
+      scene.add(caseFrame);
+    }
   }
   const proShopDoorHeight = entranceHeight;
   const proShopDoor = new THREE.Mesh(
@@ -2730,8 +2774,6 @@ function createSpectatorLoungeDecor() {
     proShopDoorCenterX + proShopDoorWidth / 2 + proShopPanelGap / 2,
     proShopRightWindowX - proShopWindowWidth / 2,
     proShopRightWindowX + proShopWindowWidth / 2,
-    proShopEndWindowX - proShopEndWindowWidth / 2,
-    proShopEndWindowX + proShopEndWindowWidth / 2,
     proShopStartX + proShopWidth,
   ];
   for (const frameX of proShopFrameXs) {
@@ -2840,19 +2882,15 @@ function createSpectatorLoungeDecor() {
     metalness: 0.04,
   });
   const ballColors = [0xd3453c, 0x263c8c, 0xe2b24d, 0x27969b, 0x242424];
-  for (const shelfX of [
-    proShopLeftWindowX,
-    proShopRightWindowX,
-    proShopEndWindowX,
-  ]) {
-    for (let shelfIndex = 0; shelfIndex < 3; shelfIndex += 1) {
-      const shelfY = topSurfaceY + 0.62 + shelfIndex * 0.68;
+  for (const shelfX of [proShopLeftWindowX, proShopRightWindowX]) {
+    for (let shelfIndex = 0; shelfIndex < 2; shelfIndex += 1) {
+      const shelfY = proShopCaseBottomY + 0.34 + shelfIndex * 0.72;
       const shelf = new THREE.Mesh(
-        new THREE.BoxGeometry(proShopWindowWidth - 0.18, 0.07, 0.58),
+        new THREE.BoxGeometry(proShopCaseWidth - 0.18, 0.07, 0.58),
         ballShelfMaterial
       );
       shelf.name = "pro-shop bowling ball display shelf";
-      shelf.position.set(shelfX, shelfY, proShopFrontZ - 0.05);
+      shelf.position.set(shelfX, shelfY, proShopFrontZ - 0.13);
       shelf.castShadow = true;
       shelf.receiveShadow = true;
       scene.add(shelf);
@@ -2870,7 +2908,7 @@ function createSpectatorLoungeDecor() {
         displayBall.position.set(
           shelfX - 0.62 + ballIndex * 0.62,
           shelfY + 0.2,
-          proShopFrontZ - 0.05
+          proShopFrontZ - 0.13
         );
         displayBall.castShadow = true;
         scene.add(displayBall);
@@ -2883,7 +2921,7 @@ function createSpectatorLoungeDecor() {
         accessoryBox.position.set(
           shelfX + 0.7,
           shelfY + 0.12,
-          proShopFrontZ - 0.05
+          proShopFrontZ - 0.13
         );
         accessoryBox.castShadow = true;
         scene.add(accessoryBox);
@@ -2900,7 +2938,7 @@ function createSpectatorLoungeDecor() {
           shoeDisplay.position.set(
             shelfX + 0.35 + shoeSide * 0.12,
             shelfY + 0.12,
-            proShopFrontZ - 0.05
+            proShopFrontZ - 0.13
           );
           shoeDisplay.rotation.y = shoeSide * 0.14;
           shoeDisplay.castShadow = true;
@@ -2910,7 +2948,13 @@ function createSpectatorLoungeDecor() {
     }
   }
 
-  const proShopInteriorLight = new THREE.PointLight(0xffc878, 1.15, 6.5, 2);
+  for (const caseX of [proShopLeftWindowX, proShopRightWindowX]) {
+    const caseLight = new THREE.PointLight(0xffc878, 0.62, 2.5, 2);
+    caseLight.name = "warm recessed pro-shop case spotlight";
+    caseLight.position.set(caseX, proShopCaseTopY - 0.14, proShopFrontZ - 0.22);
+    scene.add(caseLight);
+  }
+  const proShopInteriorLight = new THREE.PointLight(0xffc878, 0.72, 6.5, 2);
   proShopInteriorLight.position.set(
     proShopCenterX,
     topSurfaceY + proShopHeight - 0.35,
@@ -2933,12 +2977,12 @@ function createSpectatorLoungeDecor() {
   neonContext.font = "bold italic 104px sans-serif";
   neonContext.textAlign = "center";
   neonContext.textBaseline = "middle";
-  neonContext.shadowColor = "#ff4ab8";
-  neonContext.shadowBlur = 22;
-  neonContext.fillStyle = "#ff4ab8";
+  neonContext.shadowColor = "#159ba0";
+  neonContext.shadowBlur = 24;
+  neonContext.fillStyle = "#159ba0";
   neonContext.fillText("PRO-SHOP", neonCanvas.width / 2, neonCanvas.height / 2);
-  neonContext.shadowBlur = 4;
-  neonContext.fillStyle = "#fff0fa";
+  neonContext.shadowBlur = 5;
+  neonContext.fillStyle = "#f4e3bb";
   neonContext.fillText("PRO-SHOP", neonCanvas.width / 2, neonCanvas.height / 2);
   const neonTexture = new THREE.CanvasTexture(neonCanvas);
   neonTexture.colorSpace = THREE.SRGBColorSpace;
@@ -2959,7 +3003,7 @@ function createSpectatorLoungeDecor() {
     proShopFrontZ - 0.14
   );
   scene.add(neonSign);
-  const neonLight = new THREE.PointLight(0xff4ab8, 0.8, 3.4, 2);
+  const neonLight = new THREE.PointLight(0x159ba0, 0.55, 3.4, 2);
   neonLight.position.set(
     proShopDoorCenterX,
     topSurfaceY + proShopHeight + 0.38,
