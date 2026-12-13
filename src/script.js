@@ -2308,7 +2308,7 @@ function createSpectatorLoungeDecor() {
   const proShopFrontZ = deskCenterZ - deskOuterRadius;
   const proShopDepth = proShopBackZ - proShopFrontZ;
   const proShopCenterX = proShopStartX + proShopWidth / 2;
-  const proShopHeight = 2.8;
+  const proShopHeight = wallHeight;
   const proShopGlassMaterial = new THREE.MeshPhysicalMaterial({
     color: 0x8fbfc0,
     roughness: 0.16,
@@ -2491,7 +2491,6 @@ function createSpectatorLoungeDecor() {
       shelf.position.set(shelfX, shelfY, proShopFrontZ - 0.05);
       shelf.castShadow = true;
       shelf.receiveShadow = true;
-      scene.add(shelf);
       for (let ballIndex = 0; ballIndex < 3; ballIndex += 1) {
         const displayBall = new THREE.Mesh(
           new THREE.SphereGeometry(0.18, 20, 14),
@@ -2509,7 +2508,6 @@ function createSpectatorLoungeDecor() {
           proShopFrontZ - 0.05
         );
         displayBall.castShadow = true;
-        scene.add(displayBall);
       }
     }
   }
