@@ -2023,27 +2023,27 @@ function createSpectatorLoungeDecor() {
   deskAccent.position.set(deskCenterX, deskTopY + 0.006, deskCenterZ);
   deskAccent.scale.set(1, 1, 1);
   scene.add(deskAccent);
-  const hingeMaterial = new THREE.MeshStandardMaterial({
-    color: 0x171717,
-    roughness: 0.3,
-    metalness: 0.72,
+  const deskLiftSeamMaterial = new THREE.MeshStandardMaterial({
+    color: 0x17110f,
+    roughness: 0.52,
+    metalness: 0.08,
   });
-  for (const hingeAngle of [
-    Math.PI + deskFrontGapAngle * 0.25,
-    Math.PI + deskFrontGapAngle * 0.75,
+  for (const seamAngle of [
+    Math.PI + deskFrontGapAngle * 0.06,
+    Math.PI + deskFrontGapAngle * 0.94,
   ]) {
-    const hinge = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.065, 0.065, 0.2, 12),
-      hingeMaterial
+    const deskLiftSeam = new THREE.Mesh(
+      new THREE.BoxGeometry(0.025, 0.008, deskOuterRadius - deskInnerRadius + 0.12),
+      deskLiftSeamMaterial
     );
-    hinge.rotation.z = Math.PI / 2;
-    hinge.position.set(
-      deskCenterX + (deskOuterRadius - 0.12) * Math.cos(hingeAngle),
-      deskSurfaceY + 0.025,
-      deskCenterZ + (deskOuterRadius - 0.12) * Math.sin(hingeAngle)
+    deskLiftSeam.rotation.y = Math.PI / 2 - seamAngle;
+    deskLiftSeam.position.set(
+      deskCenterX + (deskOuterRadius + deskInnerRadius) * 0.5 * Math.cos(seamAngle),
+      deskSurfaceY + 0.018,
+      deskCenterZ + (deskOuterRadius + deskInnerRadius) * 0.5 * Math.sin(seamAngle)
     );
-    hinge.castShadow = true;
-    scene.add(hinge);
+    deskLiftSeam.receiveShadow = true;
+    scene.add(deskLiftSeam);
   }
 
   // Old-school reception computer and a few familiar bowling desk details.
