@@ -1906,7 +1906,7 @@ function createSpectatorLoungeDecor() {
   const deskOuterRadius = 4.6;
   const deskInnerRadius = 3.45;
   const deskAttachX = Math.min(
-    entranceCenterX + entranceWidth / 2 + 2.0,
+    entranceCenterX + entranceWidth / 2 + 4.4,
     maxX - deskOuterRadius - 0.15
   );
   // Place the circle center toward the room from the wall connection so the
