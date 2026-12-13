@@ -31,6 +31,7 @@ const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 document.body.appendChild(renderer.domElement);
 
 scene.add(new THREE.HemisphereLight(0xffffff, 0x24324a, 2));
@@ -38,6 +39,8 @@ scene.add(new THREE.HemisphereLight(0xffffff, 0x24324a, 2));
 const keyLight = new THREE.DirectionalLight(0xffffff, 2.5);
 keyLight.position.set(4, 10, 6);
 keyLight.castShadow = true;
+keyLight.shadow.mapSize.set(2048, 2048);
+keyLight.shadow.bias = -0.0001;
 scene.add(keyLight);
 
 const BOARD_COUNT = LANE_DESIGN.boardCount;
@@ -1384,10 +1387,13 @@ function createSpectatorLoungeDecor() {
   const maxX = Math.max(...seatingAreaLayouts.map((layout) => layout.maxX));
   const topSurfaceY = topFloor.cameraHeight - PLAYER_HEIGHT_WORLD;
   const wallZ = topFloor.endZ + 0.08;
-  const carpetMaterial = new THREE.MeshStandardMaterial({
+  const carpetMaterial = new THREE.MeshPhysicalMaterial({
     color: 0xffffff,
-    roughness: 0.62,
+    roughness: 0.34,
     metalness: 0,
+    clearcoat: 0.16,
+    clearcoatRoughness: 0.24,
+    sheen: 0.04,
   });
   const carpetTilesPerTextureSide = 16;
   const carpetTilePixels = 32;
@@ -1395,9 +1401,21 @@ function createSpectatorLoungeDecor() {
   carpetCanvas.width = carpetTilesPerTextureSide * carpetTilePixels;
   carpetCanvas.height = carpetTilesPerTextureSide * carpetTilePixels;
   const carpetContext = carpetCanvas.getContext("2d");
+  const roughnessCanvas = document.createElement("canvas");
+  roughnessCanvas.width = carpetCanvas.width;
+  roughnessCanvas.height = carpetCanvas.height;
+  const roughnessContext = roughnessCanvas.getContext("2d");
+  const bumpCanvas = document.createElement("canvas");
+  bumpCanvas.width = carpetCanvas.width;
+  bumpCanvas.height = carpetCanvas.height;
+  const bumpContext = bumpCanvas.getContext("2d");
   const carpetGroutPixels = 1;
   carpetContext.fillStyle = "#234d50";
   carpetContext.fillRect(0, 0, carpetCanvas.width, carpetCanvas.height);
+  roughnessContext.fillStyle = "#a0a0a0";
+  roughnessContext.fillRect(0, 0, roughnessCanvas.width, roughnessCanvas.height);
+  bumpContext.fillStyle = "#808080";
+  bumpContext.fillRect(0, 0, bumpCanvas.width, bumpCanvas.height);
   const seededRandom = (seed) => {
     const value = Math.sin(seed * 12.9898) * 43758.5453;
     return value - Math.floor(value);
@@ -1409,9 +1427,54 @@ function createSpectatorLoungeDecor() {
       const tileDrawSize = carpetTilePixels - carpetGroutPixels;
       const tileColor =
         (row + column) % 2 === 0 ? "#e2d0ad" : "#c05650";
+      const tileSeed = row * carpetTilesPerTextureSide + column + 1;
       // Leave only a very thin grout line between adjacent tile faces.
       carpetContext.fillStyle = tileColor;
       carpetContext.fillRect(tileX, tileY, tileDrawSize, tileDrawSize);
+
+      // Preserve the original tile colors while adding restrained ceramic
+      // variation, mineral speckles, and tiny surface imperfections.
+      const isCreamTile = (row + column) % 2 === 0;
+      carpetContext.fillStyle = isCreamTile
+        ? "rgba(255, 244, 214, 0.045)"
+        : "rgba(105, 47, 36, 0.045)";
+      carpetContext.fillRect(tileX, tileY, tileDrawSize, tileDrawSize);
+      const speckleCount = 7 + Math.floor(seededRandom(tileSeed + 101) * 6);
+      for (let speckleIndex = 0; speckleIndex < speckleCount; speckleIndex += 1) {
+        const speckleSeed = tileSeed * 47 + speckleIndex * 13;
+        carpetContext.fillStyle = isCreamTile
+          ? "rgba(126, 101, 77, 0.075)"
+          : "rgba(75, 31, 27, 0.075)";
+        carpetContext.beginPath();
+        carpetContext.arc(
+          tileX + 1.5 + seededRandom(speckleSeed) * 28,
+          tileY + 1.5 + seededRandom(speckleSeed + 1) * 28,
+          0.18 + seededRandom(speckleSeed + 2) * 0.42,
+          0,
+          Math.PI * 2
+        );
+        carpetContext.fill();
+      }
+
+      const tileRoughness = 78 + Math.floor(seededRandom(tileSeed + 211) * 30);
+      roughnessContext.fillStyle = `rgb(${tileRoughness}, ${tileRoughness}, ${tileRoughness})`;
+      roughnessContext.fillRect(tileX, tileY, tileDrawSize, tileDrawSize);
+      bumpContext.fillStyle = "#808080";
+      bumpContext.fillRect(tileX, tileY, tileDrawSize, tileDrawSize);
+      for (let bumpIndex = 0; bumpIndex < 8; bumpIndex += 1) {
+        const bumpSeed = tileSeed * 61 + bumpIndex * 7;
+        const bumpValue = seededRandom(bumpSeed) > 0.5 ? 142 : 114;
+        bumpContext.fillStyle = `rgb(${bumpValue}, ${bumpValue}, ${bumpValue})`;
+        bumpContext.beginPath();
+        bumpContext.arc(
+          tileX + 1 + seededRandom(bumpSeed + 1) * 29,
+          tileY + 1 + seededRandom(bumpSeed + 2) * 29,
+          0.25 + seededRandom(bumpSeed + 3) * 0.45,
+          0,
+          Math.PI * 2
+        );
+        bumpContext.fill();
+      }
 
       // A soft directional highlight gives the tile a subtle polished sheen.
       const highlight = carpetContext.createLinearGradient(
@@ -1429,9 +1492,9 @@ function createSpectatorLoungeDecor() {
       // Scatter wear across the larger atlas so it does not repeat with every
       // four tiles. Most tiles stay clean while walked-on tiles get varied,
       // irregular scuffs and faded pressure marks.
-      const wearSeed = row * carpetTilesPerTextureSide + column + 1;
-      if (seededRandom(wearSeed) > 0.46) {
-        const markCount = 1 + Math.floor(seededRandom(wearSeed + 19) * 3);
+      const wearSeed = tileSeed;
+      if (seededRandom(wearSeed) > 0.68) {
+        const markCount = 1 + Math.floor(seededRandom(wearSeed + 19) * 2);
         for (let markIndex = 0; markIndex < markCount; markIndex += 1) {
           const markSeed = wearSeed * 31 + markIndex * 17;
           const markX = tileX + 5 + seededRandom(markSeed) * 20;
@@ -1439,7 +1502,7 @@ function createSpectatorLoungeDecor() {
           const markLength = 4 + seededRandom(markSeed + 2) * 8;
           const markBend = (seededRandom(markSeed + 3) - 0.5) * 3;
           carpetContext.strokeStyle = `rgba(55, 45, 40, ${
-            0.08 + seededRandom(markSeed + 4) * 0.1
+            0.035 + seededRandom(markSeed + 4) * 0.055
           })`;
           carpetContext.lineWidth = 0.55 + seededRandom(markSeed + 5) * 0.85;
           carpetContext.beginPath();
@@ -1453,7 +1516,7 @@ function createSpectatorLoungeDecor() {
           carpetContext.stroke();
 
           // A faint light edge makes the scuff look like compressed fibers.
-          carpetContext.strokeStyle = "rgba(255, 248, 225, 0.1)";
+          carpetContext.strokeStyle = "rgba(255, 248, 225, 0.06)";
           carpetContext.lineWidth *= 0.55;
           carpetContext.beginPath();
           carpetContext.moveTo(markX, markY - 1);
@@ -1474,7 +1537,7 @@ function createSpectatorLoungeDecor() {
         );
         carpetContext.rotate((seededRandom(smudgeSeed + 2) - 0.5) * 0.8);
         carpetContext.scale(1, 0.32 + seededRandom(smudgeSeed + 3) * 0.25);
-        carpetContext.fillStyle = "rgba(75, 55, 45, 0.07)";
+        carpetContext.fillStyle = "rgba(75, 55, 45, 0.035)";
         carpetContext.beginPath();
         carpetContext.ellipse(0, 0, 7, 2.2, 0, 0, Math.PI * 2);
         carpetContext.fill();
@@ -1488,6 +1551,17 @@ function createSpectatorLoungeDecor() {
   carpetTexture.anisotropy = renderer.capabilities.getMaxAnisotropy();
   carpetTexture.colorSpace = THREE.SRGBColorSpace;
   carpetMaterial.map = carpetTexture;
+  const roughnessTexture = new THREE.CanvasTexture(roughnessCanvas);
+  roughnessTexture.wrapS = THREE.RepeatWrapping;
+  roughnessTexture.wrapT = THREE.RepeatWrapping;
+  roughnessTexture.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  const bumpTexture = new THREE.CanvasTexture(bumpCanvas);
+  bumpTexture.wrapS = THREE.RepeatWrapping;
+  bumpTexture.wrapT = THREE.RepeatWrapping;
+  bumpTexture.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  carpetMaterial.roughnessMap = roughnessTexture;
+  carpetMaterial.bumpMap = bumpTexture;
+  carpetMaterial.bumpScale = 0.012;
   const carpetTilesAlongDepth = 6;
   const carpetTileWorldSize =
     (topFloor.patternDepth ?? wallZ - topFloor.startZ) /
@@ -1503,6 +1577,19 @@ function createSpectatorLoungeDecor() {
     );
     texture.needsUpdate = true;
     material.map = texture;
+    const materialRoughnessTexture = roughnessTexture.clone();
+    materialRoughnessTexture.wrapS = THREE.RepeatWrapping;
+    materialRoughnessTexture.wrapT = THREE.RepeatWrapping;
+    materialRoughnessTexture.repeat.copy(texture.repeat);
+    materialRoughnessTexture.needsUpdate = true;
+    material.roughnessMap = materialRoughnessTexture;
+    const materialBumpTexture = bumpTexture.clone();
+    materialBumpTexture.wrapS = THREE.RepeatWrapping;
+    materialBumpTexture.wrapT = THREE.RepeatWrapping;
+    materialBumpTexture.repeat.copy(texture.repeat);
+    materialBumpTexture.needsUpdate = true;
+    material.bumpMap = materialBumpTexture;
+    material.bumpScale = 0.012;
     material.needsUpdate = true;
     return material;
   };
