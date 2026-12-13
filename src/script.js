@@ -2590,6 +2590,26 @@ function createSpectatorLoungeDecor() {
   proShopCeiling.receiveShadow = true;
   scene.add(proShopCeiling);
 
+  // Keep the pro shop as a real enclosed room in the player physics world.
+  addFurnitureCollider(
+    proShopWidth,
+    proShopHeight,
+    0.12,
+    proShopCenterX,
+    topSurfaceY + proShopHeight / 2,
+    proShopBackZ + 0.06
+  );
+  for (const sideX of [proShopStartX, proShopStartX + proShopWidth]) {
+    addFurnitureCollider(
+      0.12,
+      proShopHeight,
+      proShopDepth,
+      sideX,
+      topSurfaceY + proShopHeight / 2,
+      (proShopBackZ + proShopFrontZ) / 2
+    );
+  }
+
   const proShopFrontWall = new THREE.Mesh(
     new THREE.BoxGeometry(proShopWidth, proShopHeight, 0.12),
     barTabletopMaterial
@@ -2651,6 +2671,22 @@ function createSpectatorLoungeDecor() {
     proShopRightPanelStart,
     proShopStartX + proShopWidth,
     proShopRightWindowX
+  );
+  addFurnitureCollider(
+    proShopLeftPanelEnd - proShopStartX,
+    proShopHeight,
+    0.22,
+    (proShopStartX + proShopLeftPanelEnd) / 2,
+    topSurfaceY + proShopHeight / 2,
+    proShopFrontZ + 0.1
+  );
+  addFurnitureCollider(
+    proShopStartX + proShopWidth - proShopRightPanelStart,
+    proShopHeight,
+    0.22,
+    (proShopRightPanelStart + proShopStartX + proShopWidth) / 2,
+    topSurfaceY + proShopHeight / 2,
+    proShopFrontZ + 0.1
   );
   for (const [name, x, width] of [
     ["left", proShopLeftWindowX, proShopWindowWidth],
@@ -2748,6 +2784,14 @@ function createSpectatorLoungeDecor() {
   );
   proShopDoor.castShadow = true;
   scene.add(proShopDoor);
+  addFurnitureCollider(
+    proShopDoorWidth,
+    proShopDoorHeight,
+    0.22,
+    proShopDoorCenterX,
+    topSurfaceY + proShopDoorHeight / 2,
+    proShopFrontZ + 0.1
+  );
   const proShopDoorHandle = new THREE.Mesh(
     new THREE.CylinderGeometry(0.026, 0.026, 0.48, 16),
     new THREE.MeshStandardMaterial({
