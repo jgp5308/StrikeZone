@@ -2301,6 +2301,190 @@ function createSpectatorLoungeDecor() {
   );
   partitionDoorHeader.castShadow = true;
 
+  // Pro-shop room extending out from the partition wall toward the lanes.
+  const proShopWidth = 6.4;
+  const proShopDepth = 4.2;
+  const proShopStartX = partitionWallX + 0.14;
+  const proShopBackZ = partitionFrontZ - 0.05;
+  const proShopFrontZ = proShopBackZ - proShopDepth;
+  const proShopCenterX = proShopStartX + proShopWidth / 2;
+  const proShopHeight = 2.8;
+  const proShopGlassMaterial = new THREE.MeshPhysicalMaterial({
+    color: 0x8fbfc0,
+    roughness: 0.16,
+    metalness: 0.05,
+    transparent: true,
+    opacity: 0.3,
+    transmission: 0.18,
+    clearcoat: 0.75,
+    clearcoatRoughness: 0.1,
+    side: THREE.DoubleSide,
+  });
+  const proShopFrameMaterial = new THREE.MeshStandardMaterial({
+    color: 0x2b201b,
+    roughness: 0.34,
+    metalness: 0.48,
+  });
+  const proShopFloor = new THREE.Mesh(
+    new THREE.BoxGeometry(proShopWidth, 0.04, proShopDepth),
+    spectatorWalnutFloorMaterial
+  );
+  proShopFloor.name = "pro-shop room floor extension";
+  proShopFloor.position.set(
+    proShopCenterX,
+    topSurfaceY - 0.02,
+    (proShopBackZ + proShopFrontZ) / 2
+  );
+  proShopFloor.receiveShadow = true;
+  scene.add(proShopFloor);
+
+  const proShopWindowWidth = 2.05;
+  const proShopDoorWidth = 1.3;
+  const proShopPanelGap = 0.16;
+  const proShopDoorCenterX = proShopCenterX;
+  const proShopLeftWindowX =
+    proShopDoorCenterX - proShopDoorWidth / 2 - proShopPanelGap - proShopWindowWidth / 2;
+  const proShopRightWindowX =
+    proShopDoorCenterX + proShopDoorWidth / 2 + proShopPanelGap + proShopWindowWidth / 2;
+  const proShopGlassY = topSurfaceY + proShopHeight / 2;
+  for (const [name, x, width] of [
+    ["left", proShopLeftWindowX, proShopWindowWidth],
+    ["right", proShopRightWindowX, proShopWindowWidth],
+  ]) {
+    const windowPanel = new THREE.Mesh(
+      new THREE.BoxGeometry(width, proShopHeight, 0.045),
+      proShopGlassMaterial
+    );
+    windowPanel.name = `${name} pro-shop display window`;
+    windowPanel.position.set(x, proShopGlassY, proShopFrontZ);
+    windowPanel.castShadow = true;
+    windowPanel.receiveShadow = true;
+    scene.add(windowPanel);
+  }
+  const proShopDoor = new THREE.Mesh(
+    new THREE.BoxGeometry(proShopDoorWidth, proShopHeight - 0.08, 0.05),
+    proShopGlassMaterial
+  );
+  proShopDoor.name = "centered pro-shop glass entrance door";
+  proShopDoor.position.set(
+    proShopDoorCenterX,
+    topSurfaceY + (proShopHeight - 0.08) / 2 + 0.04,
+    proShopFrontZ - 0.01
+  );
+  proShopDoor.castShadow = true;
+  scene.add(proShopDoor);
+
+  const proShopFrameHeight = proShopHeight + 0.12;
+  const proShopFrameXs = [
+    proShopStartX,
+    proShopLeftWindowX - proShopWindowWidth / 2 - proShopPanelGap / 2,
+    proShopDoorCenterX - proShopDoorWidth / 2 - proShopPanelGap / 2,
+    proShopDoorCenterX + proShopDoorWidth / 2 + proShopPanelGap / 2,
+    proShopRightWindowX + proShopWindowWidth / 2 + proShopPanelGap / 2,
+    proShopStartX + proShopWidth,
+  ];
+  for (const frameX of proShopFrameXs) {
+    const frame = new THREE.Mesh(
+      new THREE.BoxGeometry(0.075, proShopFrameHeight, 0.12),
+      proShopFrameMaterial
+    );
+    frame.position.set(frameX, topSurfaceY + proShopFrameHeight / 2, proShopFrontZ - 0.06);
+    frame.castShadow = true;
+    scene.add(frame);
+  }
+  const proShopTopFrame = new THREE.Mesh(
+    new THREE.BoxGeometry(proShopWidth + 0.12, 0.1, 0.12),
+    proShopFrameMaterial
+  );
+  proShopTopFrame.position.set(
+    proShopCenterX,
+    topSurfaceY + proShopHeight + 0.05,
+    proShopFrontZ - 0.06
+  );
+  proShopTopFrame.castShadow = true;
+  scene.add(proShopTopFrame);
+
+  const ballShelfMaterial = new THREE.MeshStandardMaterial({
+    color: 0x5b321f,
+    roughness: 0.38,
+    metalness: 0.04,
+  });
+  const ballColors = [0xd3453c, 0x263c8c, 0xe2b24d, 0x27969b, 0x242424];
+  for (const shelfX of [proShopLeftWindowX, proShopRightWindowX]) {
+    for (let shelfIndex = 0; shelfIndex < 3; shelfIndex += 1) {
+      const shelfY = topSurfaceY + 0.62 + shelfIndex * 0.68;
+      const shelf = new THREE.Mesh(
+        new THREE.BoxGeometry(proShopWindowWidth - 0.18, 0.07, 0.58),
+        ballShelfMaterial
+      );
+      shelf.name = "pro-shop bowling ball display shelf";
+      shelf.position.set(shelfX, shelfY, proShopFrontZ + 0.5);
+      shelf.castShadow = true;
+      shelf.receiveShadow = true;
+      scene.add(shelf);
+      for (let ballIndex = 0; ballIndex < 3; ballIndex += 1) {
+        const displayBall = new THREE.Mesh(
+          new THREE.SphereGeometry(0.18, 20, 14),
+          new THREE.MeshPhysicalMaterial({
+            color: ballColors[(shelfIndex + ballIndex) % ballColors.length],
+            roughness: 0.2,
+            clearcoat: 0.62,
+            clearcoatRoughness: 0.12,
+          })
+        );
+        displayBall.name = "pro-shop bowling ball display";
+        displayBall.position.set(
+          shelfX - 0.62 + ballIndex * 0.62,
+          shelfY + 0.2,
+          proShopFrontZ + 0.5
+        );
+        displayBall.castShadow = true;
+        scene.add(displayBall);
+      }
+    }
+  }
+
+  const neonCanvas = document.createElement("canvas");
+  neonCanvas.width = 512;
+  neonCanvas.height = 128;
+  const neonContext = neonCanvas.getContext("2d");
+  neonContext.clearRect(0, 0, neonCanvas.width, neonCanvas.height);
+  neonContext.font = "bold italic 70px sans-serif";
+  neonContext.textAlign = "center";
+  neonContext.textBaseline = "middle";
+  neonContext.shadowColor = "#ff4ab8";
+  neonContext.shadowBlur = 22;
+  neonContext.fillStyle = "#ff4ab8";
+  neonContext.fillText("PRO-SHOP", neonCanvas.width / 2, neonCanvas.height / 2);
+  neonContext.shadowBlur = 4;
+  neonContext.fillStyle = "#fff0fa";
+  neonContext.fillText("PRO-SHOP", neonCanvas.width / 2, neonCanvas.height / 2);
+  const neonTexture = new THREE.CanvasTexture(neonCanvas);
+  neonTexture.colorSpace = THREE.SRGBColorSpace;
+  const neonSign = new THREE.Mesh(
+    new THREE.PlaneGeometry(1.8, 0.45),
+    new THREE.MeshBasicMaterial({
+      map: neonTexture,
+      transparent: true,
+      blending: THREE.AdditiveBlending,
+      side: THREE.DoubleSide,
+    })
+  );
+  neonSign.name = "PRO-SHOP neon sign above glass door";
+  neonSign.position.set(
+    proShopDoorCenterX,
+    topSurfaceY + proShopHeight + 0.42,
+    proShopFrontZ - 0.14
+  );
+  scene.add(neonSign);
+  const neonLight = new THREE.PointLight(0xff4ab8, 0.8, 3.4, 2);
+  neonLight.position.set(
+    proShopDoorCenterX,
+    topSurfaceY + proShopHeight + 0.38,
+    proShopFrontZ - 0.3
+  );
+  scene.add(neonLight);
+
   const wainscot = new THREE.Mesh(
     new THREE.BoxGeometry(maxX - minX, 0.52, 0.16),
     barTabletopMaterial
