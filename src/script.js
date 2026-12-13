@@ -3051,7 +3051,7 @@ function createSpectatorLoungeDecor() {
   // Lane 20 is the third lane beyond the pro-shop boundary. Include the
   // gutter spacing so the restroom wall aligns with that lane's right gutter.
   const restroomEndX =
-    restroomStartX + 3 * LANE_WIDTH + 4 * GUTTER_WIDTH_WORLD;
+    restroomStartX + 3 * LANE_WIDTH + 4 * GUTTER_WIDTH_WORLD + 2 * carpetTileWorldSize;
   const restroomWidth = restroomEndX - restroomStartX;
   const restroomDepth = 3.6;
   const restroomFrontZ = wallZ - restroomDepth;
