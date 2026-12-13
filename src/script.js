@@ -2284,16 +2284,16 @@ function createSpectatorLoungeDecor() {
       new THREE.BoxGeometry(0.26, 0.4, 0.05),
       barTabletopMaterial
     );
-    mountingPlate.position.set(lightX, topSurfaceY + 1.42, wallZ - 0.095);
+    mountingPlate.position.set(lightX, topSurfaceY + 2.42, wallZ - 0.095);
     mountingPlate.castShadow = true;
     scene.add(mountingPlate);
 
     const pinLight = new THREE.Mesh(pinLightGeometry, pinLightMaterial);
-    pinLight.position.set(lightX, topSurfaceY + 1.02, wallZ - 0.14);
+    pinLight.position.set(lightX, topSurfaceY + 1.72, wallZ - 0.14);
     pinLight.castShadow = true;
     scene.add(pinLight);
 
-    for (const stripeY of [0.68, 0.76]) {
+    for (const stripeY of [1.77, 1.93]) {
       const pinStripe = new THREE.Mesh(
         new THREE.TorusGeometry(0.092, 0.013, 6, 12),
         pinStripeMaterial
@@ -2304,7 +2304,7 @@ function createSpectatorLoungeDecor() {
     }
 
     const pinLightSource = new THREE.PointLight(0xffbd70, 0.28, 3.2, 2);
-    pinLightSource.position.set(lightX, topSurfaceY + 1.45, wallZ - 0.3);
+    pinLightSource.position.set(lightX, topSurfaceY + 2.45, wallZ - 0.3);
     scene.add(pinLightSource);
   }
 }
