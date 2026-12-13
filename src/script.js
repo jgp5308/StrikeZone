@@ -2338,6 +2338,53 @@ function createSpectatorLoungeDecor() {
   proShopFloor.receiveShadow = true;
   scene.add(proShopFloor);
 
+  const proShopShellMaterial = new THREE.MeshStandardMaterial({
+    color: 0x26343a,
+    roughness: 0.72,
+    metalness: 0.04,
+  });
+  const proShopBackWall = new THREE.Mesh(
+    new THREE.BoxGeometry(proShopWidth, proShopHeight, 0.12),
+    proShopShellMaterial
+  );
+  proShopBackWall.name = "pro-shop enclosed back wall";
+  proShopBackWall.position.set(
+    proShopCenterX,
+    topSurfaceY + proShopHeight / 2,
+    proShopBackZ + 0.06
+  );
+  proShopBackWall.castShadow = true;
+  proShopBackWall.receiveShadow = true;
+  scene.add(proShopBackWall);
+  for (const side of [-1, 1]) {
+    const proShopSideWall = new THREE.Mesh(
+      new THREE.BoxGeometry(0.12, proShopHeight, proShopDepth),
+      proShopShellMaterial
+    );
+    proShopSideWall.name = "pro-shop enclosed side wall";
+    proShopSideWall.position.set(
+      side < 0 ? proShopStartX : proShopStartX + proShopWidth,
+      topSurfaceY + proShopHeight / 2,
+      (proShopBackZ + proShopFrontZ) / 2
+    );
+    proShopSideWall.castShadow = true;
+    proShopSideWall.receiveShadow = true;
+    scene.add(proShopSideWall);
+  }
+  const proShopCeiling = new THREE.Mesh(
+    new THREE.BoxGeometry(proShopWidth, 0.1, proShopDepth),
+    proShopShellMaterial
+  );
+  proShopCeiling.name = "pro-shop enclosed ceiling";
+  proShopCeiling.position.set(
+    proShopCenterX,
+    topSurfaceY + proShopHeight + 0.05,
+    (proShopBackZ + proShopFrontZ) / 2
+  );
+  proShopCeiling.castShadow = true;
+  proShopCeiling.receiveShadow = true;
+  scene.add(proShopCeiling);
+
   const proShopWindowWidth = 2.05;
   const proShopDoorWidth = 1.3;
   const proShopPanelGap = 0.16;
@@ -2403,6 +2450,17 @@ function createSpectatorLoungeDecor() {
   );
   proShopTopFrame.castShadow = true;
   scene.add(proShopTopFrame);
+  const proShopFrontSill = new THREE.Mesh(
+    new THREE.BoxGeometry(proShopWidth + 0.12, 0.1, 0.12),
+    proShopFrameMaterial
+  );
+  proShopFrontSill.position.set(
+    proShopCenterX,
+    topSurfaceY + 0.05,
+    proShopFrontZ - 0.06
+  );
+  proShopFrontSill.castShadow = true;
+  scene.add(proShopFrontSill);
 
   const ballShelfMaterial = new THREE.MeshStandardMaterial({
     color: 0x5b321f,
