@@ -2302,7 +2302,7 @@ function createSpectatorLoungeDecor() {
   partitionDoorHeader.castShadow = true;
 
   // Pro-shop room extending out from the partition wall toward the lanes.
-  const proShopWidth = 7.4;
+  const proShopWidth = 12;
   const proShopStartX = partitionWallX + 0.14;
   const proShopBackZ = partitionBackZ;
   const proShopFrontZ = deskCenterZ - deskOuterRadius;
@@ -2420,7 +2420,7 @@ function createSpectatorLoungeDecor() {
     windowPanel.position.set(x, proShopGlassY, proShopFrontZ);
     windowPanel.castShadow = true;
     windowPanel.receiveShadow = true;
-    scene.add(windowPanel);
+    windowPanel.visible = false;
   }
   const proShopDoor = new THREE.Mesh(
     new THREE.BoxGeometry(proShopDoorWidth, proShopHeight - 0.08, 0.05),
@@ -2438,10 +2438,8 @@ function createSpectatorLoungeDecor() {
   const proShopFrameHeight = proShopHeight + 0.12;
   const proShopFrameXs = [
     proShopStartX,
-    proShopLeftWindowX - proShopWindowWidth / 2 - proShopPanelGap / 2,
     proShopDoorCenterX - proShopDoorWidth / 2 - proShopPanelGap / 2,
     proShopDoorCenterX + proShopDoorWidth / 2 + proShopPanelGap / 2,
-    proShopRightWindowX + proShopWindowWidth / 2 + proShopPanelGap / 2,
     proShopStartX + proShopWidth,
   ];
   for (const frameX of proShopFrameXs) {
