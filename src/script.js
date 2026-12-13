@@ -2321,7 +2321,7 @@ function createSpectatorLoungeDecor() {
     side: THREE.DoubleSide,
   });
   const proShopFrameMaterial = new THREE.MeshStandardMaterial({
-    color: 0x2b201b,
+    color: 0x090909,
     roughness: 0.34,
     metalness: 0.48,
   });
@@ -2473,6 +2473,23 @@ function createSpectatorLoungeDecor() {
   );
   proShopFrontSill.castShadow = true;
   scene.add(proShopFrontSill);
+  for (const cornerX of [proShopStartX, proShopStartX + proShopWidth]) {
+    for (const cornerZ of [proShopFrontZ, proShopBackZ]) {
+      const cornerPost = new THREE.Mesh(
+        new THREE.BoxGeometry(0.18, proShopHeight + 0.12, 0.18),
+        proShopFrameMaterial
+      );
+      cornerPost.name = "connected pro-shop black frame corner";
+      cornerPost.position.set(
+        cornerX,
+        topSurfaceY + (proShopHeight + 0.12) / 2,
+        cornerZ
+      );
+      cornerPost.castShadow = true;
+      cornerPost.receiveShadow = true;
+      scene.add(cornerPost);
+    }
+  }
 
   const ballShelfMaterial = new THREE.MeshStandardMaterial({
     color: 0x5b321f,
@@ -2539,6 +2556,7 @@ function createSpectatorLoungeDecor() {
     })
   );
   neonSign.name = "PRO-SHOP neon sign above glass door";
+  neonSign.rotation.y = Math.PI;
   neonSign.position.set(
     proShopDoorCenterX,
     topSurfaceY + proShopHeight + 0.42,
