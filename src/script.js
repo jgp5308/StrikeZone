@@ -2666,11 +2666,11 @@ function createSpectatorLoungeDecor() {
     windowPanel.receiveShadow = true;
     scene.add(windowPanel);
     const caseBacking = new THREE.Mesh(
-      new THREE.BoxGeometry(proShopCaseWidth - 0.18, proShopCaseHeight - 0.18, 0.06),
+      new THREE.BoxGeometry(proShopCaseWidth - 0.18, proShopCaseHeight - 0.18, 0.12),
       barTabletopMaterial
     );
     caseBacking.name = `${name} walnut backing inside recessed pro-shop display case`;
-    caseBacking.position.set(x, proShopCaseCenterY, proShopFrontZ + 0.06);
+    caseBacking.position.set(x, proShopCaseCenterY, proShopFrontZ + 0.16);
     caseBacking.castShadow = true;
     caseBacking.receiveShadow = true;
     scene.add(caseBacking);
@@ -2864,7 +2864,7 @@ function createSpectatorLoungeDecor() {
         ballShelfMaterial
       );
       shelf.name = "pro-shop bowling ball display shelf";
-      shelf.position.set(shelfX, shelfY, proShopFrontZ + 0.01);
+      shelf.position.set(shelfX, shelfY, proShopFrontZ + 0.31);
       shelf.castShadow = true;
       shelf.receiveShadow = true;
       scene.add(shelf);
@@ -2882,7 +2882,7 @@ function createSpectatorLoungeDecor() {
         displayBall.position.set(
           shelfX - 0.62 + ballIndex * 0.62,
           shelfY + 0.2,
-          proShopFrontZ + 0.01
+          proShopFrontZ + 0.24
         );
         displayBall.castShadow = true;
         scene.add(displayBall);
@@ -2895,7 +2895,7 @@ function createSpectatorLoungeDecor() {
         accessoryBox.position.set(
           shelfX + 0.7,
           shelfY + 0.12,
-          proShopFrontZ + 0.01
+          proShopFrontZ + 0.24
         );
         accessoryBox.castShadow = true;
         scene.add(accessoryBox);
@@ -2912,7 +2912,7 @@ function createSpectatorLoungeDecor() {
           shoeDisplay.position.set(
             shelfX + 0.35 + shoeSide * 0.12,
             shelfY + 0.12,
-            proShopFrontZ + 0.01
+            proShopFrontZ + 0.24
           );
           shoeDisplay.rotation.y = shoeSide * 0.14;
           shoeDisplay.castShadow = true;
