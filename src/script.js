@@ -1901,6 +1901,238 @@ function createSpectatorLoungeDecor() {
   entranceMatTop.receiveShadow = true;
   scene.add(entranceMatTop);
 
+  // Reception desk: a quarter-circle counter that starts along the wall to
+  // the right of the entrance and curves out toward arriving guests.
+  const deskOuterRadius = 1.45;
+  const deskInnerRadius = 1.05;
+  const deskCenterX = Math.min(
+    entranceCenterX + entranceWidth / 2 + 0.75,
+    maxX - deskOuterRadius - 0.25
+  );
+  const deskCenterZ = wallZ - 0.2 - deskOuterRadius;
+  const deskTopY = topSurfaceY + 1.02;
+  const deskDepth = 0.13;
+  const deskShape = new THREE.Shape();
+  deskShape.moveTo(deskCenterX + deskOuterRadius, deskCenterZ);
+  deskShape.absarc(
+    deskCenterX,
+    deskCenterZ,
+    deskOuterRadius,
+    0,
+    Math.PI / 2,
+    false
+  );
+  deskShape.lineTo(deskCenterX, deskCenterZ + deskInnerRadius);
+  deskShape.absarc(
+    deskCenterX,
+    deskCenterZ,
+    deskInnerRadius,
+    Math.PI / 2,
+    0,
+    true
+  );
+  deskShape.closePath();
+  const deskTop = new THREE.Mesh(
+    new THREE.ExtrudeGeometry(deskShape, {
+      depth: deskDepth,
+      bevelEnabled: true,
+      bevelSegments: 3,
+      bevelSize: 0.035,
+      bevelThickness: 0.025,
+    }),
+    new THREE.MeshStandardMaterial({
+      color: 0x5a301f,
+      roughness: 0.3,
+      metalness: 0.05,
+    })
+  );
+  deskTop.name = "quarter circle reception desk countertop";
+  deskTop.rotation.x = Math.PI / 2;
+  deskTop.position.y = deskTopY + deskDepth;
+  deskTop.castShadow = true;
+  deskTop.receiveShadow = true;
+  scene.add(deskTop);
+
+  const deskFrontMaterial = new THREE.MeshStandardMaterial({
+    color: 0x321b16,
+    roughness: 0.48,
+    metalness: 0.04,
+  });
+  const deskAccentMaterial = new THREE.MeshStandardMaterial({
+    color: 0xc18a55,
+    roughness: 0.28,
+    metalness: 0.38,
+  });
+  const deskFrontRadius = (deskOuterRadius + deskInnerRadius) / 2;
+  const deskSegmentCount = 8;
+  const deskSegmentAngle = (Math.PI / 2) / deskSegmentCount;
+  for (let segmentIndex = 0; segmentIndex < deskSegmentCount; segmentIndex += 1) {
+    const angle = (segmentIndex + 0.5) * deskSegmentAngle;
+    const segment = new THREE.Mesh(
+      new THREE.BoxGeometry(0.38, 0.88, 0.18),
+      deskFrontMaterial
+    );
+    segment.position.set(
+      deskCenterX + deskFrontRadius * Math.cos(angle),
+      topSurfaceY + 0.46,
+      deskCenterZ + deskFrontRadius * Math.sin(angle)
+    );
+    segment.rotation.y = -angle;
+    segment.castShadow = true;
+    segment.receiveShadow = true;
+    scene.add(segment);
+  }
+  const deskAccent = new THREE.Mesh(
+    new THREE.RingGeometry(deskInnerRadius, deskOuterRadius, 20, 1, 0, Math.PI / 2),
+    deskAccentMaterial
+  );
+  deskAccent.rotation.x = Math.PI / 2;
+  deskAccent.position.set(deskCenterX, deskTopY + 0.006, deskCenterZ);
+  deskAccent.scale.set(1, 1, 1);
+  scene.add(deskAccent);
+  addPlayerCollisionBox(2.35, 2.25, deskCenterX + 0.48, deskCenterZ + 0.52);
+
+  // Old-school reception computer and a few familiar bowling desk details.
+  const monitorBodyMaterial = new THREE.MeshStandardMaterial({
+    color: 0x4a4036,
+    roughness: 0.65,
+    metalness: 0.04,
+  });
+  const monitor = new THREE.Mesh(
+    new THREE.BoxGeometry(0.62, 0.5, 0.46),
+    monitorBodyMaterial
+  );
+  monitor.name = "old school CRT bowling desk computer";
+  monitor.position.set(deskCenterX + 0.58, deskTopY + 0.3, deskCenterZ + 0.38);
+  monitor.castShadow = true;
+  scene.add(monitor);
+  const monitorScreen = new THREE.Mesh(
+    new THREE.BoxGeometry(0.44, 0.29, 0.018),
+    new THREE.MeshStandardMaterial({
+      color: 0x183a3b,
+      emissive: 0x0b3030,
+      emissiveIntensity: 0.22,
+      roughness: 0.3,
+    })
+  );
+  monitorScreen.position.set(
+    monitor.position.x,
+    monitor.position.y + 0.025,
+    monitor.position.z - 0.235
+  );
+  scene.add(monitorScreen);
+  const monitorStand = new THREE.Mesh(
+    new THREE.BoxGeometry(0.12, 0.14, 0.14),
+    monitorBodyMaterial
+  );
+  monitorStand.position.set(monitor.position.x, deskTopY + 0.09, monitor.position.z);
+  monitorStand.castShadow = true;
+  scene.add(monitorStand);
+  const keyboard = new THREE.Mesh(
+    new THREE.BoxGeometry(0.44, 0.035, 0.18),
+    new THREE.MeshStandardMaterial({ color: 0x292827, roughness: 0.55 })
+  );
+  keyboard.position.set(deskCenterX + 0.58, deskTopY + 0.045, deskCenterZ + 0.05);
+  keyboard.rotation.x = -0.08;
+  scene.add(keyboard);
+  const deskPhone = new THREE.Mesh(
+    new THREE.BoxGeometry(0.2, 0.1, 0.25),
+    new THREE.MeshStandardMaterial({ color: 0x242323, roughness: 0.5 })
+  );
+  deskPhone.position.set(deskCenterX + 0.08, deskTopY + 0.08, deskCenterZ + 0.62);
+  deskPhone.castShadow = true;
+  scene.add(deskPhone);
+  const deskBall = new THREE.Mesh(
+    new THREE.SphereGeometry(0.12, 16, 12),
+    new THREE.MeshPhysicalMaterial({
+      color: 0xc64236,
+      roughness: 0.22,
+      clearcoat: 0.55,
+      clearcoatRoughness: 0.14,
+    })
+  );
+  deskBall.position.set(deskCenterX + 0.03, deskTopY + 0.13, deskCenterZ + 0.28);
+  deskBall.castShadow = true;
+  scene.add(deskBall);
+
+  // Square shoe cubbies sit against the back wall behind the counter.
+  const cubbyColumns = 4;
+  const cubbyRows = 3;
+  const cubbyCellWidth = 0.46;
+  const cubbyCellHeight = 0.42;
+  const cubbyGap = 0.06;
+  const cubbyWidth = cubbyColumns * cubbyCellWidth + (cubbyColumns - 1) * cubbyGap;
+  const cubbyHeight = cubbyRows * cubbyCellHeight + (cubbyRows - 1) * cubbyGap;
+  const cubbyStartX = deskCenterX + 0.08;
+  const cubbyBottomY = topSurfaceY + 1.08;
+  const cubbyZ = wallZ - 0.11;
+  const cubbyBacking = new THREE.Mesh(
+    new THREE.BoxGeometry(cubbyWidth + 0.16, cubbyHeight + 0.16, 0.08),
+    new THREE.MeshStandardMaterial({ color: 0x3a2118, roughness: 0.55 })
+  );
+  cubbyBacking.name = "bowling shoe cubby wall backing";
+  cubbyBacking.position.set(
+    cubbyStartX + cubbyWidth / 2,
+    cubbyBottomY + cubbyHeight / 2,
+    cubbyZ + 0.035
+  );
+  cubbyBacking.castShadow = true;
+  cubbyBacking.receiveShadow = true;
+  scene.add(cubbyBacking);
+  const cubbyInteriorMaterial = new THREE.MeshStandardMaterial({
+    color: 0x171719,
+    roughness: 0.78,
+  });
+  const shoeColors = [0xc2a06b, 0x7a9a9c, 0xb34d42, 0xd0c3a3];
+  for (let row = 0; row < cubbyRows; row += 1) {
+    for (let column = 0; column < cubbyColumns; column += 1) {
+      const cellX = cubbyStartX + column * (cubbyCellWidth + cubbyGap);
+      const cellY = cubbyBottomY + row * (cubbyCellHeight + cubbyGap);
+      const cubbyOpening = new THREE.Mesh(
+        new THREE.BoxGeometry(cubbyCellWidth, cubbyCellHeight, 0.035),
+        cubbyInteriorMaterial
+      );
+      cubbyOpening.position.set(
+        cellX + cubbyCellWidth / 2,
+        cellY + cubbyCellHeight / 2,
+        cubbyZ - 0.02
+      );
+      cubbyOpening.receiveShadow = true;
+      scene.add(cubbyOpening);
+
+      const shoeMaterial = new THREE.MeshStandardMaterial({
+        color: shoeColors[(row * cubbyColumns + column) % shoeColors.length],
+        roughness: 0.58,
+        metalness: 0.02,
+      });
+      for (const shoeSide of [-1, 1]) {
+        const shoe = new THREE.Mesh(
+          new THREE.BoxGeometry(0.13, 0.075, 0.24),
+          shoeMaterial
+        );
+        shoe.position.set(
+          cellX + cubbyCellWidth / 2 + shoeSide * 0.085,
+          cellY + 0.105,
+          cubbyZ - 0.065
+        );
+        shoe.rotation.y = shoeSide * 0.12;
+        shoe.castShadow = true;
+        scene.add(shoe);
+        const shoeToe = new THREE.Mesh(
+          new THREE.SphereGeometry(0.065, 8, 6),
+          shoeMaterial
+        );
+        shoeToe.scale.set(1, 0.6, 1.35);
+        shoeToe.position.set(
+          shoe.position.x,
+          shoe.position.y + 0.018,
+          shoe.position.z - 0.12
+        );
+        scene.add(shoeToe);
+      }
+    }
+  }
+
   const wainscot = new THREE.Mesh(
     new THREE.BoxGeometry(maxX - minX, 0.52, 0.16),
     barTabletopMaterial
