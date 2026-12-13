@@ -2109,7 +2109,6 @@ function createSpectatorLoungeDecor() {
   const deskWorkZ = deskCenterZ + deskWorkRadius * Math.sin(deskWorkAngle);
   monitor.position.set(deskWorkX, deskSurfaceY + 0.25, deskWorkZ);
   monitor.castShadow = true;
-  scene.add(monitor);
   const monitorScreen = new THREE.Mesh(
     new THREE.BoxGeometry(0.44, 0.29, 0.018),
     new THREE.MeshStandardMaterial({
@@ -2124,21 +2123,18 @@ function createSpectatorLoungeDecor() {
     monitor.position.y + 0.025,
     monitor.position.z + 0.235
   );
-  scene.add(monitorScreen);
   const monitorStand = new THREE.Mesh(
     new THREE.BoxGeometry(0.12, 0.14, 0.14),
     monitorBodyMaterial
   );
   monitorStand.position.set(monitor.position.x, deskSurfaceY + 0.07, monitor.position.z);
   monitorStand.castShadow = true;
-  scene.add(monitorStand);
   const keyboard = new THREE.Mesh(
     new THREE.BoxGeometry(0.44, 0.035, 0.18),
     new THREE.MeshStandardMaterial({ color: 0x292827, roughness: 0.55 })
   );
   keyboard.position.set(deskWorkX, deskSurfaceY + 0.02, deskWorkZ - 0.25);
   keyboard.rotation.x = -0.08;
-  scene.add(keyboard);
   const deskPhone = new THREE.Mesh(
     new THREE.BoxGeometry(0.2, 0.1, 0.25),
     new THREE.MeshStandardMaterial({ color: 0x242323, roughness: 0.5 })
@@ -2149,7 +2145,6 @@ function createSpectatorLoungeDecor() {
     deskCenterZ + (deskInnerRadius + 0.28) * Math.sin(Math.PI * 1.42)
   );
   deskPhone.castShadow = true;
-  scene.add(deskPhone);
   const receiptPrinter = new THREE.Mesh(
     new THREE.BoxGeometry(0.24, 0.18, 0.24),
     new THREE.MeshStandardMaterial({ color: 0xf0e2c4, roughness: 0.5 })
@@ -2161,7 +2156,6 @@ function createSpectatorLoungeDecor() {
     deskCenterZ + (deskInnerRadius + 0.3) * Math.sin(Math.PI * 1.34)
   );
   receiptPrinter.castShadow = true;
-  scene.add(receiptPrinter);
   const receiptPaper = new THREE.Mesh(
     new THREE.BoxGeometry(0.12, 0.07, 0.015),
     new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.7 })
@@ -2171,7 +2165,6 @@ function createSpectatorLoungeDecor() {
     receiptPrinter.position.y + 0.11,
     receiptPrinter.position.z - 0.02
   );
-  scene.add(receiptPaper);
   const deskBall = new THREE.Mesh(
     new THREE.SphereGeometry(0.12, 16, 12),
     new THREE.MeshPhysicalMaterial({
@@ -2187,7 +2180,6 @@ function createSpectatorLoungeDecor() {
     deskCenterZ + (deskInnerRadius + 0.3) * Math.sin(Math.PI * 1.1)
   );
   deskBall.castShadow = true;
-  scene.add(deskBall);
 
   // Square shoe cubbies sit against the back wall behind the counter.
   const cubbyColumns = 6;
@@ -2200,7 +2192,7 @@ function createSpectatorLoungeDecor() {
   // Keep the shelving end aligned with the desk's outer endpoint so the new
   // side partition can connect the two features cleanly.
   const cubbyStartX = deskCenterX - cubbyWidth;
-  const cubbyBottomY = topSurfaceY + 1.12;
+  const cubbyBottomY = topSurfaceY + 1.57;
   const cubbyZ = wallZ - 0.11;
   const cubbyBacking = new THREE.Mesh(
     new THREE.BoxGeometry(cubbyWidth + 0.16, cubbyHeight + 0.16, 0.08),
@@ -2250,22 +2242,45 @@ function createSpectatorLoungeDecor() {
     color: 0x171719,
     roughness: 0.78,
   });
+  const cubbyShelfMaterial = new THREE.MeshStandardMaterial({
+    color: 0x3a2118,
+    roughness: 0.48,
+    metalness: 0.03,
+  });
+  const cubbyDepth = 0.26;
   const shoeColors = [0xc2a06b, 0x7a9a9c, 0xb34d42, 0xd0c3a3];
   for (let row = 0; row < cubbyRows; row += 1) {
     for (let column = 0; column < cubbyColumns; column += 1) {
       const cellX = cubbyStartX + column * (cubbyCellWidth + cubbyGap);
       const cellY = cubbyBottomY + row * (cubbyCellHeight + cubbyGap);
       const cubbyOpening = new THREE.Mesh(
-        new THREE.BoxGeometry(cubbyCellWidth, cubbyCellHeight, 0.035),
+        new THREE.BoxGeometry(cubbyCellWidth - 0.08, cubbyCellHeight - 0.08, 0.08),
         cubbyInteriorMaterial
       );
       cubbyOpening.position.set(
         cellX + cubbyCellWidth / 2,
         cellY + cubbyCellHeight / 2,
-        cubbyZ - 0.02
+        cubbyZ + 0.015
       );
       cubbyOpening.receiveShadow = true;
       scene.add(cubbyOpening);
+      const cubbyParts = [
+        [0.05, cubbyCellHeight, cubbyDepth, cellX + 0.025, cellY + cubbyCellHeight / 2],
+        [0.05, cubbyCellHeight, cubbyDepth, cellX + cubbyCellWidth - 0.025, cellY + cubbyCellHeight / 2],
+        [cubbyCellWidth, 0.05, cubbyDepth, cellX + cubbyCellWidth / 2, cellY + cubbyCellHeight - 0.025],
+        [cubbyCellWidth, 0.05, cubbyDepth, cellX + cubbyCellWidth / 2, cellY + 0.025],
+      ];
+      for (const [partWidth, partHeight, partDepth, partX, partY] of cubbyParts) {
+        const cubbyPart = new THREE.Mesh(
+          new THREE.BoxGeometry(partWidth, partHeight, partDepth),
+          cubbyShelfMaterial
+        );
+        cubbyPart.name = "projecting bowling shoe cubby frame";
+        cubbyPart.position.set(partX, partY, cubbyZ - 0.11);
+        cubbyPart.castShadow = true;
+        cubbyPart.receiveShadow = true;
+        scene.add(cubbyPart);
+      }
 
       const shoeMaterial = new THREE.MeshStandardMaterial({
         color: shoeColors[(row * cubbyColumns + column) % shoeColors.length],
@@ -2444,7 +2459,7 @@ function createSpectatorLoungeDecor() {
       new THREE.BoxGeometry(0.045, 0.78, 0.98),
       photoFrameMaterial
     );
-    photoFrame.position.set(partitionWallX - 0.13, topSurfaceY + 1.6, photoZ);
+    photoFrame.position.set(partitionWallX - 0.13, topSurfaceY + 1.92, photoZ);
     photoFrame.castShadow = true;
     scene.add(photoFrame);
     const photoCanvas = document.createElement("canvas");
@@ -2479,7 +2494,7 @@ function createSpectatorLoungeDecor() {
     );
     photo.name = "framed vintage bowling photograph";
     photo.rotation.y = -Math.PI / 2;
-    photo.position.set(partitionWallX - 0.16, topSurfaceY + 1.6, photoZ);
+    photo.position.set(partitionWallX - 0.16, topSurfaceY + 1.92, photoZ);
     scene.add(photo);
   }
   for (const lightZ of [
