@@ -2670,7 +2670,7 @@ function createSpectatorLoungeDecor() {
       barTabletopMaterial
     );
     caseBacking.name = `${name} walnut backing inside recessed pro-shop display case`;
-    caseBacking.position.set(x, proShopCaseCenterY, proShopFrontZ + 0.16);
+    caseBacking.position.set(x, proShopCaseCenterY, proShopFrontZ + 0.66);
     caseBacking.castShadow = true;
     caseBacking.receiveShadow = true;
     scene.add(caseBacking);
