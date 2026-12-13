@@ -2608,81 +2608,50 @@ function createSpectatorLoungeDecor() {
   const proShopDoorWidth = 1.3;
   const proShopPanelGap = 0.16;
   const proShopDoorCenterX = proShopCenterX;
-  const proShopLeftWindowX =
-    proShopDoorCenterX - proShopDoorWidth / 2 - proShopPanelGap - proShopWindowWidth / 2;
+  const proShopLeftPanelEnd = proShopDoorCenterX - proShopDoorWidth / 2;
+  const proShopRightPanelStart = proShopDoorCenterX + proShopDoorWidth / 2;
+  const proShopLeftWindowX = (proShopStartX + proShopLeftPanelEnd) / 2;
   const proShopRightWindowX =
-    proShopDoorCenterX + proShopDoorWidth / 2 + proShopPanelGap + proShopWindowWidth / 2;
-  const proShopEndWindowWidth = 2.0;
-  const proShopEndWindowX = proShopStartX + proShopWidth - 1.1;
+    (proShopRightPanelStart + proShopStartX + proShopWidth) / 2;
   const proShopCaseWidth = 2.72;
   const proShopCaseHeight = 1.82;
   const proShopCaseBottomY = topSurfaceY + 0.82;
   const proShopCaseTopY = proShopCaseBottomY + proShopCaseHeight;
   const proShopCaseCenterY = (proShopCaseBottomY + proShopCaseTopY) / 2;
-  const addProShopFrontSection = (startX, endX) => {
+  const addProShopPanel = (name, startX, endX, caseCenterX) => {
     const width = endX - startX;
-    if (width <= 0.02) return;
-    const wallSection = new THREE.Mesh(
-      new THREE.BoxGeometry(width, proShopHeight, 0.12),
+    const panelShape = new THREE.Shape();
+    panelShape.moveTo(0, 0);
+    panelShape.lineTo(width, 0);
+    panelShape.lineTo(width, proShopHeight);
+    panelShape.lineTo(0, proShopHeight);
+    panelShape.closePath();
+    const caseHole = new THREE.Path();
+    const holeLeft = caseCenterX - startX - proShopCaseWidth / 2;
+    const holeRight = holeLeft + proShopCaseWidth;
+    caseHole.moveTo(holeLeft, proShopCaseBottomY - topSurfaceY);
+    caseHole.lineTo(holeLeft, proShopCaseTopY - topSurfaceY);
+    caseHole.lineTo(holeRight, proShopCaseTopY - topSurfaceY);
+    caseHole.lineTo(holeRight, proShopCaseBottomY - topSurfaceY);
+    caseHole.closePath();
+    panelShape.holes.push(caseHole);
+    const wallPanel = new THREE.Mesh(
+      new THREE.ExtrudeGeometry(panelShape, { depth: 0.12, bevelEnabled: false }),
       barTabletopMaterial
     );
-    wallSection.name = "dark walnut pro-shop front wall section";
-    wallSection.position.set(
-      (startX + endX) / 2,
-      topSurfaceY + proShopHeight / 2,
-      proShopFrontZ + 0.1
-    );
-    wallSection.castShadow = true;
-    wallSection.receiveShadow = true;
-    scene.add(wallSection);
+    wallPanel.name = `${name} continuous dark walnut pro-shop wall panel`;
+    wallPanel.position.set(startX, topSurfaceY, proShopFrontZ + 0.1);
+    wallPanel.castShadow = true;
+    wallPanel.receiveShadow = true;
+    scene.add(wallPanel);
   };
-  addProShopFrontSection(
-    proShopStartX,
-    proShopLeftWindowX - proShopWindowWidth / 2
+  addProShopPanel("left", proShopStartX, proShopLeftPanelEnd, proShopLeftWindowX);
+  addProShopPanel(
+    "right",
+    proShopRightPanelStart,
+    proShopStartX + proShopWidth,
+    proShopRightWindowX
   );
-  addProShopFrontSection(
-    proShopLeftWindowX + proShopWindowWidth / 2,
-    proShopDoorCenterX - proShopDoorWidth / 2
-  );
-  addProShopFrontSection(
-    proShopDoorCenterX + proShopDoorWidth / 2,
-    proShopRightWindowX - proShopWindowWidth / 2
-  );
-  addProShopFrontSection(
-    proShopRightWindowX + proShopWindowWidth / 2,
-    proShopEndWindowX - proShopEndWindowWidth / 2
-  );
-  addProShopFrontSection(
-    proShopEndWindowX + proShopEndWindowWidth / 2,
-    proShopStartX + proShopWidth
-  );
-  const addProShopCaseInfill = (x, width) => {
-    const caseMaterial = barTabletopMaterial;
-    const lowerPanel = new THREE.Mesh(
-      new THREE.BoxGeometry(width, proShopCaseBottomY - topSurfaceY, 0.12),
-      caseMaterial
-    );
-    lowerPanel.name = "solid walnut wall below recessed pro-shop case";
-    lowerPanel.position.set(x, (topSurfaceY + proShopCaseBottomY) / 2, proShopFrontZ + 0.1);
-    lowerPanel.castShadow = true;
-    lowerPanel.receiveShadow = true;
-    scene.add(lowerPanel);
-    const upperPanel = new THREE.Mesh(
-      new THREE.BoxGeometry(width, topSurfaceY + proShopHeight - proShopCaseTopY, 0.12),
-      caseMaterial
-    );
-    upperPanel.name = "solid walnut wall above recessed pro-shop case";
-    upperPanel.position.set(
-      x,
-      (proShopCaseTopY + topSurfaceY + proShopHeight) / 2,
-      proShopFrontZ + 0.1
-    );
-    upperPanel.castShadow = true;
-    upperPanel.receiveShadow = true;
-    scene.add(upperPanel);
-  };
-  addProShopCaseInfill(proShopLeftWindowX, proShopWindowWidth);
-  addProShopCaseInfill(proShopRightWindowX, proShopWindowWidth);
   for (const [name, x, width] of [
     ["left", proShopLeftWindowX, proShopWindowWidth],
     ["right", proShopRightWindowX, proShopWindowWidth],
@@ -2768,12 +2737,8 @@ function createSpectatorLoungeDecor() {
   const proShopFrameHeight = proShopHeight + 0.12;
   const proShopFrameXs = [
     proShopStartX,
-    proShopLeftWindowX - proShopWindowWidth / 2,
-    proShopLeftWindowX + proShopWindowWidth / 2,
-    proShopDoorCenterX - proShopDoorWidth / 2 - proShopPanelGap / 2,
-    proShopDoorCenterX + proShopDoorWidth / 2 + proShopPanelGap / 2,
-    proShopRightWindowX - proShopWindowWidth / 2,
-    proShopRightWindowX + proShopWindowWidth / 2,
+    proShopLeftPanelEnd,
+    proShopRightPanelStart,
     proShopStartX + proShopWidth,
   ];
   for (const frameX of proShopFrameXs) {
