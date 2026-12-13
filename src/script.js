@@ -1681,6 +1681,104 @@ function createSpectatorLoungeDecor() {
   wall.receiveShadow = true;
   scene.add(wall);
 
+  const entranceWidth = 2.35;
+  const entranceHeight = 2.3;
+  const entranceBottomY = topSurfaceY + 0.02;
+  const entranceCenterX = (minX + maxX) / 2;
+  const entranceFrontZ = wallZ - 0.085;
+  const entranceOpeningMaterial = new THREE.MeshStandardMaterial({
+    color: 0x111820,
+    roughness: 0.78,
+    metalness: 0.08,
+  });
+  const entranceOpening = new THREE.Mesh(
+    new THREE.BoxGeometry(entranceWidth, entranceHeight, 0.018),
+    entranceOpeningMaterial
+  );
+  entranceOpening.name = "dark recessed main entrance opening";
+  entranceOpening.position.set(
+    entranceCenterX,
+    entranceBottomY + entranceHeight / 2,
+    entranceFrontZ
+  );
+  entranceOpening.receiveShadow = true;
+  scene.add(entranceOpening);
+
+  const slidingDoorMaterial = new THREE.MeshPhysicalMaterial({
+    color: 0x6f9ba0,
+    roughness: 0.2,
+    metalness: 0.08,
+    transparent: true,
+    opacity: 0.76,
+    transmission: 0.08,
+    clearcoat: 0.72,
+    clearcoatRoughness: 0.12,
+  });
+  const doorFrameMaterial = new THREE.MeshStandardMaterial({
+    color: 0x37261d,
+    roughness: 0.3,
+    metalness: 0.42,
+  });
+  const doorPanelWidth = entranceWidth / 2 - 0.025;
+  const doorPanelDepth = 0.035;
+  for (const side of [-1, 1]) {
+    const doorPanel = new THREE.Mesh(
+      new THREE.BoxGeometry(doorPanelWidth, entranceHeight - 0.08, doorPanelDepth),
+      slidingDoorMaterial
+    );
+    doorPanel.name = side < 0 ? "left sliding entrance door" : "right sliding entrance door";
+    doorPanel.position.set(
+      entranceCenterX + side * (doorPanelWidth / 2 + 0.012),
+      entranceBottomY + (entranceHeight - 0.08) / 2 + 0.025,
+      entranceFrontZ - 0.035
+    );
+    doorPanel.castShadow = true;
+    doorPanel.receiveShadow = true;
+    scene.add(doorPanel);
+
+    const handle = new THREE.Mesh(
+      new THREE.BoxGeometry(0.035, 0.42, 0.035),
+      doorFrameMaterial
+    );
+    handle.position.set(
+      entranceCenterX + side * 0.12,
+      entranceBottomY + entranceHeight / 2,
+      entranceFrontZ - 0.075
+    );
+    handle.castShadow = true;
+    scene.add(handle);
+  }
+
+  const entranceFrameParts = [
+    [entranceWidth + 0.12, 0.09, 0.1, entranceCenterX, entranceBottomY + entranceHeight + 0.045],
+    [0.08, entranceHeight + 0.12, 0.1, entranceCenterX - entranceWidth / 2 - 0.02, entranceBottomY + entranceHeight / 2],
+    [0.08, entranceHeight + 0.12, 0.1, entranceCenterX + entranceWidth / 2 + 0.02, entranceBottomY + entranceHeight / 2],
+    [0.035, entranceHeight - 0.03, 0.07, entranceCenterX, entranceBottomY + entranceHeight / 2],
+  ];
+  for (const [width, height, depth, x, y] of entranceFrameParts) {
+    const framePart = new THREE.Mesh(
+      new THREE.BoxGeometry(width, height, depth),
+      doorFrameMaterial
+    );
+    framePart.position.set(x, y, entranceFrontZ - 0.08);
+    framePart.castShadow = true;
+    framePart.receiveShadow = true;
+    scene.add(framePart);
+  }
+
+  const entranceThreshold = new THREE.Mesh(
+    new THREE.BoxGeometry(entranceWidth + 0.16, 0.06, 0.2),
+    doorFrameMaterial
+  );
+  entranceThreshold.position.set(
+    entranceCenterX,
+    entranceBottomY + 0.03,
+    entranceFrontZ - 0.08
+  );
+  entranceThreshold.castShadow = true;
+  entranceThreshold.receiveShadow = true;
+  scene.add(entranceThreshold);
+
   const wainscot = new THREE.Mesh(
     new THREE.BoxGeometry(maxX - minX, 0.52, 0.16),
     barTabletopMaterial
