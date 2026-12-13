@@ -2665,6 +2665,15 @@ function createSpectatorLoungeDecor() {
     windowPanel.castShadow = true;
     windowPanel.receiveShadow = true;
     scene.add(windowPanel);
+    const caseBacking = new THREE.Mesh(
+      new THREE.BoxGeometry(proShopCaseWidth - 0.18, proShopCaseHeight - 0.18, 0.06),
+      barTabletopMaterial
+    );
+    caseBacking.name = `${name} walnut backing inside recessed pro-shop display case`;
+    caseBacking.position.set(x, proShopCaseCenterY, proShopFrontZ + 0.06);
+    caseBacking.castShadow = true;
+    caseBacking.receiveShadow = true;
+    scene.add(caseBacking);
     const caseFrameDepth = 0.14;
     const caseFramePieces = [
       [new THREE.BoxGeometry(proShopCaseWidth + 0.16, 0.1, caseFrameDepth), x, proShopCaseTopY + 0.04],
@@ -2855,7 +2864,7 @@ function createSpectatorLoungeDecor() {
         ballShelfMaterial
       );
       shelf.name = "pro-shop bowling ball display shelf";
-      shelf.position.set(shelfX, shelfY, proShopFrontZ - 0.13);
+      shelf.position.set(shelfX, shelfY, proShopFrontZ + 0.01);
       shelf.castShadow = true;
       shelf.receiveShadow = true;
       scene.add(shelf);
@@ -2873,7 +2882,7 @@ function createSpectatorLoungeDecor() {
         displayBall.position.set(
           shelfX - 0.62 + ballIndex * 0.62,
           shelfY + 0.2,
-          proShopFrontZ - 0.13
+          proShopFrontZ + 0.01
         );
         displayBall.castShadow = true;
         scene.add(displayBall);
@@ -2886,7 +2895,7 @@ function createSpectatorLoungeDecor() {
         accessoryBox.position.set(
           shelfX + 0.7,
           shelfY + 0.12,
-          proShopFrontZ - 0.13
+          proShopFrontZ + 0.01
         );
         accessoryBox.castShadow = true;
         scene.add(accessoryBox);
@@ -2903,7 +2912,7 @@ function createSpectatorLoungeDecor() {
           shoeDisplay.position.set(
             shelfX + 0.35 + shoeSide * 0.12,
             shelfY + 0.12,
-            proShopFrontZ - 0.13
+            proShopFrontZ + 0.01
           );
           shoeDisplay.rotation.y = shoeSide * 0.14;
           shoeDisplay.castShadow = true;
