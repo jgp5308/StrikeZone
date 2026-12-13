@@ -1698,7 +1698,7 @@ function createSpectatorLoungeDecor() {
   );
 
   const entranceWidth = 2.7;
-  const entranceHeight = 2.65;
+  const entranceHeight = 3.1;
   const entranceBottomY = topSurfaceY + 0.02;
   const entranceCenterX = loungeWallCenterX;
   const entranceFrontZ = wallZ - 0.085;
