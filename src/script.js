@@ -1903,10 +1903,10 @@ function createSpectatorLoungeDecor() {
 
   // Reception desk: a quarter-circle counter that starts along the wall to
   // the right of the entrance and curves out toward arriving guests.
-  const deskOuterRadius = 3.6;
-  const deskInnerRadius = 2.7;
+  const deskOuterRadius = 4.6;
+  const deskInnerRadius = 3.45;
   const deskAttachX = Math.min(
-    entranceCenterX + entranceWidth / 2 + 1.35,
+    entranceCenterX + entranceWidth / 2 + 2.0,
     maxX - deskOuterRadius - 0.15
   );
   // Place the circle center toward the room from the wall connection so the
@@ -2020,7 +2020,7 @@ function createSpectatorLoungeDecor() {
   deskAccent.position.set(deskCenterX, deskTopY + 0.006, deskCenterZ);
   deskAccent.scale.set(1, 1, 1);
   scene.add(deskAccent);
-  addPlayerCollisionBox(3.8, 3.8, deskCenterX - 1.0, deskCenterZ - 1.0);
+  addPlayerCollisionBox(5.4, 5.4, deskCenterX - 1.5, deskCenterZ - 1.5);
 
   // Old-school reception computer and a few familiar bowling desk details.
   const monitorBodyMaterial = new THREE.MeshStandardMaterial({
@@ -2098,7 +2098,7 @@ function createSpectatorLoungeDecor() {
   scene.add(deskBall);
 
   // Square shoe cubbies sit against the back wall behind the counter.
-  const cubbyColumns = 5;
+  const cubbyColumns = 6;
   const cubbyRows = 4;
   const cubbyCellWidth = 0.5;
   const cubbyCellHeight = 0.36;
