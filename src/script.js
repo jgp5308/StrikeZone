@@ -3048,9 +3048,10 @@ function createSpectatorLoungeDecor() {
   // Men's and women's restrooms occupy the open span immediately right of the
   // pro shop, sharing the same back-wall alignment and enclosed room depth.
   const restroomStartX = proShopStartX + proShopWidth;
-  // Use the actual floor mesh boundary so the restroom block terminates at
-  // the current floor edge rather than stopping at a lane-width estimate.
-  const restroomEndX = floor.position.x + floor.geometry.parameters.width / 2;
+  // Lane 20 is the third lane beyond the pro-shop boundary. Include the
+  // gutter spacing so the restroom wall aligns with that lane's right gutter.
+  const restroomEndX =
+    restroomStartX + 3 * LANE_WIDTH + 4 * GUTTER_WIDTH_WORLD;
   const restroomWidth = restroomEndX - restroomStartX;
   const restroomDepth = 3.6;
   const restroomFrontZ = wallZ - restroomDepth;
