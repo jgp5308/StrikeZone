@@ -2674,6 +2674,42 @@ function createSpectatorLoungeDecor() {
     caseBacking.castShadow = true;
     caseBacking.receiveShadow = true;
     scene.add(caseBacking);
+    const caseEnclosureDepth = 0.72;
+    const caseEnclosureCenterZ = proShopFrontZ + caseEnclosureDepth / 2;
+    const caseEnclosurePieces = [
+      [
+        new THREE.BoxGeometry(proShopCaseWidth, 0.1, caseEnclosureDepth),
+        x,
+        proShopCaseBottomY + 0.05,
+        "bottom",
+      ],
+      [
+        new THREE.BoxGeometry(proShopCaseWidth, 0.1, caseEnclosureDepth),
+        x,
+        proShopCaseTopY - 0.05,
+        "top",
+      ],
+      [
+        new THREE.BoxGeometry(0.1, proShopCaseHeight, caseEnclosureDepth),
+        x - proShopCaseWidth / 2 + 0.05,
+        proShopCaseCenterY,
+        "left side",
+      ],
+      [
+        new THREE.BoxGeometry(0.1, proShopCaseHeight, caseEnclosureDepth),
+        x + proShopCaseWidth / 2 - 0.05,
+        proShopCaseCenterY,
+        "right side",
+      ],
+    ];
+    for (const [geometry, panelX, panelY, panelName] of caseEnclosurePieces) {
+      const enclosurePanel = new THREE.Mesh(geometry, barTabletopMaterial);
+      enclosurePanel.name = `${name} connected walnut display case ${panelName}`;
+      enclosurePanel.position.set(panelX, panelY, caseEnclosureCenterZ);
+      enclosurePanel.castShadow = true;
+      enclosurePanel.receiveShadow = true;
+      scene.add(enclosurePanel);
+    }
     const caseFrameDepth = 0.14;
     const caseFramePieces = [
       [new THREE.BoxGeometry(proShopCaseWidth + 0.16, 0.1, caseFrameDepth), x, proShopCaseTopY + 0.04],
