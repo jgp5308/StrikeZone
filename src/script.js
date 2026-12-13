@@ -1780,7 +1780,7 @@ function createSpectatorLoungeDecor() {
   scene.add(entranceThreshold);
 
   const entranceMatWidth = entranceWidth + 0.5;
-  const entranceMatDepth = 1.15;
+  const entranceMatDepth = 1.5;
   // Keep the rear edge tucked under the threshold and extend the mat toward
   // the room so it reads as a substantial, functional entrance mat.
   const entranceMatZ = entranceFrontZ - 0.08 - entranceMatDepth / 2;
