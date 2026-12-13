@@ -3047,8 +3047,8 @@ function createSpectatorLoungeDecor() {
 
   // Men's and women's restrooms occupy the open span immediately left of the
   // pro shop, sharing the same back-wall alignment and enclosed room depth.
-  const restroomStartX = minX + 0.18;
-  const restroomEndX = proShopStartX - 0.18;
+  const restroomStartX = minX;
+  const restroomEndX = proShopStartX;
   const restroomWidth = restroomEndX - restroomStartX;
   const restroomDepth = 3.6;
   const restroomFrontZ = wallZ - restroomDepth;
