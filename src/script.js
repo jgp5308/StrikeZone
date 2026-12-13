@@ -1945,8 +1945,8 @@ function createSpectatorLoungeDecor() {
       bevelThickness: 0.025,
     }),
     new THREE.MeshStandardMaterial({
-      color: 0x5a301f,
-      roughness: 0.3,
+      color: 0xe8d7b4,
+      roughness: 0.38,
       metalness: 0.05,
     })
   );
@@ -1967,6 +1967,11 @@ function createSpectatorLoungeDecor() {
     roughness: 0.28,
     metalness: 0.38,
   });
+  const deskSlatMaterial = new THREE.MeshStandardMaterial({
+    color: 0x0f666d,
+    roughness: 0.38,
+    metalness: 0.05,
+  });
   const deskFrontRadius = deskOuterRadius - 0.08;
   const deskFrontHeight = deskTopY - topSurfaceY + 0.01;
   const deskFrontCenterY = topSurfaceY + deskFrontHeight / 2;
@@ -1976,7 +1981,7 @@ function createSpectatorLoungeDecor() {
     const angle = Math.PI + (segmentIndex + 0.5) * deskSegmentAngle;
     const segment = new THREE.Mesh(
       new THREE.BoxGeometry(0.14, deskFrontHeight, 0.22),
-      deskAccentMaterial
+      deskSlatMaterial
     );
     segment.position.set(
       deskCenterX + deskFrontRadius * Math.cos(angle),
@@ -2022,6 +2027,39 @@ function createSpectatorLoungeDecor() {
   deskAccent.scale.set(1, 1, 1);
   scene.add(deskAccent);
 
+  const deskLetterCanvas = document.createElement("canvas");
+  deskLetterCanvas.width = 512;
+  deskLetterCanvas.height = 96;
+  const deskLetterContext = deskLetterCanvas.getContext("2d");
+  deskLetterContext.clearRect(0, 0, deskLetterCanvas.width, deskLetterCanvas.height);
+  deskLetterContext.font = "bold 52px sans-serif";
+  deskLetterContext.textAlign = "center";
+  deskLetterContext.textBaseline = "middle";
+  deskLetterContext.shadowColor = "#42e1dc";
+  deskLetterContext.shadowBlur = 18;
+  deskLetterContext.fillStyle = "#42e1dc";
+  deskLetterContext.fillText("STRIKEZONE", deskLetterCanvas.width / 2, 48);
+  const deskLetterTexture = new THREE.CanvasTexture(deskLetterCanvas);
+  deskLetterTexture.colorSpace = THREE.SRGBColorSpace;
+  const deskLettering = new THREE.Mesh(
+    new THREE.PlaneGeometry(1.9, 0.35),
+    new THREE.MeshBasicMaterial({
+      map: deskLetterTexture,
+      transparent: true,
+      blending: THREE.AdditiveBlending,
+      side: THREE.DoubleSide,
+    })
+  );
+  const deskLetterAngle = Math.PI * 1.25;
+  deskLettering.name = "illuminated STRIKEZONE reception lettering";
+  deskLettering.rotation.y = Math.PI / 2 - deskLetterAngle;
+  deskLettering.position.set(
+    deskCenterX + (deskOuterRadius + 0.01) * Math.cos(deskLetterAngle),
+    topSurfaceY + 0.48,
+    deskCenterZ + (deskOuterRadius + 0.01) * Math.sin(deskLetterAngle)
+  );
+  scene.add(deskLettering);
+
   // Old-school reception computer and a few familiar bowling desk details.
   const monitorBodyMaterial = new THREE.MeshStandardMaterial({
     color: 0x4a4036,
@@ -2039,6 +2077,7 @@ function createSpectatorLoungeDecor() {
   const deskWorkZ = deskCenterZ + deskWorkRadius * Math.sin(deskWorkAngle);
   monitor.position.set(deskWorkX, deskSurfaceY + 0.25, deskWorkZ);
   monitor.castShadow = true;
+  scene.add(monitor);
   const monitorScreen = new THREE.Mesh(
     new THREE.BoxGeometry(0.44, 0.29, 0.018),
     new THREE.MeshStandardMaterial({
@@ -2053,18 +2092,21 @@ function createSpectatorLoungeDecor() {
     monitor.position.y + 0.025,
     monitor.position.z + 0.235
   );
+  scene.add(monitorScreen);
   const monitorStand = new THREE.Mesh(
     new THREE.BoxGeometry(0.12, 0.14, 0.14),
     monitorBodyMaterial
   );
   monitorStand.position.set(monitor.position.x, deskSurfaceY + 0.07, monitor.position.z);
   monitorStand.castShadow = true;
+  scene.add(monitorStand);
   const keyboard = new THREE.Mesh(
     new THREE.BoxGeometry(0.44, 0.035, 0.18),
     new THREE.MeshStandardMaterial({ color: 0x292827, roughness: 0.55 })
   );
   keyboard.position.set(deskWorkX, deskSurfaceY + 0.02, deskWorkZ - 0.25);
   keyboard.rotation.x = -0.08;
+  scene.add(keyboard);
   const deskPhone = new THREE.Mesh(
     new THREE.BoxGeometry(0.2, 0.1, 0.25),
     new THREE.MeshStandardMaterial({ color: 0x242323, roughness: 0.5 })
@@ -2075,6 +2117,7 @@ function createSpectatorLoungeDecor() {
     deskCenterZ + (deskInnerRadius + 0.28) * Math.sin(Math.PI * 1.42)
   );
   deskPhone.castShadow = true;
+  scene.add(deskPhone);
   const deskBall = new THREE.Mesh(
     new THREE.SphereGeometry(0.12, 16, 12),
     new THREE.MeshPhysicalMaterial({
@@ -2090,6 +2133,7 @@ function createSpectatorLoungeDecor() {
     deskCenterZ + (deskInnerRadius + 0.3) * Math.sin(Math.PI * 1.1)
   );
   deskBall.castShadow = true;
+  scene.add(deskBall);
 
   // Square shoe cubbies sit against the back wall behind the counter.
   const cubbyColumns = 6;
@@ -2414,13 +2458,13 @@ function createSpectatorLoungeDecor() {
   ]) {
     const windowPanel = new THREE.Mesh(
       new THREE.BoxGeometry(width, proShopHeight, 0.045),
-      name === "right" ? proShopGlassMaterial : proShopShellMaterial
+      proShopGlassMaterial
     );
     windowPanel.name = `${name} pro-shop display window`;
     windowPanel.position.set(x, proShopGlassY, proShopFrontZ);
     windowPanel.castShadow = true;
     windowPanel.receiveShadow = true;
-    windowPanel.visible = false;
+    scene.add(windowPanel);
   }
   const proShopDoorHeight = entranceHeight;
   const proShopDoor = new THREE.Mesh(
@@ -2600,6 +2644,7 @@ function createSpectatorLoungeDecor() {
       shelf.position.set(shelfX, shelfY, proShopFrontZ - 0.05);
       shelf.castShadow = true;
       shelf.receiveShadow = true;
+      scene.add(shelf);
       for (let ballIndex = 0; ballIndex < 3; ballIndex += 1) {
         const displayBall = new THREE.Mesh(
           new THREE.SphereGeometry(0.18, 20, 14),
@@ -2617,9 +2662,38 @@ function createSpectatorLoungeDecor() {
           proShopFrontZ - 0.05
         );
         displayBall.castShadow = true;
+        scene.add(displayBall);
+      }
+      if (shelfIndex === 0) {
+        const accessoryBox = new THREE.Mesh(
+          new THREE.BoxGeometry(0.36, 0.16, 0.28),
+          new THREE.MeshStandardMaterial({ color: 0xd0c3a3, roughness: 0.58 })
+        );
+        accessoryBox.position.set(
+          shelfX + 0.7,
+          shelfY + 0.12,
+          proShopFrontZ - 0.05
+        );
+        accessoryBox.castShadow = true;
+        scene.add(accessoryBox);
       }
     }
   }
+
+  const proShopInteriorLight = new THREE.PointLight(0xffc878, 1.15, 6.5, 2);
+  proShopInteriorLight.position.set(
+    proShopCenterX,
+    topSurfaceY + proShopHeight - 0.35,
+    (proShopBackZ + proShopFrontZ) / 2
+  );
+  scene.add(proShopInteriorLight);
+  const cubbyWarmLight = new THREE.PointLight(0xffb35f, 0.65, 3.2, 2);
+  cubbyWarmLight.position.set(
+    cubbyStartX + cubbyWidth / 2,
+    cubbyBottomY + cubbyHeight + 0.35,
+    cubbyZ - 0.28
+  );
+  scene.add(cubbyWarmLight);
 
   const neonCanvas = document.createElement("canvas");
   neonCanvas.width = 512;
