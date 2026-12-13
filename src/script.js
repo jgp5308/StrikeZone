@@ -1903,32 +1903,35 @@ function createSpectatorLoungeDecor() {
 
   // Reception desk: a quarter-circle counter that starts along the wall to
   // the right of the entrance and curves out toward arriving guests.
-  const deskOuterRadius = 2.25;
-  const deskInnerRadius = 1.65;
-  const deskCenterX = Math.min(
+  const deskOuterRadius = 3.05;
+  const deskInnerRadius = 2.25;
+  const deskAttachX = Math.min(
     entranceCenterX + entranceWidth / 2 + 0.75,
     maxX - deskOuterRadius - 0.25
   );
-  const deskCenterZ = wallZ - 0.2 - deskOuterRadius;
+  // Place the circle center toward the room from the wall connection so the
+  // quarter-circle sweeps outward instead of curling back into the wall.
+  const deskCenterX = deskAttachX + deskOuterRadius;
+  const deskCenterZ = wallZ - 0.2;
   const deskTopY = topSurfaceY + 1.02;
   const deskDepth = 0.13;
   const deskShape = new THREE.Shape();
-  deskShape.moveTo(deskCenterX + deskOuterRadius, deskCenterZ);
+  deskShape.moveTo(deskCenterX - deskOuterRadius, deskCenterZ);
   deskShape.absarc(
     deskCenterX,
     deskCenterZ,
     deskOuterRadius,
-    0,
-    Math.PI / 2,
+    Math.PI,
+    Math.PI * 1.5,
     false
   );
-  deskShape.lineTo(deskCenterX, deskCenterZ + deskInnerRadius);
+  deskShape.lineTo(deskCenterX, deskCenterZ - deskInnerRadius);
   deskShape.absarc(
     deskCenterX,
     deskCenterZ,
     deskInnerRadius,
-    Math.PI / 2,
-    0,
+    Math.PI * 1.5,
+    Math.PI,
     true
   );
   deskShape.closePath();
@@ -1967,7 +1970,7 @@ function createSpectatorLoungeDecor() {
   const deskSegmentCount = 16;
   const deskSegmentAngle = (Math.PI / 2) / deskSegmentCount;
   for (let segmentIndex = 0; segmentIndex < deskSegmentCount; segmentIndex += 1) {
-    const angle = (segmentIndex + 0.5) * deskSegmentAngle;
+    const angle = Math.PI + (segmentIndex + 0.5) * deskSegmentAngle;
     const segment = new THREE.Mesh(
       new THREE.BoxGeometry(0.14, 0.88, 0.22),
       deskAccentMaterial
@@ -1990,7 +1993,7 @@ function createSpectatorLoungeDecor() {
       48,
       1,
       true,
-      0,
+      Math.PI,
       Math.PI / 2
     ),
     deskFrontMaterial
@@ -2001,14 +2004,21 @@ function createSpectatorLoungeDecor() {
   deskCurvedFront.receiveShadow = true;
   scene.add(deskCurvedFront);
   const deskAccent = new THREE.Mesh(
-    new THREE.RingGeometry(deskInnerRadius, deskOuterRadius, 20, 1, 0, Math.PI / 2),
+    new THREE.RingGeometry(
+      deskInnerRadius,
+      deskOuterRadius,
+      20,
+      1,
+      Math.PI,
+      Math.PI / 2
+    ),
     deskAccentMaterial
   );
   deskAccent.rotation.x = Math.PI / 2;
   deskAccent.position.set(deskCenterX, deskTopY + 0.006, deskCenterZ);
   deskAccent.scale.set(1, 1, 1);
   scene.add(deskAccent);
-  addPlayerCollisionBox(3.35, 3.35, deskCenterX + 0.55, deskCenterZ + 0.55);
+  addPlayerCollisionBox(3.8, 3.8, deskCenterX - 1.0, deskCenterZ - 1.0);
 
   // Old-school reception computer and a few familiar bowling desk details.
   const monitorBodyMaterial = new THREE.MeshStandardMaterial({
@@ -2021,7 +2031,7 @@ function createSpectatorLoungeDecor() {
     monitorBodyMaterial
   );
   monitor.name = "old school CRT bowling desk computer";
-  monitor.position.set(deskCenterX + 0.58, deskTopY + 0.3, deskCenterZ + 0.38);
+  monitor.position.set(deskCenterX - 0.65, deskTopY + 0.3, deskCenterZ - 0.68);
   monitor.castShadow = true;
   scene.add(monitor);
   const monitorScreen = new THREE.Mesh(
@@ -2050,14 +2060,14 @@ function createSpectatorLoungeDecor() {
     new THREE.BoxGeometry(0.44, 0.035, 0.18),
     new THREE.MeshStandardMaterial({ color: 0x292827, roughness: 0.55 })
   );
-  keyboard.position.set(deskCenterX + 0.58, deskTopY + 0.045, deskCenterZ + 0.05);
+  keyboard.position.set(deskCenterX - 0.65, deskTopY + 0.045, deskCenterZ - 1.02);
   keyboard.rotation.x = -0.08;
   scene.add(keyboard);
   const deskPhone = new THREE.Mesh(
     new THREE.BoxGeometry(0.2, 0.1, 0.25),
     new THREE.MeshStandardMaterial({ color: 0x242323, roughness: 0.5 })
   );
-  deskPhone.position.set(deskCenterX + 0.08, deskTopY + 0.08, deskCenterZ + 0.62);
+  deskPhone.position.set(deskCenterX - 1.22, deskTopY + 0.08, deskCenterZ - 0.55);
   deskPhone.castShadow = true;
   scene.add(deskPhone);
   const deskBall = new THREE.Mesh(
@@ -2069,7 +2079,7 @@ function createSpectatorLoungeDecor() {
       clearcoatRoughness: 0.14,
     })
   );
-  deskBall.position.set(deskCenterX + 0.03, deskTopY + 0.13, deskCenterZ + 0.28);
+  deskBall.position.set(deskCenterX - 1.12, deskTopY + 0.13, deskCenterZ - 0.92);
   deskBall.castShadow = true;
   scene.add(deskBall);
 
@@ -2081,7 +2091,7 @@ function createSpectatorLoungeDecor() {
   const cubbyGap = 0.07;
   const cubbyWidth = cubbyColumns * cubbyCellWidth + (cubbyColumns - 1) * cubbyGap;
   const cubbyHeight = cubbyRows * cubbyCellHeight + (cubbyRows - 1) * cubbyGap;
-  const cubbyStartX = deskCenterX + 0.08;
+  const cubbyStartX = deskAttachX + 0.08;
   const cubbyBottomY = topSurfaceY + 1.12;
   const cubbyZ = wallZ - 0.11;
   const cubbyBacking = new THREE.Mesh(
