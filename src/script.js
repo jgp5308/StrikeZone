@@ -1970,12 +1970,10 @@ function createSpectatorLoungeDecor() {
   const deskFrontRadius = deskOuterRadius - 0.08;
   const deskFrontHeight = deskTopY - topSurfaceY + 0.01;
   const deskFrontCenterY = topSurfaceY + deskFrontHeight / 2;
-  const deskFrontGapAngle = 0.22;
   const deskSegmentCount = 16;
-  const deskSegmentAngle = (Math.PI / 2 - deskFrontGapAngle) / deskSegmentCount;
+  const deskSegmentAngle = (Math.PI / 2) / deskSegmentCount;
   for (let segmentIndex = 0; segmentIndex < deskSegmentCount; segmentIndex += 1) {
-    const angle =
-      Math.PI + deskFrontGapAngle + (segmentIndex + 0.5) * deskSegmentAngle;
+    const angle = Math.PI + (segmentIndex + 0.5) * deskSegmentAngle;
     const segment = new THREE.Mesh(
       new THREE.BoxGeometry(0.14, deskFrontHeight, 0.22),
       deskAccentMaterial
@@ -1998,8 +1996,8 @@ function createSpectatorLoungeDecor() {
       48,
       1,
       true,
-      Math.PI + deskFrontGapAngle,
-      Math.PI / 2 - deskFrontGapAngle
+      Math.PI,
+      Math.PI / 2
     ),
     deskFrontMaterial
   );
@@ -2023,28 +2021,6 @@ function createSpectatorLoungeDecor() {
   deskAccent.position.set(deskCenterX, deskTopY + 0.006, deskCenterZ);
   deskAccent.scale.set(1, 1, 1);
   scene.add(deskAccent);
-  const deskLiftSeamMaterial = new THREE.MeshStandardMaterial({
-    color: 0x17110f,
-    roughness: 0.52,
-    metalness: 0.08,
-  });
-  for (const seamAngle of [
-    Math.PI + deskFrontGapAngle * 0.06,
-    Math.PI + deskFrontGapAngle * 0.94,
-  ]) {
-    const deskLiftSeam = new THREE.Mesh(
-      new THREE.BoxGeometry(0.025, 0.008, deskOuterRadius - deskInnerRadius + 0.12),
-      deskLiftSeamMaterial
-    );
-    deskLiftSeam.rotation.y = Math.PI / 2 - seamAngle;
-    deskLiftSeam.position.set(
-      deskCenterX + (deskOuterRadius + deskInnerRadius) * 0.5 * Math.cos(seamAngle),
-      deskSurfaceY + 0.018,
-      deskCenterZ + (deskOuterRadius + deskInnerRadius) * 0.5 * Math.sin(seamAngle)
-    );
-    deskLiftSeam.receiveShadow = true;
-    scene.add(deskLiftSeam);
-  }
 
   // Old-school reception computer and a few familiar bowling desk details.
   const monitorBodyMaterial = new THREE.MeshStandardMaterial({
