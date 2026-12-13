@@ -2303,10 +2303,10 @@ function createSpectatorLoungeDecor() {
 
   // Pro-shop room extending out from the partition wall toward the lanes.
   const proShopWidth = 6.4;
-  const proShopDepth = 4.2;
   const proShopStartX = partitionWallX + 0.14;
   const proShopBackZ = partitionFrontZ - 0.05;
-  const proShopFrontZ = proShopBackZ - proShopDepth;
+  const proShopFrontZ = deskCenterZ - deskOuterRadius;
+  const proShopDepth = proShopBackZ - proShopFrontZ;
   const proShopCenterX = proShopStartX + proShopWidth / 2;
   const proShopHeight = 2.8;
   const proShopGlassMaterial = new THREE.MeshPhysicalMaterial({
@@ -2385,7 +2385,21 @@ function createSpectatorLoungeDecor() {
   proShopCeiling.receiveShadow = true;
   scene.add(proShopCeiling);
 
-  const proShopWindowWidth = 2.05;
+  const proShopFrontWall = new THREE.Mesh(
+    new THREE.BoxGeometry(proShopWidth, proShopHeight, 0.12),
+    proShopShellMaterial
+  );
+  proShopFrontWall.name = "solid pro-shop front wall";
+  proShopFrontWall.position.set(
+    proShopCenterX,
+    topSurfaceY + proShopHeight / 2,
+    proShopFrontZ + 0.1
+  );
+  proShopFrontWall.castShadow = true;
+  proShopFrontWall.receiveShadow = true;
+  scene.add(proShopFrontWall);
+
+  const proShopWindowWidth = 2.4;
   const proShopDoorWidth = 1.3;
   const proShopPanelGap = 0.16;
   const proShopDoorCenterX = proShopCenterX;
@@ -2400,7 +2414,7 @@ function createSpectatorLoungeDecor() {
   ]) {
     const windowPanel = new THREE.Mesh(
       new THREE.BoxGeometry(width, proShopHeight, 0.045),
-      proShopGlassMaterial
+      name === "right" ? proShopGlassMaterial : proShopShellMaterial
     );
     windowPanel.name = `${name} pro-shop display window`;
     windowPanel.position.set(x, proShopGlassY, proShopFrontZ);
@@ -2468,7 +2482,7 @@ function createSpectatorLoungeDecor() {
     metalness: 0.04,
   });
   const ballColors = [0xd3453c, 0x263c8c, 0xe2b24d, 0x27969b, 0x242424];
-  for (const shelfX of [proShopLeftWindowX, proShopRightWindowX]) {
+  for (const shelfX of [proShopRightWindowX]) {
     for (let shelfIndex = 0; shelfIndex < 3; shelfIndex += 1) {
       const shelfY = topSurfaceY + 0.62 + shelfIndex * 0.68;
       const shelf = new THREE.Mesh(
@@ -2476,7 +2490,7 @@ function createSpectatorLoungeDecor() {
         ballShelfMaterial
       );
       shelf.name = "pro-shop bowling ball display shelf";
-      shelf.position.set(shelfX, shelfY, proShopFrontZ + 0.5);
+      shelf.position.set(shelfX, shelfY, proShopFrontZ - 0.05);
       shelf.castShadow = true;
       shelf.receiveShadow = true;
       scene.add(shelf);
@@ -2494,7 +2508,7 @@ function createSpectatorLoungeDecor() {
         displayBall.position.set(
           shelfX - 0.62 + ballIndex * 0.62,
           shelfY + 0.2,
-          proShopFrontZ + 0.5
+          proShopFrontZ - 0.05
         );
         displayBall.castShadow = true;
         scene.add(displayBall);
