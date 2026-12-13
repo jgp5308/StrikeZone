@@ -1378,6 +1378,7 @@ function createConnectedSeatingFloor() {
 }
 
 function createSpectatorLoungeDecor() {
+  const collisionEnabled = true;
   const topFloor = playerWalkableRaisedFloors.reduce((highest, floorLayout) =>
     floorLayout.endZ > highest.endZ ? floorLayout : highest
   );
