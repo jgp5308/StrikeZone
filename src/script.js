@@ -1387,19 +1387,6 @@ function createSpectatorLoungeDecor() {
   const maxX = Math.max(...seatingAreaLayouts.map((layout) => layout.maxX));
   const topSurfaceY = topFloor.cameraHeight - PLAYER_HEIGHT_WORLD;
   const wallZ = topFloor.endZ + 0.08;
-  const createReceptionWoodMaterial = (repeatX, repeatY, roughness = 0.5) => {
-    const woodTexture = spectatorWalnutTexture.clone();
-    woodTexture.wrapS = THREE.RepeatWrapping;
-    woodTexture.wrapT = THREE.RepeatWrapping;
-    woodTexture.repeat.set(repeatX, repeatY);
-    woodTexture.needsUpdate = true;
-    return new THREE.MeshStandardMaterial({
-      color: 0xffffff,
-      map: woodTexture,
-      roughness,
-      metalness: 0.01,
-    });
-  };
   const carpetMaterial = new THREE.MeshPhysicalMaterial({
     color: 0xffffff,
     roughness: 0.34,
@@ -1957,7 +1944,11 @@ function createSpectatorLoungeDecor() {
       bevelSize: 0.035,
       bevelThickness: 0.025,
     }),
-    createReceptionWoodMaterial(2.8, 1.2, 0.34)
+    new THREE.MeshStandardMaterial({
+      color: 0x5a301f,
+      roughness: 0.3,
+      metalness: 0.05,
+    })
   );
   deskTop.name = "quarter circle reception desk countertop";
   deskTop.rotation.x = Math.PI / 2;
@@ -1966,7 +1957,11 @@ function createSpectatorLoungeDecor() {
   deskTop.receiveShadow = true;
   scene.add(deskTop);
 
-  const deskFrontMaterial = createReceptionWoodMaterial(2.8, 1.4, 0.48);
+  const deskFrontMaterial = new THREE.MeshStandardMaterial({
+    color: 0x321b16,
+    roughness: 0.48,
+    metalness: 0.04,
+  });
   const deskAccentMaterial = new THREE.MeshStandardMaterial({
     color: 0xc18a55,
     roughness: 0.28,
@@ -2217,7 +2212,11 @@ function createSpectatorLoungeDecor() {
   const partitionDoorWidth = 1.05;
   const partitionDoorHeight = 2.25;
   const partitionDoorZ = partitionFrontZ + partitionDepth * 0.56;
-  const partitionWallMaterial = createReceptionWoodMaterial(1.8, 1.6, 0.54);
+  const partitionWallMaterial = new THREE.MeshStandardMaterial({
+    color: 0x3a2118,
+    roughness: 0.56,
+    metalness: 0.03,
+  });
   const partitionFrameMaterial = new THREE.MeshStandardMaterial({
     color: 0xc18a55,
     roughness: 0.3,
@@ -2339,7 +2338,11 @@ function createSpectatorLoungeDecor() {
   proShopFloor.receiveShadow = true;
   scene.add(proShopFloor);
 
-  const proShopShellMaterial = createReceptionWoodMaterial(3.8, 2.2, 0.58);
+  const proShopShellMaterial = new THREE.MeshStandardMaterial({
+    color: 0x26343a,
+    roughness: 0.72,
+    metalness: 0.04,
+  });
   const proShopBackWall = new THREE.Mesh(
     new THREE.BoxGeometry(proShopWidth, proShopHeight, 0.12),
     proShopShellMaterial
@@ -2384,7 +2387,7 @@ function createSpectatorLoungeDecor() {
 
   const proShopFrontWall = new THREE.Mesh(
     new THREE.BoxGeometry(proShopWidth, proShopHeight, 0.12),
-    createReceptionWoodMaterial(4.2, 1.8, 0.48)
+    barTabletopMaterial
   );
   proShopFrontWall.name = "solid pro-shop front wall";
   proShopFrontWall.position.set(
