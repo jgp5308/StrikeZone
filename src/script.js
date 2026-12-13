@@ -3045,10 +3045,12 @@ function createSpectatorLoungeDecor() {
   );
   scene.add(neonLight);
 
-  // Men's and women's restrooms occupy the open span immediately left of the
+  // Men's and women's restrooms occupy the open span immediately right of the
   // pro shop, sharing the same back-wall alignment and enclosed room depth.
   const restroomStartX = proShopStartX + proShopWidth;
-  const restroomEndX = restroomStartX + (proShopStartX - minX);
+  // The tiled floor continues across the three-lane-wide span beyond the
+  // pro-shop wall, so use that floor boundary rather than the seating bounds.
+  const restroomEndX = restroomStartX + LANE_WIDTH * 3;
   const restroomWidth = restroomEndX - restroomStartX;
   const restroomDepth = 3.6;
   const restroomFrontZ = wallZ - restroomDepth;
