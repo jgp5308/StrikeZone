@@ -1903,11 +1903,11 @@ function createSpectatorLoungeDecor() {
 
   // Reception desk: a quarter-circle counter that starts along the wall to
   // the right of the entrance and curves out toward arriving guests.
-  const deskOuterRadius = 3.05;
-  const deskInnerRadius = 2.25;
+  const deskOuterRadius = 3.6;
+  const deskInnerRadius = 2.7;
   const deskAttachX = Math.min(
-    entranceCenterX + entranceWidth / 2 + 0.75,
-    maxX - deskOuterRadius - 0.25
+    entranceCenterX + entranceWidth / 2 + 1.35,
+    maxX - deskOuterRadius - 0.15
   );
   // Place the circle center toward the room from the wall connection so the
   // quarter-circle sweeps outward instead of curling back into the wall.
@@ -1967,17 +1967,19 @@ function createSpectatorLoungeDecor() {
     metalness: 0.38,
   });
   const deskFrontRadius = deskOuterRadius - 0.08;
+  const deskFrontHeight = deskTopY - topSurfaceY + 0.01;
+  const deskFrontCenterY = topSurfaceY + deskFrontHeight / 2;
   const deskSegmentCount = 16;
   const deskSegmentAngle = (Math.PI / 2) / deskSegmentCount;
   for (let segmentIndex = 0; segmentIndex < deskSegmentCount; segmentIndex += 1) {
     const angle = Math.PI + (segmentIndex + 0.5) * deskSegmentAngle;
     const segment = new THREE.Mesh(
-      new THREE.BoxGeometry(0.14, 0.88, 0.22),
+      new THREE.BoxGeometry(0.14, deskFrontHeight, 0.22),
       deskAccentMaterial
     );
     segment.position.set(
       deskCenterX + deskFrontRadius * Math.cos(angle),
-      topSurfaceY + 0.46,
+      deskFrontCenterY,
       deskCenterZ + deskFrontRadius * Math.sin(angle)
     );
     segment.rotation.y = -angle;
@@ -1989,7 +1991,7 @@ function createSpectatorLoungeDecor() {
     new THREE.CylinderGeometry(
       deskFrontRadius,
       deskFrontRadius,
-      0.88,
+      deskFrontHeight,
       48,
       1,
       true,
@@ -1999,7 +2001,7 @@ function createSpectatorLoungeDecor() {
     deskFrontMaterial
   );
   deskCurvedFront.name = "continuous curved quarter circle desk front";
-  deskCurvedFront.position.set(deskCenterX, topSurfaceY + 0.46, deskCenterZ);
+  deskCurvedFront.position.set(deskCenterX, deskFrontCenterY, deskCenterZ);
   deskCurvedFront.castShadow = true;
   deskCurvedFront.receiveShadow = true;
   scene.add(deskCurvedFront);
@@ -2031,7 +2033,11 @@ function createSpectatorLoungeDecor() {
     monitorBodyMaterial
   );
   monitor.name = "old school CRT bowling desk computer";
-  monitor.position.set(deskCenterX - 0.65, deskTopY + 0.3, deskCenterZ - 0.68);
+  const deskWorkAngle = Math.PI * 1.25;
+  const deskWorkRadius = deskInnerRadius + 0.3;
+  const deskWorkX = deskCenterX + deskWorkRadius * Math.cos(deskWorkAngle);
+  const deskWorkZ = deskCenterZ + deskWorkRadius * Math.sin(deskWorkAngle);
+  monitor.position.set(deskWorkX, deskTopY + 0.3, deskWorkZ);
   monitor.castShadow = true;
   scene.add(monitor);
   const monitorScreen = new THREE.Mesh(
@@ -2060,14 +2066,18 @@ function createSpectatorLoungeDecor() {
     new THREE.BoxGeometry(0.44, 0.035, 0.18),
     new THREE.MeshStandardMaterial({ color: 0x292827, roughness: 0.55 })
   );
-  keyboard.position.set(deskCenterX - 0.65, deskTopY + 0.045, deskCenterZ - 1.02);
+  keyboard.position.set(deskWorkX, deskTopY + 0.045, deskWorkZ - 0.25);
   keyboard.rotation.x = -0.08;
   scene.add(keyboard);
   const deskPhone = new THREE.Mesh(
     new THREE.BoxGeometry(0.2, 0.1, 0.25),
     new THREE.MeshStandardMaterial({ color: 0x242323, roughness: 0.5 })
   );
-  deskPhone.position.set(deskCenterX - 1.22, deskTopY + 0.08, deskCenterZ - 0.55);
+  deskPhone.position.set(
+    deskCenterX + (deskInnerRadius + 0.28) * Math.cos(Math.PI * 1.42),
+    deskTopY + 0.08,
+    deskCenterZ + (deskInnerRadius + 0.28) * Math.sin(Math.PI * 1.42)
+  );
   deskPhone.castShadow = true;
   scene.add(deskPhone);
   const deskBall = new THREE.Mesh(
@@ -2079,7 +2089,11 @@ function createSpectatorLoungeDecor() {
       clearcoatRoughness: 0.14,
     })
   );
-  deskBall.position.set(deskCenterX - 1.12, deskTopY + 0.13, deskCenterZ - 0.92);
+  deskBall.position.set(
+    deskCenterX + (deskInnerRadius + 0.3) * Math.cos(Math.PI * 1.1),
+    deskTopY + 0.13,
+    deskCenterZ + (deskInnerRadius + 0.3) * Math.sin(Math.PI * 1.1)
+  );
   deskBall.castShadow = true;
   scene.add(deskBall);
 
