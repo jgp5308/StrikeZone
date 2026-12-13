@@ -2727,16 +2727,16 @@ function createSpectatorLoungeDecor() {
   }
   const proShopDoorHeight = entranceHeight;
   const proShopDoor = new THREE.Mesh(
-    new THREE.BoxGeometry(proShopDoorWidth, proShopDoorHeight, 0.05),
+    new THREE.BoxGeometry(proShopDoorWidth, proShopDoorHeight, 0.22),
     new THREE.MeshPhysicalMaterial({
       color: 0x6c9da1,
-      roughness: 0.12,
+      roughness: 0.48,
       metalness: 0.08,
       transparent: true,
-      opacity: 0.62,
-      transmission: 0.28,
-      clearcoat: 0.9,
-      clearcoatRoughness: 0.08,
+      opacity: 0.88,
+      transmission: 0.04,
+      clearcoat: 0.35,
+      clearcoatRoughness: 0.3,
       side: THREE.DoubleSide,
     })
   );
@@ -2744,7 +2744,7 @@ function createSpectatorLoungeDecor() {
   proShopDoor.position.set(
     proShopDoorCenterX,
     topSurfaceY + proShopDoorHeight / 2,
-    proShopFrontZ - 0.01
+    proShopFrontZ + 0.1
   );
   proShopDoor.castShadow = true;
   scene.add(proShopDoor);
@@ -2791,7 +2791,7 @@ function createSpectatorLoungeDecor() {
       new THREE.BoxGeometry(0.075, proShopFrameHeight, 0.12),
       proShopFrameMaterial
     );
-    frame.position.set(frameX, topSurfaceY + proShopFrameHeight / 2, proShopFrontZ - 0.06);
+    frame.position.set(frameX, topSurfaceY + proShopFrameHeight / 2, proShopFrontZ + 0.1);
     frame.castShadow = true;
     scene.add(frame);
   }
@@ -2802,7 +2802,7 @@ function createSpectatorLoungeDecor() {
   proShopTopFrame.position.set(
     proShopCenterX,
     topSurfaceY + proShopHeight + 0.05,
-    proShopFrontZ - 0.06
+    proShopFrontZ + 0.1
   );
   proShopTopFrame.castShadow = true;
   scene.add(proShopTopFrame);
@@ -2813,7 +2813,7 @@ function createSpectatorLoungeDecor() {
   proShopFrontSill.position.set(
     proShopCenterX,
     topSurfaceY + 0.05,
-    proShopFrontZ - 0.06
+    proShopFrontZ + 0.1
   );
   proShopFrontSill.castShadow = true;
   scene.add(proShopFrontSill);
