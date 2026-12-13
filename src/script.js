@@ -1915,6 +1915,7 @@ function createSpectatorLoungeDecor() {
   const deskCenterZ = wallZ - 0.2;
   const deskTopY = topSurfaceY + 1.02;
   const deskDepth = 0.13;
+  const deskSurfaceY = deskTopY + deskDepth;
   const deskShape = new THREE.Shape();
   deskShape.moveTo(deskCenterX - deskOuterRadius, deskCenterZ);
   deskShape.absarc(
@@ -2037,7 +2038,7 @@ function createSpectatorLoungeDecor() {
   const deskWorkRadius = deskInnerRadius + 0.3;
   const deskWorkX = deskCenterX + deskWorkRadius * Math.cos(deskWorkAngle);
   const deskWorkZ = deskCenterZ + deskWorkRadius * Math.sin(deskWorkAngle);
-  monitor.position.set(deskWorkX, deskTopY + 0.3, deskWorkZ);
+  monitor.position.set(deskWorkX, deskSurfaceY + 0.25, deskWorkZ);
   monitor.castShadow = true;
   scene.add(monitor);
   const monitorScreen = new THREE.Mesh(
@@ -2059,14 +2060,14 @@ function createSpectatorLoungeDecor() {
     new THREE.BoxGeometry(0.12, 0.14, 0.14),
     monitorBodyMaterial
   );
-  monitorStand.position.set(monitor.position.x, deskTopY + 0.09, monitor.position.z);
+  monitorStand.position.set(monitor.position.x, deskSurfaceY + 0.07, monitor.position.z);
   monitorStand.castShadow = true;
   scene.add(monitorStand);
   const keyboard = new THREE.Mesh(
     new THREE.BoxGeometry(0.44, 0.035, 0.18),
     new THREE.MeshStandardMaterial({ color: 0x292827, roughness: 0.55 })
   );
-  keyboard.position.set(deskWorkX, deskTopY + 0.045, deskWorkZ - 0.25);
+  keyboard.position.set(deskWorkX, deskSurfaceY + 0.02, deskWorkZ - 0.25);
   keyboard.rotation.x = -0.08;
   scene.add(keyboard);
   const deskPhone = new THREE.Mesh(
@@ -2075,7 +2076,7 @@ function createSpectatorLoungeDecor() {
   );
   deskPhone.position.set(
     deskCenterX + (deskInnerRadius + 0.28) * Math.cos(Math.PI * 1.42),
-    deskTopY + 0.08,
+    deskSurfaceY + 0.06,
     deskCenterZ + (deskInnerRadius + 0.28) * Math.sin(Math.PI * 1.42)
   );
   deskPhone.castShadow = true;
@@ -2091,7 +2092,7 @@ function createSpectatorLoungeDecor() {
   );
   deskBall.position.set(
     deskCenterX + (deskInnerRadius + 0.3) * Math.cos(Math.PI * 1.1),
-    deskTopY + 0.13,
+    deskSurfaceY + 0.12,
     deskCenterZ + (deskInnerRadius + 0.3) * Math.sin(Math.PI * 1.1)
   );
   deskBall.castShadow = true;
@@ -2105,7 +2106,7 @@ function createSpectatorLoungeDecor() {
   const cubbyGap = 0.07;
   const cubbyWidth = cubbyColumns * cubbyCellWidth + (cubbyColumns - 1) * cubbyGap;
   const cubbyHeight = cubbyRows * cubbyCellHeight + (cubbyRows - 1) * cubbyGap;
-  const cubbyStartX = deskAttachX + 1.28;
+  const cubbyStartX = deskAttachX + 1.88;
   const cubbyBottomY = topSurfaceY + 1.12;
   const cubbyZ = wallZ - 0.11;
   const cubbyBacking = new THREE.Mesh(
