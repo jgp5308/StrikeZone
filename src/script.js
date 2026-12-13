@@ -1970,10 +1970,12 @@ function createSpectatorLoungeDecor() {
   const deskFrontRadius = deskOuterRadius - 0.08;
   const deskFrontHeight = deskTopY - topSurfaceY + 0.01;
   const deskFrontCenterY = topSurfaceY + deskFrontHeight / 2;
+  const deskFrontGapAngle = 0.22;
   const deskSegmentCount = 16;
-  const deskSegmentAngle = (Math.PI / 2) / deskSegmentCount;
+  const deskSegmentAngle = (Math.PI / 2 - deskFrontGapAngle) / deskSegmentCount;
   for (let segmentIndex = 0; segmentIndex < deskSegmentCount; segmentIndex += 1) {
-    const angle = Math.PI + (segmentIndex + 0.5) * deskSegmentAngle;
+    const angle =
+      Math.PI + deskFrontGapAngle + (segmentIndex + 0.5) * deskSegmentAngle;
     const segment = new THREE.Mesh(
       new THREE.BoxGeometry(0.14, deskFrontHeight, 0.22),
       deskAccentMaterial
@@ -1996,8 +1998,8 @@ function createSpectatorLoungeDecor() {
       48,
       1,
       true,
-      Math.PI,
-      Math.PI / 2
+      Math.PI + deskFrontGapAngle,
+      Math.PI / 2 - deskFrontGapAngle
     ),
     deskFrontMaterial
   );
@@ -2021,7 +2023,28 @@ function createSpectatorLoungeDecor() {
   deskAccent.position.set(deskCenterX, deskTopY + 0.006, deskCenterZ);
   deskAccent.scale.set(1, 1, 1);
   scene.add(deskAccent);
-  addPlayerCollisionBox(5.4, 5.4, deskCenterX - 1.5, deskCenterZ - 1.5);
+  const hingeMaterial = new THREE.MeshStandardMaterial({
+    color: 0x171717,
+    roughness: 0.3,
+    metalness: 0.72,
+  });
+  for (const hingeAngle of [
+    Math.PI + deskFrontGapAngle * 0.25,
+    Math.PI + deskFrontGapAngle * 0.75,
+  ]) {
+    const hinge = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.065, 0.065, 0.2, 12),
+      hingeMaterial
+    );
+    hinge.rotation.z = Math.PI / 2;
+    hinge.position.set(
+      deskCenterX + (deskOuterRadius - 0.12) * Math.cos(hingeAngle),
+      deskSurfaceY + 0.025,
+      deskCenterZ + (deskOuterRadius - 0.12) * Math.sin(hingeAngle)
+    );
+    hinge.castShadow = true;
+    scene.add(hinge);
+  }
 
   // Old-school reception computer and a few familiar bowling desk details.
   const monitorBodyMaterial = new THREE.MeshStandardMaterial({
@@ -2204,7 +2227,7 @@ function createSpectatorLoungeDecor() {
   }
 
   // A built-in side wall closes the reception area from the end of the
-  // cubbies to the front of the quarter-circle desk, with a framed doorway.
+  // cubbies to the front of the quarter-circle desk.
   const partitionWallX = cubbyStartX + cubbyWidth;
   const partitionBackZ = wallZ - 0.075;
   const partitionFrontZ = deskCenterZ - deskOuterRadius + 0.04;
@@ -2254,14 +2277,7 @@ function createSpectatorLoungeDecor() {
       body
     );
   };
-  addPartitionSection(
-    partitionFrontZ,
-    partitionDoorZ - partitionDoorWidth / 2
-  );
-  addPartitionSection(
-    partitionDoorZ + partitionDoorWidth / 2,
-    partitionBackZ
-  );
+  addPartitionSection(partitionFrontZ, partitionBackZ);
 
   const partitionDoor = new THREE.Mesh(
     new THREE.BoxGeometry(0.045, partitionDoorHeight, partitionDoorWidth - 0.08),
@@ -2283,7 +2299,6 @@ function createSpectatorLoungeDecor() {
   );
   partitionDoor.castShadow = true;
   partitionDoor.receiveShadow = true;
-  scene.add(partitionDoor);
   for (const doorPostZ of [
     partitionDoorZ - partitionDoorWidth / 2,
     partitionDoorZ + partitionDoorWidth / 2,
@@ -2298,7 +2313,6 @@ function createSpectatorLoungeDecor() {
       doorPostZ
     );
     doorPost.castShadow = true;
-    scene.add(doorPost);
   }
   const partitionDoorHeader = new THREE.Mesh(
     new THREE.BoxGeometry(0.12, 0.1, partitionDoorWidth + 0.12),
@@ -2310,7 +2324,6 @@ function createSpectatorLoungeDecor() {
     partitionDoorZ
   );
   partitionDoorHeader.castShadow = true;
-  scene.add(partitionDoorHeader);
 
   const wainscot = new THREE.Mesh(
     new THREE.BoxGeometry(maxX - minX, 0.52, 0.16),
