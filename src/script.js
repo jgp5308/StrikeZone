@@ -1903,8 +1903,8 @@ function createSpectatorLoungeDecor() {
 
   // Reception desk: a quarter-circle counter that starts along the wall to
   // the right of the entrance and curves out toward arriving guests.
-  const deskOuterRadius = 1.45;
-  const deskInnerRadius = 1.05;
+  const deskOuterRadius = 2.25;
+  const deskInnerRadius = 1.65;
   const deskCenterX = Math.min(
     entranceCenterX + entranceWidth / 2 + 0.75,
     maxX - deskOuterRadius - 0.25
@@ -1963,14 +1963,14 @@ function createSpectatorLoungeDecor() {
     roughness: 0.28,
     metalness: 0.38,
   });
-  const deskFrontRadius = (deskOuterRadius + deskInnerRadius) / 2;
-  const deskSegmentCount = 8;
+  const deskFrontRadius = deskOuterRadius - 0.08;
+  const deskSegmentCount = 16;
   const deskSegmentAngle = (Math.PI / 2) / deskSegmentCount;
   for (let segmentIndex = 0; segmentIndex < deskSegmentCount; segmentIndex += 1) {
     const angle = (segmentIndex + 0.5) * deskSegmentAngle;
     const segment = new THREE.Mesh(
-      new THREE.BoxGeometry(0.38, 0.88, 0.18),
-      deskFrontMaterial
+      new THREE.BoxGeometry(0.14, 0.88, 0.22),
+      deskAccentMaterial
     );
     segment.position.set(
       deskCenterX + deskFrontRadius * Math.cos(angle),
@@ -1982,6 +1982,24 @@ function createSpectatorLoungeDecor() {
     segment.receiveShadow = true;
     scene.add(segment);
   }
+  const deskCurvedFront = new THREE.Mesh(
+    new THREE.CylinderGeometry(
+      deskFrontRadius,
+      deskFrontRadius,
+      0.88,
+      48,
+      1,
+      true,
+      0,
+      Math.PI / 2
+    ),
+    deskFrontMaterial
+  );
+  deskCurvedFront.name = "continuous curved quarter circle desk front";
+  deskCurvedFront.position.set(deskCenterX, topSurfaceY + 0.46, deskCenterZ);
+  deskCurvedFront.castShadow = true;
+  deskCurvedFront.receiveShadow = true;
+  scene.add(deskCurvedFront);
   const deskAccent = new THREE.Mesh(
     new THREE.RingGeometry(deskInnerRadius, deskOuterRadius, 20, 1, 0, Math.PI / 2),
     deskAccentMaterial
@@ -1990,7 +2008,7 @@ function createSpectatorLoungeDecor() {
   deskAccent.position.set(deskCenterX, deskTopY + 0.006, deskCenterZ);
   deskAccent.scale.set(1, 1, 1);
   scene.add(deskAccent);
-  addPlayerCollisionBox(2.35, 2.25, deskCenterX + 0.48, deskCenterZ + 0.52);
+  addPlayerCollisionBox(3.35, 3.35, deskCenterX + 0.55, deskCenterZ + 0.55);
 
   // Old-school reception computer and a few familiar bowling desk details.
   const monitorBodyMaterial = new THREE.MeshStandardMaterial({
@@ -2056,15 +2074,15 @@ function createSpectatorLoungeDecor() {
   scene.add(deskBall);
 
   // Square shoe cubbies sit against the back wall behind the counter.
-  const cubbyColumns = 4;
-  const cubbyRows = 3;
-  const cubbyCellWidth = 0.46;
-  const cubbyCellHeight = 0.42;
-  const cubbyGap = 0.06;
+  const cubbyColumns = 5;
+  const cubbyRows = 4;
+  const cubbyCellWidth = 0.5;
+  const cubbyCellHeight = 0.36;
+  const cubbyGap = 0.07;
   const cubbyWidth = cubbyColumns * cubbyCellWidth + (cubbyColumns - 1) * cubbyGap;
   const cubbyHeight = cubbyRows * cubbyCellHeight + (cubbyRows - 1) * cubbyGap;
   const cubbyStartX = deskCenterX + 0.08;
-  const cubbyBottomY = topSurfaceY + 1.08;
+  const cubbyBottomY = topSurfaceY + 1.12;
   const cubbyZ = wallZ - 0.11;
   const cubbyBacking = new THREE.Mesh(
     new THREE.BoxGeometry(cubbyWidth + 0.16, cubbyHeight + 0.16, 0.08),
@@ -2079,6 +2097,37 @@ function createSpectatorLoungeDecor() {
   cubbyBacking.castShadow = true;
   cubbyBacking.receiveShadow = true;
   scene.add(cubbyBacking);
+  const cubbyFrameMaterial = new THREE.MeshStandardMaterial({
+    color: 0x6a3a25,
+    roughness: 0.4,
+    metalness: 0.04,
+  });
+  for (let column = 0; column <= cubbyColumns; column += 1) {
+    const verticalFrame = new THREE.Mesh(
+      new THREE.BoxGeometry(0.055, cubbyHeight + 0.1, 0.09),
+      cubbyFrameMaterial
+    );
+    verticalFrame.position.set(
+      cubbyStartX + column * (cubbyCellWidth + cubbyGap) - cubbyGap / 2,
+      cubbyBottomY + cubbyHeight / 2,
+      cubbyZ - 0.055
+    );
+    verticalFrame.castShadow = true;
+    scene.add(verticalFrame);
+  }
+  for (let row = 0; row <= cubbyRows; row += 1) {
+    const horizontalFrame = new THREE.Mesh(
+      new THREE.BoxGeometry(cubbyWidth + 0.1, 0.055, 0.09),
+      cubbyFrameMaterial
+    );
+    horizontalFrame.position.set(
+      cubbyStartX + cubbyWidth / 2,
+      cubbyBottomY + row * (cubbyCellHeight + cubbyGap) - cubbyGap / 2,
+      cubbyZ - 0.055
+    );
+    horizontalFrame.castShadow = true;
+    scene.add(horizontalFrame);
+  }
   const cubbyInteriorMaterial = new THREE.MeshStandardMaterial({
     color: 0x171719,
     roughness: 0.78,
