@@ -1681,8 +1681,8 @@ function createSpectatorLoungeDecor() {
   wall.receiveShadow = true;
   scene.add(wall);
 
-  const entranceWidth = 2.35;
-  const entranceHeight = 2.3;
+  const entranceWidth = 2.7;
+  const entranceHeight = 2.65;
   const entranceBottomY = topSurfaceY + 0.02;
   const entranceCenterX = (minX + maxX) / 2;
   const entranceFrontZ = wallZ - 0.085;
@@ -1778,6 +1778,65 @@ function createSpectatorLoungeDecor() {
   entranceThreshold.castShadow = true;
   entranceThreshold.receiveShadow = true;
   scene.add(entranceThreshold);
+
+  const entranceMatWidth = entranceWidth + 0.5;
+  const entranceMatDepth = 0.82;
+  const entranceMatZ = entranceFrontZ - 0.56;
+  const entranceMatBase = new THREE.Mesh(
+    new THREE.BoxGeometry(entranceMatWidth, 0.035, entranceMatDepth),
+    new THREE.MeshStandardMaterial({
+      color: 0x15262b,
+      roughness: 0.88,
+      metalness: 0.02,
+    })
+  );
+  entranceMatBase.name = "raised main entrance floor mat";
+  entranceMatBase.position.set(
+    entranceCenterX,
+    topSurfaceY + 0.02 + 0.0175,
+    entranceMatZ
+  );
+  entranceMatBase.castShadow = true;
+  entranceMatBase.receiveShadow = true;
+  scene.add(entranceMatBase);
+
+  const matCanvas = document.createElement("canvas");
+  matCanvas.width = 512;
+  matCanvas.height = 256;
+  const matContext = matCanvas.getContext("2d");
+  matContext.fillStyle = "#1b3035";
+  matContext.fillRect(0, 0, matCanvas.width, matCanvas.height);
+  matContext.strokeStyle = "#c18a55";
+  matContext.lineWidth = 12;
+  matContext.strokeRect(18, 18, matCanvas.width - 36, matCanvas.height - 36);
+  matContext.strokeStyle = "rgba(226, 208, 173, 0.4)";
+  matContext.lineWidth = 3;
+  matContext.strokeRect(34, 34, matCanvas.width - 68, matCanvas.height - 68);
+  matContext.fillStyle = "#e2d0ad";
+  matContext.font = "bold 44px sans-serif";
+  matContext.textAlign = "center";
+  matContext.textBaseline = "middle";
+  matContext.fillText("WELCOME", matCanvas.width / 2, matCanvas.height / 2 + 2);
+  const entranceMatTexture = new THREE.CanvasTexture(matCanvas);
+  entranceMatTexture.colorSpace = THREE.SRGBColorSpace;
+  entranceMatTexture.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  const entranceMatTop = new THREE.Mesh(
+    new THREE.PlaneGeometry(entranceMatWidth - 0.08, entranceMatDepth - 0.08),
+    new THREE.MeshStandardMaterial({
+      map: entranceMatTexture,
+      roughness: 0.78,
+      metalness: 0,
+    })
+  );
+  entranceMatTop.name = "welcome lettering on main entrance mat";
+  entranceMatTop.rotation.x = -Math.PI / 2;
+  entranceMatTop.position.set(
+    entranceCenterX,
+    topSurfaceY + 0.039,
+    entranceMatZ
+  );
+  entranceMatTop.receiveShadow = true;
+  scene.add(entranceMatTop);
 
   const wainscot = new THREE.Mesh(
     new THREE.BoxGeometry(maxX - minX, 0.52, 0.16),
