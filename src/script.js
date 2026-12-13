@@ -3047,8 +3047,8 @@ function createSpectatorLoungeDecor() {
 
   // Men's and women's restrooms occupy the open span immediately left of the
   // pro shop, sharing the same back-wall alignment and enclosed room depth.
-  const restroomStartX = minX;
-  const restroomEndX = proShopStartX;
+  const restroomStartX = proShopStartX + proShopWidth;
+  const restroomEndX = restroomStartX + (proShopStartX - minX);
   const restroomWidth = restroomEndX - restroomStartX;
   const restroomDepth = 3.6;
   const restroomFrontZ = wallZ - restroomDepth;
@@ -3070,6 +3070,18 @@ function createSpectatorLoungeDecor() {
     roughness: 0.34,
     metalness: 0.08,
   });
+  const restroomFloor = new THREE.Mesh(
+    new THREE.BoxGeometry(restroomWidth, 0.04, restroomDepth),
+    spectatorWalnutFloorMaterial
+  );
+  restroomFloor.name = "restroom floor extension beside pro shop";
+  restroomFloor.position.set(
+    (restroomStartX + restroomEndX) / 2,
+    topSurfaceY - 0.02,
+    (restroomFrontZ + wallZ) / 2
+  );
+  restroomFloor.receiveShadow = true;
+  scene.add(restroomFloor);
   const addRestroomSolid = (name, width, height, depth, x, y, z, material) => {
     const mesh = new THREE.Mesh(
       new THREE.BoxGeometry(width, height, depth),
