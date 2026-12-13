@@ -2733,8 +2733,8 @@ function createSpectatorLoungeDecor() {
       roughness: 0.32,
       metalness: 0.08,
       transparent: true,
-      opacity: 0.72,
-      transmission: 0.1,
+      opacity: 0.84,
+      transmission: 0.04,
       clearcoat: 0.72,
       clearcoatRoughness: 0.16,
       side: THREE.DoubleSide,
@@ -2748,38 +2748,6 @@ function createSpectatorLoungeDecor() {
   );
   proShopDoor.castShadow = true;
   scene.add(proShopDoor);
-  const frostedGlassHighlightMaterial = new THREE.MeshBasicMaterial({
-    color: 0xd6f1ed,
-    transparent: true,
-    opacity: 0.2,
-    side: THREE.DoubleSide,
-    depthWrite: false,
-  });
-  for (const [offsetX, angle] of [[-0.28, -0.14], [0.2, 0.11]]) {
-    const glassReflection = new THREE.Mesh(
-      new THREE.PlaneGeometry(0.055, proShopDoorHeight - 0.34),
-      frostedGlassHighlightMaterial
-    );
-    glassReflection.name = "subtle reflection on frosted pro-shop door glass";
-    glassReflection.position.set(
-      proShopDoorCenterX + offsetX,
-      topSurfaceY + proShopDoorHeight / 2,
-      proShopFrontZ - 0.025
-    );
-    glassReflection.rotation.z = angle;
-    scene.add(glassReflection);
-  }
-  const glassUpperHighlight = new THREE.Mesh(
-    new THREE.PlaneGeometry(proShopDoorWidth - 0.18, 0.035),
-    frostedGlassHighlightMaterial
-  );
-  glassUpperHighlight.name = "soft upper reflection on frosted pro-shop door";
-  glassUpperHighlight.position.set(
-    proShopDoorCenterX,
-    topSurfaceY + proShopDoorHeight * 0.7,
-    proShopFrontZ - 0.026
-  );
-  scene.add(glassUpperHighlight);
   const proShopDoorHandle = new THREE.Mesh(
     new THREE.CylinderGeometry(0.026, 0.026, 0.48, 16),
     new THREE.MeshStandardMaterial({
