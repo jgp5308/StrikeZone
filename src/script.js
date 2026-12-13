@@ -3045,6 +3045,178 @@ function createSpectatorLoungeDecor() {
   );
   scene.add(neonLight);
 
+  // Men's and women's restrooms occupy the open span immediately left of the
+  // pro shop, sharing the same back-wall alignment and enclosed room depth.
+  const restroomStartX = minX + 0.18;
+  const restroomEndX = proShopStartX - 0.18;
+  const restroomWidth = restroomEndX - restroomStartX;
+  const restroomDepth = 3.6;
+  const restroomFrontZ = wallZ - restroomDepth;
+  const restroomDoorWidth = 0.92;
+  const restroomDoorHeight = 2.35;
+  const restroomRoomWidth = restroomWidth / 2;
+  const restroomWallMaterial = new THREE.MeshStandardMaterial({
+    color: 0x3a2118,
+    roughness: 0.56,
+    metalness: 0.04,
+  });
+  const restroomTrimMaterial = new THREE.MeshStandardMaterial({
+    color: 0x6a3a25,
+    roughness: 0.4,
+    metalness: 0.04,
+  });
+  const restroomDoorMaterial = new THREE.MeshStandardMaterial({
+    color: 0x326f73,
+    roughness: 0.34,
+    metalness: 0.08,
+  });
+  const addRestroomSolid = (name, width, height, depth, x, y, z, material) => {
+    const mesh = new THREE.Mesh(
+      new THREE.BoxGeometry(width, height, depth),
+      material
+    );
+    mesh.name = name;
+    mesh.position.set(x, y, z);
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    scene.add(mesh);
+    addProShopCollider(width, height, depth, x, y, z);
+    return mesh;
+  };
+  const restroomCenterY = topSurfaceY + proShopHeight / 2;
+  addRestroomSolid(
+    "restroom connected back wall",
+    restroomWidth,
+    proShopHeight,
+    0.12,
+    (restroomStartX + restroomEndX) / 2,
+    restroomCenterY,
+    wallZ + 0.06,
+    restroomWallMaterial
+  );
+  addRestroomSolid(
+    "restroom outer left wall",
+    0.12,
+    proShopHeight,
+    restroomDepth,
+    restroomStartX,
+    restroomCenterY,
+    (restroomFrontZ + wallZ) / 2,
+    restroomWallMaterial
+  );
+  addRestroomSolid(
+    "restroom wall beside pro shop",
+    0.12,
+    proShopHeight,
+    restroomDepth,
+    restroomEndX,
+    restroomCenterY,
+    (restroomFrontZ + wallZ) / 2,
+    restroomWallMaterial
+  );
+  addRestroomSolid(
+    "restroom center divider",
+    0.12,
+    proShopHeight,
+    restroomDepth,
+    restroomStartX + restroomRoomWidth,
+    restroomCenterY,
+    (restroomFrontZ + wallZ) / 2,
+    restroomWallMaterial
+  );
+  const restroomDoorXs = [
+    restroomStartX + restroomRoomWidth / 2,
+    restroomStartX + restroomRoomWidth + restroomRoomWidth / 2,
+  ];
+  for (const [roomIndex, doorX] of restroomDoorXs.entries()) {
+    const roomStartX = roomIndex === 0 ? restroomStartX : restroomStartX + restroomRoomWidth;
+    const roomEndX = roomIndex === 0 ? restroomStartX + restroomRoomWidth : restroomEndX;
+    const doorLeft = doorX - restroomDoorWidth / 2;
+    const doorRight = doorX + restroomDoorWidth / 2;
+    const frontWallPieces = [
+      [roomStartX, doorLeft],
+      [doorRight, roomEndX],
+    ];
+    for (const [pieceStartX, pieceEndX] of frontWallPieces) {
+      if (pieceEndX - pieceStartX <= 0.04) continue;
+      addRestroomSolid(
+        "restroom solid front wall section",
+        pieceEndX - pieceStartX,
+        proShopHeight,
+        0.12,
+        (pieceStartX + pieceEndX) / 2,
+        restroomCenterY,
+        restroomFrontZ + 0.06,
+        restroomWallMaterial
+      );
+    }
+    addRestroomSolid(
+      "closed restroom door",
+      restroomDoorWidth,
+      restroomDoorHeight,
+      0.12,
+      doorX,
+      topSurfaceY + restroomDoorHeight / 2,
+      restroomFrontZ + 0.06,
+      restroomDoorMaterial
+    );
+    const doorHandle = new THREE.Mesh(
+      new THREE.SphereGeometry(0.055, 12, 8),
+      new THREE.MeshStandardMaterial({ color: 0xc18a55, roughness: 0.25, metalness: 0.4 })
+    );
+    doorHandle.name = "restroom brass door handle";
+    doorHandle.position.set(doorX + 0.27, topSurfaceY + restroomDoorHeight / 2, restroomFrontZ - 0.02);
+    doorHandle.castShadow = true;
+    scene.add(doorHandle);
+  }
+  const restroomSignCanvas = document.createElement("canvas");
+  restroomSignCanvas.width = 512;
+  restroomSignCanvas.height = 160;
+  const restroomSignContext = restroomSignCanvas.getContext("2d");
+  restroomSignContext.fillStyle = "#171313";
+  restroomSignContext.fillRect(0, 0, restroomSignCanvas.width, restroomSignCanvas.height);
+  restroomSignContext.strokeStyle = "#c18a55";
+  restroomSignContext.lineWidth = 8;
+  restroomSignContext.strokeRect(8, 8, restroomSignCanvas.width - 16, restroomSignCanvas.height - 16);
+  restroomSignContext.textAlign = "center";
+  restroomSignContext.textBaseline = "middle";
+  restroomSignContext.font = "bold 44px sans-serif";
+  const restroomSignTexture = new THREE.CanvasTexture(restroomSignCanvas);
+  restroomSignTexture.colorSpace = THREE.SRGBColorSpace;
+  for (const [label, doorX] of [["MEN", restroomDoorXs[0]], ["WOMEN", restroomDoorXs[1]]]) {
+    const signCanvas = document.createElement("canvas");
+    signCanvas.width = 512;
+    signCanvas.height = 160;
+    const signContext = signCanvas.getContext("2d");
+    signContext.fillStyle = "#171313";
+    signContext.fillRect(0, 0, signCanvas.width, signCanvas.height);
+    signContext.strokeStyle = "#c18a55";
+    signContext.lineWidth = 8;
+    signContext.strokeRect(8, 8, signCanvas.width - 16, signCanvas.height - 16);
+    signContext.fillStyle = "#f4e3bb";
+    signContext.textAlign = "center";
+    signContext.textBaseline = "middle";
+    signContext.font = "bold 44px sans-serif";
+    signContext.fillText(label, signCanvas.width / 2, signCanvas.height / 2);
+    const signTexture = new THREE.CanvasTexture(signCanvas);
+    signTexture.colorSpace = THREE.SRGBColorSpace;
+    const sign = new THREE.Mesh(
+      new THREE.PlaneGeometry(label === "WOMEN" ? 0.85 : 0.68, 0.28),
+      new THREE.MeshBasicMaterial({ map: signTexture, side: THREE.DoubleSide })
+    );
+    sign.name = `${label.toLowerCase()} restroom sign`;
+    sign.rotation.y = Math.PI;
+    sign.position.set(doorX, topSurfaceY + restroomDoorHeight + 0.25, restroomFrontZ - 0.02);
+    scene.add(sign);
+  }
+  const restroomLight = new THREE.PointLight(0xffc878, 0.8, 6, 2);
+  restroomLight.position.set(
+    (restroomStartX + restroomEndX) / 2,
+    topSurfaceY + proShopHeight - 0.35,
+    (restroomFrontZ + wallZ) / 2
+  );
+  scene.add(restroomLight);
+
   const wainscot = new THREE.Mesh(
     new THREE.BoxGeometry(maxX - minX, 0.52, 0.16),
     barTabletopMaterial
