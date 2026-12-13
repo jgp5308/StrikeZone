@@ -2425,7 +2425,17 @@ function createSpectatorLoungeDecor() {
   const proShopDoorHeight = entranceHeight;
   const proShopDoor = new THREE.Mesh(
     new THREE.BoxGeometry(proShopDoorWidth, proShopDoorHeight, 0.05),
-    proShopGlassMaterial
+    new THREE.MeshPhysicalMaterial({
+      color: 0x6c9da1,
+      roughness: 0.12,
+      metalness: 0.08,
+      transparent: true,
+      opacity: 0.62,
+      transmission: 0.28,
+      clearcoat: 0.9,
+      clearcoatRoughness: 0.08,
+      side: THREE.DoubleSide,
+    })
   );
   proShopDoor.name = "centered pro-shop glass entrance door";
   proShopDoor.position.set(
@@ -2436,17 +2446,35 @@ function createSpectatorLoungeDecor() {
   proShopDoor.castShadow = true;
   scene.add(proShopDoor);
   const proShopDoorHandle = new THREE.Mesh(
-    new THREE.BoxGeometry(0.045, 0.46, 0.045),
-    proShopFrameMaterial
+    new THREE.CylinderGeometry(0.026, 0.026, 0.48, 16),
+    new THREE.MeshStandardMaterial({
+      color: 0xb9c4c1,
+      roughness: 0.2,
+      metalness: 0.82,
+    })
   );
   proShopDoorHandle.name = "pro-shop door handle";
   proShopDoorHandle.position.set(
-    proShopDoorCenterX + 0.22,
+    proShopDoorCenterX + 0.38,
     topSurfaceY + proShopDoorHeight / 2,
     proShopFrontZ - 0.09
   );
   proShopDoorHandle.castShadow = true;
   scene.add(proShopDoorHandle);
+  for (const handleY of [-0.17, 0.17]) {
+    const handleMount = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.045, 0.045, 0.07, 12),
+      proShopDoorHandle.material
+    );
+    handleMount.rotation.x = Math.PI / 2;
+    handleMount.position.set(
+      proShopDoorCenterX + 0.38,
+      topSurfaceY + proShopDoorHeight / 2 + handleY,
+      proShopFrontZ - 0.1
+    );
+    handleMount.castShadow = true;
+    scene.add(handleMount);
+  }
 
   const proShopFrameHeight = proShopHeight + 0.12;
   const proShopFrameXs = [
@@ -2506,7 +2534,7 @@ function createSpectatorLoungeDecor() {
 
   const hoursCanvas = document.createElement("canvas");
   hoursCanvas.width = 512;
-  hoursCanvas.height = 160;
+  hoursCanvas.height = 192;
   const hoursContext = hoursCanvas.getContext("2d");
   hoursContext.fillStyle = "#171313";
   hoursContext.fillRect(0, 0, hoursCanvas.width, hoursCanvas.height);
@@ -2516,14 +2544,31 @@ function createSpectatorLoungeDecor() {
   hoursContext.fillStyle = "#fff0d0";
   hoursContext.textAlign = "center";
   hoursContext.textBaseline = "middle";
-  hoursContext.font = "bold 30px sans-serif";
-  hoursContext.fillText("HOURS OF OPERATION", hoursCanvas.width / 2, 42);
-  hoursContext.font = "24px sans-serif";
-  hoursContext.fillText("MON–THU  4–10 PM   •   FRI–SUN  12–11 PM", hoursCanvas.width / 2, 98);
+  hoursContext.font = "bold 34px sans-serif";
+  hoursContext.fillText("HOURS", hoursCanvas.width / 2, 42);
+  hoursContext.font = "21px sans-serif";
+  hoursContext.fillText("MON–THU  4–10 PM", hoursCanvas.width / 2, 92);
+  hoursContext.fillText("FRI–SUN  12–11 PM", hoursCanvas.width / 2, 136);
   const hoursTexture = new THREE.CanvasTexture(hoursCanvas);
   hoursTexture.colorSpace = THREE.SRGBColorSpace;
+  const hoursSignBacking = new THREE.Mesh(
+    new THREE.BoxGeometry(0.98, 0.48, 0.06),
+    new THREE.MeshStandardMaterial({
+      color: 0x171313,
+      roughness: 0.42,
+      metalness: 0.28,
+    })
+  );
+  hoursSignBacking.name = "small hours plaque backing on pro-shop door";
+  hoursSignBacking.position.set(
+    proShopDoorCenterX,
+    topSurfaceY + proShopDoorHeight - 0.38,
+    proShopFrontZ - 0.055
+  );
+  hoursSignBacking.castShadow = true;
+  scene.add(hoursSignBacking);
   const hoursSign = new THREE.Mesh(
-    new THREE.PlaneGeometry(2.35, 0.58),
+    new THREE.PlaneGeometry(0.88, 0.37),
     new THREE.MeshBasicMaterial({
       map: hoursTexture,
       side: THREE.DoubleSide,
@@ -2533,8 +2578,8 @@ function createSpectatorLoungeDecor() {
   hoursSign.rotation.y = Math.PI;
   hoursSign.position.set(
     proShopDoorCenterX,
-    topSurfaceY + proShopDoorHeight + 0.32,
-    proShopFrontZ - 0.14
+    topSurfaceY + proShopDoorHeight - 0.38,
+    proShopFrontZ - 0.09
   );
   scene.add(hoursSign);
 
