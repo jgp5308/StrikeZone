@@ -1903,8 +1903,8 @@ function createSpectatorLoungeDecor() {
 
   // Reception desk: a quarter-circle counter that starts along the wall to
   // the right of the entrance and curves out toward arriving guests.
-  const deskOuterRadius = 4.6;
-  const deskInnerRadius = 3.45;
+  const deskOuterRadius = 4.9;
+  const deskInnerRadius = 3.7;
   const deskAttachX = Math.min(
     entranceCenterX + entranceWidth / 2 + 4.4,
     maxX - deskOuterRadius - 0.15
@@ -2052,7 +2052,7 @@ function createSpectatorLoungeDecor() {
   monitorScreen.position.set(
     monitor.position.x,
     monitor.position.y + 0.025,
-    monitor.position.z - 0.235
+    monitor.position.z + 0.235
   );
   scene.add(monitorScreen);
   const monitorStand = new THREE.Mesh(
@@ -2105,7 +2105,7 @@ function createSpectatorLoungeDecor() {
   const cubbyGap = 0.07;
   const cubbyWidth = cubbyColumns * cubbyCellWidth + (cubbyColumns - 1) * cubbyGap;
   const cubbyHeight = cubbyRows * cubbyCellHeight + (cubbyRows - 1) * cubbyGap;
-  const cubbyStartX = deskAttachX + 0.08;
+  const cubbyStartX = deskAttachX + 1.28;
   const cubbyBottomY = topSurfaceY + 1.12;
   const cubbyZ = wallZ - 0.11;
   const cubbyBacking = new THREE.Mesh(
