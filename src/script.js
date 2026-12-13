@@ -1378,7 +1378,6 @@ function createConnectedSeatingFloor() {
 }
 
 function createSpectatorLoungeDecor() {
-  const collisionEnabled = true;
   const topFloor = playerWalkableRaisedFloors.reduce((highest, floorLayout) =>
     floorLayout.endZ > highest.endZ ? floorLayout : highest
   );
@@ -1387,6 +1386,18 @@ function createSpectatorLoungeDecor() {
   const minX = Math.min(...seatingAreaLayouts.map((layout) => layout.minX));
   const maxX = Math.max(...seatingAreaLayouts.map((layout) => layout.maxX));
   const topSurfaceY = topFloor.cameraHeight - PLAYER_HEIGHT_WORLD;
+  const addProShopCollider = (width, height, depth, x, y, z) => {
+    addPlayerCollisionBox(width, depth, x, z);
+    const body = physicsWorld.createRigidBody(
+      RAPIER.RigidBodyDesc.fixed().setTranslation(x, y, z)
+    );
+    physicsWorld.createCollider(
+      RAPIER.ColliderDesc.cuboid(width / 2, height / 2, depth / 2)
+        .setFriction(0.7)
+        .setRestitution(0),
+      body
+    );
+  };
   const wallZ = topFloor.endZ + 0.08;
   const carpetMaterial = new THREE.MeshPhysicalMaterial({
     color: 0xffffff,
@@ -2592,7 +2603,7 @@ function createSpectatorLoungeDecor() {
   scene.add(proShopCeiling);
 
   // Keep the pro shop as a real enclosed room in the player physics world.
-  addFurnitureCollider(
+  addProShopCollider(
     proShopWidth,
     proShopHeight,
     0.12,
@@ -2601,7 +2612,7 @@ function createSpectatorLoungeDecor() {
     proShopBackZ + 0.06
   );
   for (const sideX of [proShopStartX, proShopStartX + proShopWidth]) {
-    addFurnitureCollider(
+    addProShopCollider(
       0.12,
       proShopHeight,
       proShopDepth,
@@ -2673,7 +2684,7 @@ function createSpectatorLoungeDecor() {
     proShopStartX + proShopWidth,
     proShopRightWindowX
   );
-  addFurnitureCollider(
+  addProShopCollider(
     proShopLeftPanelEnd - proShopStartX,
     proShopHeight,
     0.22,
@@ -2681,7 +2692,7 @@ function createSpectatorLoungeDecor() {
     topSurfaceY + proShopHeight / 2,
     proShopFrontZ + 0.1
   );
-  addFurnitureCollider(
+  addProShopCollider(
     proShopStartX + proShopWidth - proShopRightPanelStart,
     proShopHeight,
     0.22,
@@ -2785,7 +2796,7 @@ function createSpectatorLoungeDecor() {
   );
   proShopDoor.castShadow = true;
   scene.add(proShopDoor);
-  addFurnitureCollider(
+  addProShopCollider(
     proShopDoorWidth,
     proShopDoorHeight,
     0.22,
