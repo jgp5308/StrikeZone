@@ -1780,8 +1780,10 @@ function createSpectatorLoungeDecor() {
   scene.add(entranceThreshold);
 
   const entranceMatWidth = entranceWidth + 0.5;
-  const entranceMatDepth = 0.82;
-  const entranceMatZ = entranceFrontZ - 0.56;
+  const entranceMatDepth = 1.15;
+  // Keep the rear edge tucked under the threshold and extend the mat toward
+  // the room so it reads as a substantial, functional entrance mat.
+  const entranceMatZ = entranceFrontZ - 0.08 - entranceMatDepth / 2;
   const entranceMatBase = new THREE.Mesh(
     new THREE.BoxGeometry(entranceMatWidth, 0.035, entranceMatDepth),
     new THREE.MeshStandardMaterial({
@@ -1806,6 +1808,17 @@ function createSpectatorLoungeDecor() {
   const matContext = matCanvas.getContext("2d");
   matContext.fillStyle = "#1b3035";
   matContext.fillRect(0, 0, matCanvas.width, matCanvas.height);
+  for (let fiberIndex = 0; fiberIndex < 1700; fiberIndex += 1) {
+    const fiberShade = 28 + (fiberIndex % 5) * 3;
+    matContext.strokeStyle = `rgba(${fiberShade + 10}, ${fiberShade + 38}, ${fiberShade + 42}, 0.2)`;
+    matContext.lineWidth = fiberIndex % 7 === 0 ? 2 : 1;
+    const fiberX = (fiberIndex * 73) % matCanvas.width;
+    const fiberY = (fiberIndex * 137) % matCanvas.height;
+    matContext.beginPath();
+    matContext.moveTo(fiberX, fiberY);
+    matContext.lineTo(fiberX + 3 + (fiberIndex % 6), fiberY + (fiberIndex % 3) - 1);
+    matContext.stroke();
+  }
   matContext.strokeStyle = "#c18a55";
   matContext.lineWidth = 12;
   matContext.strokeRect(18, 18, matCanvas.width - 36, matCanvas.height - 36);
@@ -1820,12 +1833,31 @@ function createSpectatorLoungeDecor() {
   const entranceMatTexture = new THREE.CanvasTexture(matCanvas);
   entranceMatTexture.colorSpace = THREE.SRGBColorSpace;
   entranceMatTexture.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  const matBumpCanvas = document.createElement("canvas");
+  matBumpCanvas.width = matCanvas.width;
+  matBumpCanvas.height = matCanvas.height;
+  const matBumpContext = matBumpCanvas.getContext("2d");
+  matBumpContext.fillStyle = "#808080";
+  matBumpContext.fillRect(0, 0, matBumpCanvas.width, matBumpCanvas.height);
+  matBumpContext.strokeStyle = "rgba(170, 170, 170, 0.55)";
+  matBumpContext.lineWidth = 1;
+  for (let fiberIndex = 0; fiberIndex < 1100; fiberIndex += 1) {
+    const fiberX = (fiberIndex * 73) % matBumpCanvas.width;
+    const fiberY = (fiberIndex * 137) % matBumpCanvas.height;
+    matBumpContext.beginPath();
+    matBumpContext.moveTo(fiberX, fiberY);
+    matBumpContext.lineTo(fiberX + 4 + (fiberIndex % 5), fiberY);
+    matBumpContext.stroke();
+  }
+  const matBumpTexture = new THREE.CanvasTexture(matBumpCanvas);
   const entranceMatTop = new THREE.Mesh(
     new THREE.PlaneGeometry(entranceMatWidth - 0.08, entranceMatDepth - 0.08),
-    new THREE.MeshStandardMaterial({
+    new THREE.MeshPhysicalMaterial({
       map: entranceMatTexture,
-      roughness: 0.78,
+      roughness: 0.86,
       metalness: 0,
+      bumpMap: matBumpTexture,
+      bumpScale: 0.018,
     })
   );
   entranceMatTop.name = "welcome lettering on main entrance mat";
