@@ -2680,7 +2680,7 @@ function createSpectatorLoungeDecor() {
       [
         new THREE.BoxGeometry(proShopCaseWidth, 0.1, caseEnclosureDepth),
         x,
-        proShopCaseBottomY + 0.05,
+        proShopCaseBottomY - 0.05,
         "bottom",
       ],
       [
@@ -2922,38 +2922,6 @@ function createSpectatorLoungeDecor() {
         );
         displayBall.castShadow = true;
         scene.add(displayBall);
-      }
-      if (shelfIndex === 0) {
-        const accessoryBox = new THREE.Mesh(
-          new THREE.BoxGeometry(0.36, 0.16, 0.28),
-          new THREE.MeshStandardMaterial({ color: 0xd0c3a3, roughness: 0.58 })
-        );
-        accessoryBox.position.set(
-          shelfX + 0.7,
-          shelfY + 0.12,
-          proShopFrontZ + 0.24
-        );
-        accessoryBox.castShadow = true;
-        scene.add(accessoryBox);
-        const shoeDisplayMaterial = new THREE.MeshStandardMaterial({
-          color: 0x7b4a38,
-          roughness: 0.62,
-          metalness: 0.02,
-        });
-        for (const shoeSide of [-1, 1]) {
-          const shoeDisplay = new THREE.Mesh(
-            new THREE.BoxGeometry(0.16, 0.08, 0.3),
-            shoeDisplayMaterial
-          );
-          shoeDisplay.position.set(
-            shelfX + 0.35 + shoeSide * 0.12,
-            shelfY + 0.12,
-            proShopFrontZ + 0.24
-          );
-          shoeDisplay.rotation.y = shoeSide * 0.14;
-          shoeDisplay.castShadow = true;
-          scene.add(shoeDisplay);
-        }
       }
     }
   }
