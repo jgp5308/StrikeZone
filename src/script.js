@@ -1808,9 +1808,23 @@ function createSpectatorLoungeDecor() {
   const matContext = matCanvas.getContext("2d");
   matContext.fillStyle = "#1b3035";
   matContext.fillRect(0, 0, matCanvas.width, matCanvas.height);
+  matContext.strokeStyle = "rgba(107, 151, 151, 0.2)";
+  matContext.lineWidth = 2;
+  for (let weave = 0; weave < matCanvas.width; weave += 8) {
+    matContext.beginPath();
+    matContext.moveTo(weave, 0);
+    matContext.lineTo(weave, matCanvas.height);
+    matContext.stroke();
+  }
+  for (let weave = 0; weave < matCanvas.height; weave += 8) {
+    matContext.beginPath();
+    matContext.moveTo(0, weave);
+    matContext.lineTo(matCanvas.width, weave);
+    matContext.stroke();
+  }
   for (let fiberIndex = 0; fiberIndex < 1700; fiberIndex += 1) {
     const fiberShade = 28 + (fiberIndex % 5) * 3;
-    matContext.strokeStyle = `rgba(${fiberShade + 10}, ${fiberShade + 38}, ${fiberShade + 42}, 0.2)`;
+    matContext.strokeStyle = `rgba(${fiberShade + 10}, ${fiberShade + 38}, ${fiberShade + 42}, 0.34)`;
     matContext.lineWidth = fiberIndex % 7 === 0 ? 2 : 1;
     const fiberX = (fiberIndex * 73) % matCanvas.width;
     const fiberY = (fiberIndex * 137) % matCanvas.height;
@@ -1864,7 +1878,8 @@ function createSpectatorLoungeDecor() {
   entranceMatTop.rotation.x = -Math.PI / 2;
   entranceMatTop.position.set(
     entranceCenterX,
-    topSurfaceY + 0.039,
+    // Place the textured face just above the base so it cannot be hidden by it.
+    topSurfaceY + 0.058,
     entranceMatZ
   );
   entranceMatTop.receiveShadow = true;
