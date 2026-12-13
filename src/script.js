@@ -2666,7 +2666,7 @@ function createSpectatorLoungeDecor() {
     windowPanel.receiveShadow = true;
     scene.add(windowPanel);
     const caseBacking = new THREE.Mesh(
-      new THREE.BoxGeometry(proShopCaseWidth - 0.18, proShopCaseHeight - 0.18, 0.12),
+      new THREE.BoxGeometry(proShopCaseWidth + 0.08, proShopCaseHeight + 0.08, 0.12),
       barTabletopMaterial
     );
     caseBacking.name = `${name} walnut backing inside recessed pro-shop display case`;
@@ -2678,26 +2678,26 @@ function createSpectatorLoungeDecor() {
     const caseEnclosureCenterZ = proShopFrontZ + caseEnclosureDepth / 2;
     const caseEnclosurePieces = [
       [
-        new THREE.BoxGeometry(proShopCaseWidth, 0.1, caseEnclosureDepth),
+        new THREE.BoxGeometry(proShopCaseWidth + 0.16, 0.1, caseEnclosureDepth),
         x,
         proShopCaseBottomY - 0.05,
         "bottom",
       ],
       [
-        new THREE.BoxGeometry(proShopCaseWidth, 0.1, caseEnclosureDepth),
+        new THREE.BoxGeometry(proShopCaseWidth + 0.16, 0.1, caseEnclosureDepth),
         x,
         proShopCaseTopY - 0.05,
         "top",
       ],
       [
-        new THREE.BoxGeometry(0.1, proShopCaseHeight, caseEnclosureDepth),
-        x - proShopCaseWidth / 2 + 0.05,
+        new THREE.BoxGeometry(0.16, proShopCaseHeight, caseEnclosureDepth),
+        x - proShopCaseWidth / 2,
         proShopCaseCenterY,
         "left side",
       ],
       [
-        new THREE.BoxGeometry(0.1, proShopCaseHeight, caseEnclosureDepth),
-        x + proShopCaseWidth / 2 - 0.05,
+        new THREE.BoxGeometry(0.16, proShopCaseHeight, caseEnclosureDepth),
+        x + proShopCaseWidth / 2,
         proShopCaseCenterY,
         "right side",
       ],
@@ -2906,7 +2906,7 @@ function createSpectatorLoungeDecor() {
       scene.add(shelf);
       for (let ballIndex = 0; ballIndex < 3; ballIndex += 1) {
         const displayBall = new THREE.Mesh(
-          new THREE.SphereGeometry(0.18, 20, 14),
+          new THREE.SphereGeometry(BALL_RADIUS_WORLD, 20, 14),
           new THREE.MeshPhysicalMaterial({
             color: ballColors[(shelfIndex + ballIndex) % ballColors.length],
             roughness: 0.2,
