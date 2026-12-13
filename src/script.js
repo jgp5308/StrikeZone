@@ -1680,11 +1680,27 @@ function createSpectatorLoungeDecor() {
   wall.position.set((minX + maxX) / 2, topSurfaceY + wallHeight / 2, wallZ);
   wall.receiveShadow = true;
   scene.add(wall);
+  const loungeWallCenterX = (minX + maxX) / 2;
+  const loungeWallDepth = 0.12;
+  addPlayerCollisionBox(maxX - minX, loungeWallDepth, loungeWallCenterX, wallZ);
+  const loungeWallBody = physicsWorld.createRigidBody(
+    RAPIER.RigidBodyDesc.fixed().setTranslation(
+      loungeWallCenterX,
+      topSurfaceY + wallHeight / 2,
+      wallZ
+    )
+  );
+  physicsWorld.createCollider(
+    RAPIER.ColliderDesc.cuboid(maxX - minX, wallHeight / 2, loungeWallDepth / 2)
+      .setFriction(0.7)
+      .setRestitution(0),
+    loungeWallBody
+  );
 
   const entranceWidth = 2.7;
   const entranceHeight = 2.65;
   const entranceBottomY = topSurfaceY + 0.02;
-  const entranceCenterX = (minX + maxX) / 2;
+  const entranceCenterX = loungeWallCenterX;
   const entranceFrontZ = wallZ - 0.085;
   const entranceOpeningMaterial = new THREE.MeshStandardMaterial({
     color: 0x111820,
