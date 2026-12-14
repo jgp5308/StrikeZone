@@ -2700,6 +2700,27 @@ function createSpectatorLoungeDecor() {
     topSurfaceY + proShopHeight / 2,
     proShopFrontZ + 0.1
   );
+  const proShopDoorHeader = new THREE.Mesh(
+    new THREE.BoxGeometry(proShopDoorWidth, proShopHeight - proShopDoorHeight, 0.12),
+    barTabletopMaterial
+  );
+  proShopDoorHeader.name = "solid pro-shop wall above entrance door";
+  proShopDoorHeader.position.set(
+    proShopDoorCenterX,
+    topSurfaceY + proShopDoorHeight + (proShopHeight - proShopDoorHeight) / 2,
+    proShopFrontZ + 0.1
+  );
+  proShopDoorHeader.castShadow = true;
+  proShopDoorHeader.receiveShadow = true;
+  scene.add(proShopDoorHeader);
+  addProShopCollider(
+    proShopDoorWidth,
+    proShopHeight - proShopDoorHeight,
+    0.12,
+    proShopDoorCenterX,
+    topSurfaceY + proShopDoorHeight + (proShopHeight - proShopDoorHeight) / 2,
+    proShopFrontZ + 0.1
+  );
   for (const [name, x, width] of [
     ["left", proShopLeftWindowX, proShopWindowWidth],
     ["right", proShopRightWindowX, proShopWindowWidth],
