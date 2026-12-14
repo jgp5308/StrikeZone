@@ -1654,7 +1654,7 @@ function createSpectatorLoungeDecor() {
   loungeCarpet.receiveShadow = true;
   scene.add(loungeCarpet);
 
-  const wallHeight = 4.2;
+  const wallHeight = 5.4;
   const paintMaterial = new THREE.MeshStandardMaterial({
     color: 0x197f83,
     roughness: 0.72,
@@ -2461,7 +2461,11 @@ function createSpectatorLoungeDecor() {
     roughness: 0.34,
     metalness: 0.22,
   });
-  const photoPositions = [];
+  const photoPositions = [
+    partitionFrontZ + partitionDepth * 0.2,
+    partitionFrontZ + partitionDepth * 0.5,
+    partitionFrontZ + partitionDepth * 0.8,
+  ];
   for (const [photoIndex, photoZ] of photoPositions.entries()) {
     const photoFrame = new THREE.Mesh(
       new THREE.BoxGeometry(0.045, 0.78, 0.98),
@@ -2505,6 +2509,20 @@ function createSpectatorLoungeDecor() {
     photo.position.set(partitionWallX - 0.16, topSurfaceY + 1.92, photoZ);
     scene.add(photo);
   }
+  const backdropPictureTopY = topSurfaceY + 1.92 + 0.39;
+  const backdropWallExtensionHeight = Math.max(0.1, topSurfaceY + wallHeight - backdropPictureTopY);
+  const backdropWallExtension = new THREE.Mesh(
+    new THREE.BoxGeometry(0.04, backdropWallExtensionHeight, partitionDepth),
+    paintMaterial
+  );
+  backdropWallExtension.name = "backdrop wall extension above bowling pictures";
+  backdropWallExtension.position.set(
+    partitionWallX - 0.08,
+    backdropPictureTopY + backdropWallExtensionHeight / 2,
+    (partitionFrontZ + partitionBackZ) / 2
+  );
+  backdropWallExtension.receiveShadow = true;
+  scene.add(backdropWallExtension);
   for (const lightZ of [
     partitionFrontZ + partitionDepth * 0.33,
     partitionFrontZ + partitionDepth * 0.67,
