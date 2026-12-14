@@ -2461,11 +2461,7 @@ function createSpectatorLoungeDecor() {
     roughness: 0.34,
     metalness: 0.22,
   });
-  const photoPositions = [
-    partitionFrontZ + partitionDepth * 0.2,
-    partitionFrontZ + partitionDepth * 0.5,
-    partitionFrontZ + partitionDepth * 0.8,
-  ];
+  const photoPositions = [];
   for (const [photoIndex, photoZ] of photoPositions.entries()) {
     const photoFrame = new THREE.Mesh(
       new THREE.BoxGeometry(0.045, 0.78, 0.98),
@@ -3560,24 +3556,27 @@ function createSpectatorLoungeDecor() {
     sconceLight.position.set(x, y, z - 0.18);
     scene.add(sconceLight);
   };
-  addRaisedWoodAccents(
-    "pro-shop front",
-    proShopStartX,
-    proShopStartX + proShopWidth,
-    proShopFrontZ,
-    [
-      [proShopDoorCenterX - proShopDoorWidth / 2, proShopDoorCenterX + proShopDoorWidth / 2],
-      [proShopLeftWindowX - proShopCaseWidth / 2, proShopLeftWindowX + proShopCaseWidth / 2],
-      [proShopRightWindowX - proShopCaseWidth / 2, proShopRightWindowX + proShopCaseWidth / 2],
-    ]
-  );
-  addRaisedWoodAccents(
-    "restroom front",
-    restroomStartX,
-    restroomEndX,
-    restroomFrontZ,
-    restroomDoorXs.map((doorX) => [doorX - restroomDoorWidth / 2, doorX + restroomDoorWidth / 2])
-  );
+  const addTealOpeningHeader = (name, x, width, openingTopY, frontZ) => {
+    const header = new THREE.Mesh(
+      new THREE.BoxGeometry(width, topSurfaceY + wallHeight - openingTopY, 0.035),
+      retroTealWallMaterial
+    );
+    header.name = `${name} teal wall above opening`;
+    header.position.set(
+      x,
+      (openingTopY + topSurfaceY + wallHeight) / 2,
+      frontZ - 0.025
+    );
+    header.receiveShadow = true;
+    scene.add(header);
+  };
+  for (const windowX of [proShopLeftWindowX, proShopRightWindowX]) {
+    addTealOpeningHeader("pro-shop display", windowX, proShopCaseWidth, proShopCaseTopY, proShopFrontZ);
+  }
+  addTealOpeningHeader("pro-shop entrance", proShopDoorCenterX, proShopDoorWidth, topSurfaceY + proShopDoorHeight, proShopFrontZ);
+  for (const doorX of restroomDoorXs) {
+    addTealOpeningHeader("restroom entrance", doorX, restroomDoorWidth, topSurfaceY + restroomDoorHeight, restroomFrontZ);
+  }
   addCrownMolding("pro-shop front", proShopStartX, proShopStartX + proShopWidth, proShopFrontZ);
   addCrownMolding("restroom front", restroomStartX, restroomEndX, restroomFrontZ);
   for (const doorX of [proShopDoorCenterX, ...restroomDoorXs]) {
