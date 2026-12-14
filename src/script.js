@@ -3889,6 +3889,7 @@ function createSpectatorLoungeDecor() {
   );
   const sideDoorWidth = sideWalkwayWidth - 0.18;
   const sideDoorHeight = entranceHeight;
+  const sideDoorBaseY = LANE_SURFACE_Y;
   const sideDoorZ = overheadRectangle.position.z + 0.08;
   const walkwayStartZ = sideDoorZ;
   const walkwayEndZ = APPROACH_END_Z;
@@ -3897,19 +3898,34 @@ function createSpectatorLoungeDecor() {
   walkwayCanvas.width = 512;
   walkwayCanvas.height = 256;
   const walkwayContext = walkwayCanvas.getContext("2d");
-  walkwayContext.fillStyle = "#0d1214";
+  walkwayContext.fillStyle = "#101719";
   walkwayContext.fillRect(0, 0, walkwayCanvas.width, walkwayCanvas.height);
-  for (let fiber = 0; fiber < 1500; fiber += 1) {
-    const fiberX = (fiber * 73) % walkwayCanvas.width;
-    const fiberY = (fiber * 137) % walkwayCanvas.height;
-    walkwayContext.strokeStyle = fiber % 3 === 0
-      ? "rgba(105, 126, 125, 0.18)"
-      : "rgba(38, 58, 59, 0.32)";
-    walkwayContext.lineWidth = fiber % 5 === 0 ? 2 : 1;
+  for (let tuft = 0; tuft < 2600; tuft += 1) {
+    const fiberX = (tuft * 97) % walkwayCanvas.width;
+    const fiberY = (tuft * 181) % walkwayCanvas.height;
+    const fiberTone = tuft % 11 === 0
+      ? "rgba(145, 159, 151, 0.16)"
+      : tuft % 4 === 0
+        ? "rgba(61, 81, 80, 0.34)"
+        : "rgba(25, 40, 42, 0.48)";
+    walkwayContext.strokeStyle = fiberTone;
+    walkwayContext.lineWidth = tuft % 9 === 0 ? 2 : 1;
     walkwayContext.beginPath();
     walkwayContext.moveTo(fiberX, fiberY);
-    walkwayContext.lineTo(fiberX + 7 + (fiber % 5), fiberY + (fiber % 3) - 1);
+    walkwayContext.lineTo(
+      fiberX + 5 + (tuft % 7),
+      fiberY + ((tuft % 5) - 2) * 0.65
+    );
     walkwayContext.stroke();
+  }
+  walkwayContext.fillStyle = "rgba(4, 8, 9, 0.28)";
+  for (let fleck = 0; fleck < 180; fleck += 1) {
+    walkwayContext.fillRect(
+      (fleck * 211) % walkwayCanvas.width,
+      (fleck * 83) % walkwayCanvas.height,
+      1 + (fleck % 3),
+      1 + (fleck % 2)
+    );
   }
   const walkwayTexture = new THREE.CanvasTexture(walkwayCanvas);
   walkwayTexture.wrapS = THREE.RepeatWrapping;
@@ -3996,7 +4012,7 @@ function createSpectatorLoungeDecor() {
       wallHeight - sideDoorHeight,
       buildingWallThickness,
       walkwayX,
-      topSurfaceY + sideDoorHeight + (wallHeight - sideDoorHeight) / 2,
+      sideDoorBaseY + sideDoorHeight + (wallHeight - sideDoorHeight) / 2,
       sideDoorZ
     );
     const sideDoor = new THREE.Mesh(
@@ -4004,7 +4020,7 @@ function createSpectatorLoungeDecor() {
       sideDoorMaterial
     );
     sideDoor.name = `${sideName} pinsetter-end entrance door`;
-    sideDoor.position.set(walkwayX, topSurfaceY + sideDoorHeight / 2, sideDoorZ + 0.11);
+    sideDoor.position.set(walkwayX, sideDoorBaseY + sideDoorHeight / 2, sideDoorZ + 0.11);
     sideDoor.castShadow = true;
     scene.add(sideDoor);
     const sideDoorFrameMaterial = new THREE.MeshStandardMaterial({
@@ -4013,9 +4029,9 @@ function createSpectatorLoungeDecor() {
       metalness: 0.46,
     });
     for (const [frameX, frameY, frameWidth, frameHeight] of [
-      [walkwayX - sideDoorWidth / 2 - 0.07, topSurfaceY + sideDoorHeight / 2, 0.1, sideDoorHeight + 0.16],
-      [walkwayX + sideDoorWidth / 2 + 0.07, topSurfaceY + sideDoorHeight / 2, 0.1, sideDoorHeight + 0.16],
-      [walkwayX, topSurfaceY + sideDoorHeight + 0.07, sideDoorWidth + 0.26, 0.1],
+      [walkwayX - sideDoorWidth / 2 - 0.07, sideDoorBaseY + sideDoorHeight / 2, 0.1, sideDoorHeight + 0.16],
+      [walkwayX + sideDoorWidth / 2 + 0.07, sideDoorBaseY + sideDoorHeight / 2, 0.1, sideDoorHeight + 0.16],
+      [walkwayX, sideDoorBaseY + sideDoorHeight + 0.07, sideDoorWidth + 0.26, 0.1],
     ]) {
       const frame = new THREE.Mesh(
         new THREE.BoxGeometry(frameWidth, frameHeight, 0.1),
@@ -4033,7 +4049,7 @@ function createSpectatorLoungeDecor() {
     sideDoorHandle.name = `${sideName} side door handle`;
     sideDoorHandle.position.set(
       walkwayX + 0.26,
-      topSurfaceY + sideDoorHeight / 2,
+      sideDoorBaseY + sideDoorHeight / 2,
       sideDoorZ + 0.17
     );
     sideDoorHandle.castShadow = true;
