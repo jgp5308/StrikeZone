@@ -3591,9 +3591,30 @@ function createSpectatorLoungeDecor() {
       scene.add(doorTrim);
     }
   }
-  addWallSconce("pro-shop left", proShopLeftWindowX - proShopCaseWidth / 2 - 0.32, topSurfaceY + 2.45, proShopFrontZ - 0.1);
-  addWallSconce("pro-shop right", proShopRightWindowX + proShopCaseWidth / 2 + 0.32, topSurfaceY + 2.45, proShopFrontZ - 0.1);
   addWallSconce("restroom center", (restroomStartX + restroomEndX) / 2, topSurfaceY + 2.55, restroomFrontZ - 0.1);
+  for (const windowX of [proShopLeftWindowX, proShopRightWindowX]) {
+    const lowerCaseWall = new THREE.Mesh(
+      new THREE.BoxGeometry(proShopCaseWidth, proShopCaseBottomY - topSurfaceY, 0.035),
+      retroWalnutWallMaterial
+    );
+    lowerCaseWall.name = "walnut wainscoting beneath pro-shop ball display window";
+    lowerCaseWall.position.set(
+      windowX,
+      topSurfaceY + (proShopCaseBottomY - topSurfaceY) / 2,
+      proShopFrontZ - 0.025
+    );
+    lowerCaseWall.castShadow = true;
+    lowerCaseWall.receiveShadow = true;
+    scene.add(lowerCaseWall);
+    const lowerCaseTrim = new THREE.Mesh(
+      new THREE.BoxGeometry(proShopCaseWidth + 0.12, 0.07, 0.05),
+      retroWallTrimMaterial
+    );
+    lowerCaseTrim.name = "walnut trim beneath pro-shop ball display window";
+    lowerCaseTrim.position.set(windowX, proShopCaseBottomY - 0.03, proShopFrontZ - 0.05);
+    lowerCaseTrim.castShadow = true;
+    scene.add(lowerCaseTrim);
+  }
   const artworkCanvas = document.createElement("canvas");
   artworkCanvas.width = 320;
   artworkCanvas.height = 240;
