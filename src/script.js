@@ -3166,6 +3166,16 @@ function createSpectatorLoungeDecor() {
       );
     }
     addRestroomSolid(
+      "restroom wall above door and neon sign",
+      restroomDoorWidth,
+      proShopHeight - restroomDoorHeight,
+      0.12,
+      doorX,
+      topSurfaceY + restroomDoorHeight + (proShopHeight - restroomDoorHeight) / 2,
+      restroomFrontZ + 0.06,
+      restroomWallMaterial
+    );
+    addRestroomSolid(
       "closed restroom door",
       restroomDoorWidth,
       restroomDoorHeight,
