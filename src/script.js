@@ -2701,13 +2701,13 @@ function createSpectatorLoungeDecor() {
     proShopFrontZ + 0.1
   );
   const proShopDoorHeader = new THREE.Mesh(
-    new THREE.BoxGeometry(proShopDoorWidth, proShopHeight - proShopDoorHeight, 0.12),
+    new THREE.BoxGeometry(proShopDoorWidth, proShopHeight - entranceHeight, 0.12),
     barTabletopMaterial
   );
   proShopDoorHeader.name = "solid pro-shop wall above entrance door";
   proShopDoorHeader.position.set(
     proShopDoorCenterX,
-    topSurfaceY + proShopDoorHeight + (proShopHeight - proShopDoorHeight) / 2,
+    topSurfaceY + entranceHeight + (proShopHeight - entranceHeight) / 2,
     proShopFrontZ + 0.1
   );
   proShopDoorHeader.castShadow = true;
@@ -2715,10 +2715,10 @@ function createSpectatorLoungeDecor() {
   scene.add(proShopDoorHeader);
   addProShopCollider(
     proShopDoorWidth,
-    proShopHeight - proShopDoorHeight,
+    proShopHeight - entranceHeight,
     0.12,
     proShopDoorCenterX,
-    topSurfaceY + proShopDoorHeight + (proShopHeight - proShopDoorHeight) / 2,
+    topSurfaceY + entranceHeight + (proShopHeight - entranceHeight) / 2,
     proShopFrontZ + 0.1
   );
   for (const [name, x, width] of [
