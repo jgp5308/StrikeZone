@@ -3886,8 +3886,10 @@ function createSpectatorLoungeDecor() {
   );
   const sideDoorWidth = sideWalkwayWidth - 0.18;
   const sideDoorHeight = entranceHeight;
-  const sideDoorZ = pinsetterCenterZ;
-  const walkwayDepth = sideDoorZ - buildingFloorFrontZ;
+  const sideDoorZ = overheadRectangle.position.z + 0.08;
+  const walkwayStartZ = sideDoorZ;
+  const walkwayEndZ = APPROACH_END_Z;
+  const walkwayDepth = walkwayEndZ - walkwayStartZ;
   const walkwayMaterial = new THREE.MeshStandardMaterial({
     color: 0x111719,
     roughness: 0.94,
@@ -3905,7 +3907,7 @@ function createSpectatorLoungeDecor() {
     walkway.position.set(
       walkwayX,
       LANE_SURFACE_Y - 0.02,
-      buildingFloorFrontZ + walkwayDepth / 2
+      walkwayStartZ + walkwayDepth / 2
     );
     walkway.receiveShadow = true;
     scene.add(walkway);
