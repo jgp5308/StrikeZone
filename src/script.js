@@ -3225,7 +3225,7 @@ function createSpectatorLoungeDecor() {
   restroomSignContext.font = "bold 44px sans-serif";
   const restroomSignTexture = new THREE.CanvasTexture(restroomSignCanvas);
   restroomSignTexture.colorSpace = THREE.SRGBColorSpace;
-  for (const [label, doorX] of [["MEN", restroomDoorXs[0]], ["WOMEN", restroomDoorXs[1]]]) {
+  for (const [label, doorX] of []) {
     const signCanvas = document.createElement("canvas");
     signCanvas.width = 512;
     signCanvas.height = 160;
@@ -3326,14 +3326,6 @@ function createSpectatorLoungeDecor() {
       frame.castShadow = true;
       scene.add(frame);
     }
-    const signBacking = new THREE.Mesh(
-      new THREE.BoxGeometry(1.22, 0.42, 0.06),
-      restroomFrontTrimMaterial
-    );
-    signBacking.name = "restroom sign walnut backing";
-    signBacking.position.set(doorX, topSurfaceY + restroomDoorHeight + 0.25, restroomFrontZ - 0.005);
-    signBacking.castShadow = true;
-    scene.add(signBacking);
     const roomStartX = roomIndex === 0 ? restroomStartX : restroomStartX + restroomRoomWidth;
     const roomEndX = roomIndex === 0 ? restroomStartX + restroomRoomWidth : restroomEndX;
     const doorLeft = doorX - restroomDoorWidth / 2;
