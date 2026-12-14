@@ -3467,8 +3467,8 @@ function createSpectatorLoungeDecor() {
       upperWall.receiveShadow = true;
       scene.add(upperWall);
       for (const [stripeName, stripeY, stripeMaterial] of [
-        ["coral", topSurfaceY + 2.02, spectatorCoralMaterial],
-        ["cream", topSurfaceY + 2.18, spectatorCreamMaterial],
+        ["coral", topSurfaceY + 2.16, spectatorCoralMaterial],
+        ["cream", topSurfaceY + 2.32, spectatorCreamMaterial],
       ]) {
         const stripe = new THREE.Mesh(
           new THREE.BoxGeometry(segmentWidth, 0.07, 0.045),
@@ -3729,16 +3729,27 @@ function createSpectatorLoungeDecor() {
 
   const stripeWidth = maxX - minX;
   for (const stripe of [
-    { y: topSurfaceY + 1.93, material: spectatorCreamMaterial },
-    { y: topSurfaceY + 1.77, material: spectatorCoralMaterial },
+    { y: topSurfaceY + 2.16, material: spectatorCreamMaterial },
+    { y: topSurfaceY + 2.32, material: spectatorCoralMaterial },
   ]) {
-    const accentStripe = new THREE.Mesh(
-      new THREE.BoxGeometry(stripeWidth, 0.075, 0.025),
-      stripe.material
-    );
-    accentStripe.position.set((minX + maxX) / 2, stripe.y, wallZ - 0.14);
-    accentStripe.receiveShadow = true;
-    scene.add(accentStripe);
+    for (const [stripeStartX, stripeEndX] of [
+      [minX, entranceCenterX - entranceWidth / 2],
+      [entranceCenterX + entranceWidth / 2, maxX],
+    ]) {
+      const segmentWidth = stripeEndX - stripeStartX;
+      if (segmentWidth <= 0.05) continue;
+      const accentStripe = new THREE.Mesh(
+        new THREE.BoxGeometry(segmentWidth, 0.075, 0.025),
+        stripe.material
+      );
+      accentStripe.position.set(
+        (stripeStartX + stripeEndX) / 2,
+        stripe.y,
+        wallZ - 0.14
+      );
+      accentStripe.receiveShadow = true;
+      scene.add(accentStripe);
+    }
   }
 
   const panelDivisionCount = Math.max(4, Math.floor(stripeWidth / 1.5));
