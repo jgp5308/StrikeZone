@@ -3208,16 +3208,26 @@ function createSpectatorLoungeDecor() {
     signContext.strokeStyle = "#c18a55";
     signContext.lineWidth = 8;
     signContext.strokeRect(8, 8, signCanvas.width - 16, signCanvas.height - 16);
-    signContext.fillStyle = "#f4e3bb";
     signContext.textAlign = "center";
     signContext.textBaseline = "middle";
     signContext.font = "bold 44px sans-serif";
+    signContext.shadowColor = "#20aeb0";
+    signContext.shadowBlur = 22;
+    signContext.fillStyle = "#20aeb0";
+    signContext.fillText(label, signCanvas.width / 2, signCanvas.height / 2);
+    signContext.shadowBlur = 5;
+    signContext.fillStyle = "#fff0c8";
     signContext.fillText(label, signCanvas.width / 2, signCanvas.height / 2);
     const signTexture = new THREE.CanvasTexture(signCanvas);
     signTexture.colorSpace = THREE.SRGBColorSpace;
     const sign = new THREE.Mesh(
       new THREE.PlaneGeometry(label === "WOMEN" ? 0.85 : 0.68, 0.28),
-      new THREE.MeshBasicMaterial({ map: signTexture, side: THREE.DoubleSide })
+      new THREE.MeshBasicMaterial({
+        map: signTexture,
+        transparent: true,
+        blending: THREE.AdditiveBlending,
+        side: THREE.DoubleSide,
+      })
     );
     sign.name = `${label.toLowerCase()} restroom sign`;
     sign.rotation.y = Math.PI;
@@ -3285,14 +3295,6 @@ function createSpectatorLoungeDecor() {
       frame.castShadow = true;
       scene.add(frame);
     }
-    const entryMat = new THREE.Mesh(
-      new THREE.BoxGeometry(restroomDoorWidth + 0.28, 0.035, 0.58),
-      new THREE.MeshStandardMaterial({ color: 0x172e32, roughness: 0.82, metalness: 0.02 })
-    );
-    entryMat.name = "restroom entrance mat";
-    entryMat.position.set(doorX, topSurfaceY + 0.035, restroomFrontZ - 0.32);
-    entryMat.receiveShadow = true;
-    scene.add(entryMat);
     const signBacking = new THREE.Mesh(
       new THREE.BoxGeometry(0.98, 0.36, 0.06),
       restroomFrontTrimMaterial
