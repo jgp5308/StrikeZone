@@ -3485,6 +3485,142 @@ function createSpectatorLoungeDecor() {
     restroomFrontZ,
     restroomDoorXs.map((doorX) => [doorX - restroomDoorWidth / 2, doorX + restroomDoorWidth / 2])
   );
+  const addRaisedWoodAccents = (name, startX, endX, frontZ, openings = []) => {
+    const boundaries = [startX, ...openings.flatMap(([openStart, openEnd]) => [openStart, openEnd]), endX]
+      .filter((boundary) => boundary >= startX && boundary <= endX)
+      .sort((left, right) => left - right);
+    for (let boundaryIndex = 0; boundaryIndex < boundaries.length - 1; boundaryIndex += 2) {
+      const segmentStartX = boundaries[boundaryIndex];
+      const segmentEndX = boundaries[boundaryIndex + 1];
+      for (let panelX = segmentStartX + 0.72; panelX < segmentEndX - 0.18; panelX += 1.8) {
+        const panel = new THREE.Mesh(
+          new THREE.BoxGeometry(0.16, wallHeight - 0.24, 0.08),
+          retroWalnutWallMaterial
+        );
+        panel.name = `${name} raised walnut vertical accent panel`;
+        panel.position.set(panelX, topSurfaceY + (wallHeight - 0.24) / 2, frontZ - 0.065);
+        panel.castShadow = true;
+        panel.receiveShadow = true;
+        scene.add(panel);
+        const panelCap = new THREE.Mesh(
+          new THREE.BoxGeometry(0.22, 0.045, 0.1),
+          retroWallTrimMaterial
+        );
+        panelCap.name = `${name} raised accent cap`;
+        panelCap.position.set(panelX, topSurfaceY + wallHeight - 0.14, frontZ - 0.07);
+        panelCap.castShadow = true;
+        scene.add(panelCap);
+      }
+    }
+  };
+  const addCrownMolding = (name, startX, endX, frontZ) => {
+    const crown = new THREE.Mesh(
+      new THREE.BoxGeometry(endX - startX, 0.14, 0.18),
+      retroWalnutWallMaterial
+    );
+    crown.name = `${name} walnut crown molding`;
+    crown.position.set((startX + endX) / 2, topSurfaceY + wallHeight - 0.07, frontZ - 0.055);
+    crown.castShadow = true;
+    scene.add(crown);
+  };
+  const addWallSconce = (name, x, y, z) => {
+    const sconceBack = new THREE.Mesh(
+      new THREE.BoxGeometry(0.12, 0.28, 0.08),
+      new THREE.MeshStandardMaterial({ color: 0x8c6237, roughness: 0.28, metalness: 0.55 })
+    );
+    sconceBack.name = `${name} brass wall sconce backing`;
+    sconceBack.position.set(x, y, z);
+    sconceBack.castShadow = true;
+    scene.add(sconceBack);
+    const sconceGlow = new THREE.Mesh(
+      new THREE.SphereGeometry(0.09, 12, 8),
+      new THREE.MeshBasicMaterial({ color: 0xffd28a })
+    );
+    sconceGlow.name = `${name} warm sconce lamp`;
+    sconceGlow.position.set(x, y, z - 0.06);
+    scene.add(sconceGlow);
+    const sconceLight = new THREE.PointLight(0xffbd72, 0.34, 3.2, 2);
+    sconceLight.name = `${name} warm sconce light`;
+    sconceLight.position.set(x, y, z - 0.18);
+    scene.add(sconceLight);
+  };
+  addRaisedWoodAccents(
+    "pro-shop front",
+    proShopStartX,
+    proShopStartX + proShopWidth,
+    proShopFrontZ,
+    [
+      [proShopDoorCenterX - proShopDoorWidth / 2, proShopDoorCenterX + proShopDoorWidth / 2],
+      [proShopLeftWindowX - proShopCaseWidth / 2, proShopLeftWindowX + proShopCaseWidth / 2],
+      [proShopRightWindowX - proShopCaseWidth / 2, proShopRightWindowX + proShopCaseWidth / 2],
+    ]
+  );
+  addRaisedWoodAccents(
+    "restroom front",
+    restroomStartX,
+    restroomEndX,
+    restroomFrontZ,
+    restroomDoorXs.map((doorX) => [doorX - restroomDoorWidth / 2, doorX + restroomDoorWidth / 2])
+  );
+  addCrownMolding("pro-shop front", proShopStartX, proShopStartX + proShopWidth, proShopFrontZ);
+  addCrownMolding("restroom front", restroomStartX, restroomEndX, restroomFrontZ);
+  for (const doorX of [proShopDoorCenterX, ...restroomDoorXs]) {
+    const doorIsProShop = doorX === proShopDoorCenterX;
+    const doorWidth = doorIsProShop ? proShopDoorWidth : restroomDoorWidth;
+    const doorHeight = doorIsProShop ? proShopDoorHeight : restroomDoorHeight;
+    const doorFrontZ = doorIsProShop ? proShopFrontZ : restroomFrontZ;
+    for (const [frameX, frameY, frameWidth, frameHeight] of [
+      [doorX - doorWidth / 2 - 0.07, topSurfaceY + doorHeight / 2, 0.12, doorHeight + 0.18],
+      [doorX + doorWidth / 2 + 0.07, topSurfaceY + doorHeight / 2, 0.12, doorHeight + 0.18],
+      [doorX, topSurfaceY + doorHeight + 0.07, doorWidth + 0.26, 0.12],
+    ]) {
+      const doorTrim = new THREE.Mesh(
+        new THREE.BoxGeometry(frameWidth, frameHeight, 0.1),
+        retroWalnutWallMaterial
+      );
+      doorTrim.name = "continuous walnut doorway surround";
+      doorTrim.position.set(frameX, frameY, doorFrontZ - 0.08);
+      doorTrim.castShadow = true;
+      scene.add(doorTrim);
+    }
+  }
+  addWallSconce("pro-shop left", proShopLeftWindowX - proShopCaseWidth / 2 - 0.32, topSurfaceY + 2.45, proShopFrontZ - 0.1);
+  addWallSconce("pro-shop right", proShopRightWindowX + proShopCaseWidth / 2 + 0.32, topSurfaceY + 2.45, proShopFrontZ - 0.1);
+  addWallSconce("restroom center", (restroomStartX + restroomEndX) / 2, topSurfaceY + 2.55, restroomFrontZ - 0.1);
+  const artworkCanvas = document.createElement("canvas");
+  artworkCanvas.width = 320;
+  artworkCanvas.height = 240;
+  const artworkContext = artworkCanvas.getContext("2d");
+  artworkContext.fillStyle = "#efe0bd";
+  artworkContext.fillRect(0, 0, artworkCanvas.width, artworkCanvas.height);
+  artworkContext.fillStyle = "#315d62";
+  artworkContext.fillRect(0, 145, artworkCanvas.width, 95);
+  artworkContext.fillStyle = "#c9574c";
+  artworkContext.beginPath();
+  artworkContext.arc(160, 112, 36, 0, Math.PI * 2);
+  artworkContext.fill();
+  artworkContext.fillStyle = "#f8e7bf";
+  artworkContext.fillRect(75, 175, 170, 9);
+  const artworkTexture = new THREE.CanvasTexture(artworkCanvas);
+  artworkTexture.colorSpace = THREE.SRGBColorSpace;
+  for (const [artIndex, artX] of [restroomStartX + 1.1, restroomEndX - 1.1].entries()) {
+    const frame = new THREE.Mesh(
+      new THREE.BoxGeometry(0.98, 0.78, 0.08),
+      retroWalnutWallMaterial
+    );
+    frame.name = "framed vintage bowling wall art walnut frame";
+    frame.position.set(artX, topSurfaceY + 3.02, restroomFrontZ - 0.075);
+    frame.castShadow = true;
+    scene.add(frame);
+    const art = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.78, 0.58),
+      new THREE.MeshStandardMaterial({ map: artworkTexture, roughness: 0.7 })
+    );
+    art.name = `vintage bowling wall illustration ${artIndex + 1}`;
+    art.rotation.y = Math.PI;
+    art.position.set(artX, topSurfaceY + 3.02, restroomFrontZ - 0.125);
+    scene.add(art);
+  }
 
   const wainscot = new THREE.Mesh(
     new THREE.BoxGeometry(maxX - minX, 0.52, 0.16),
