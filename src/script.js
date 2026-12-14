@@ -3854,16 +3854,19 @@ function createSpectatorLoungeDecor() {
     metalness: 0.03,
   });
   const addBuildingShellPart = (name, width, height, depth, x, y, z) => {
+    const requestedTopY = y + height / 2;
+    const adjustedHeight = Math.max(0.05, requestedTopY - LANE_SURFACE_Y);
+    const adjustedCenterY = LANE_SURFACE_Y + adjustedHeight / 2;
     const wallPart = new THREE.Mesh(
-      new THREE.BoxGeometry(width, height, depth),
+      new THREE.BoxGeometry(width, adjustedHeight, depth),
       buildingWallMaterial
     );
     wallPart.name = name;
-    wallPart.position.set(x, y, z);
+    wallPart.position.set(x, adjustedCenterY, z);
     wallPart.castShadow = true;
     wallPart.receiveShadow = true;
     scene.add(wallPart);
-    addProShopCollider(width, height, depth, x, y, z);
+    addProShopCollider(width, adjustedHeight, depth, x, adjustedCenterY, z);
   };
   const buildingWallCenterY = topSurfaceY + wallHeight / 2;
   addBuildingShellPart(
@@ -3890,10 +3893,57 @@ function createSpectatorLoungeDecor() {
   const walkwayStartZ = sideDoorZ;
   const walkwayEndZ = APPROACH_END_Z;
   const walkwayDepth = walkwayEndZ - walkwayStartZ;
+  const walkwayCanvas = document.createElement("canvas");
+  walkwayCanvas.width = 512;
+  walkwayCanvas.height = 256;
+  const walkwayContext = walkwayCanvas.getContext("2d");
+  walkwayContext.fillStyle = "#0d1214";
+  walkwayContext.fillRect(0, 0, walkwayCanvas.width, walkwayCanvas.height);
+  for (let fiber = 0; fiber < 1500; fiber += 1) {
+    const fiberX = (fiber * 73) % walkwayCanvas.width;
+    const fiberY = (fiber * 137) % walkwayCanvas.height;
+    walkwayContext.strokeStyle = fiber % 3 === 0
+      ? "rgba(105, 126, 125, 0.18)"
+      : "rgba(38, 58, 59, 0.32)";
+    walkwayContext.lineWidth = fiber % 5 === 0 ? 2 : 1;
+    walkwayContext.beginPath();
+    walkwayContext.moveTo(fiberX, fiberY);
+    walkwayContext.lineTo(fiberX + 7 + (fiber % 5), fiberY + (fiber % 3) - 1);
+    walkwayContext.stroke();
+  }
+  const walkwayTexture = new THREE.CanvasTexture(walkwayCanvas);
+  walkwayTexture.wrapS = THREE.RepeatWrapping;
+  walkwayTexture.wrapT = THREE.RepeatWrapping;
+  walkwayTexture.repeat.set(1, Math.max(1, walkwayDepth / 2.5));
+  walkwayTexture.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  walkwayTexture.colorSpace = THREE.SRGBColorSpace;
+  const walkwayBumpCanvas = document.createElement("canvas");
+  walkwayBumpCanvas.width = walkwayCanvas.width;
+  walkwayBumpCanvas.height = walkwayCanvas.height;
+  const walkwayBumpContext = walkwayBumpCanvas.getContext("2d");
+  walkwayBumpContext.fillStyle = "#808080";
+  walkwayBumpContext.fillRect(0, 0, walkwayBumpCanvas.width, walkwayBumpCanvas.height);
+  walkwayBumpContext.strokeStyle = "rgba(220, 220, 220, 0.55)";
+  walkwayBumpContext.lineWidth = 1;
+  for (let fiber = 0; fiber < 900; fiber += 1) {
+    const fiberX = (fiber * 61) % walkwayBumpCanvas.width;
+    const fiberY = (fiber * 149) % walkwayBumpCanvas.height;
+    walkwayBumpContext.beginPath();
+    walkwayBumpContext.moveTo(fiberX, fiberY);
+    walkwayBumpContext.lineTo(fiberX + 6 + (fiber % 4), fiberY);
+    walkwayBumpContext.stroke();
+  }
+  const walkwayBumpTexture = new THREE.CanvasTexture(walkwayBumpCanvas);
+  walkwayBumpTexture.wrapS = THREE.RepeatWrapping;
+  walkwayBumpTexture.wrapT = THREE.RepeatWrapping;
+  walkwayBumpTexture.repeat.copy(walkwayTexture.repeat);
   const walkwayMaterial = new THREE.MeshStandardMaterial({
     color: 0x111719,
+    map: walkwayTexture,
     roughness: 0.94,
     metalness: 0.02,
+    bumpMap: walkwayBumpTexture,
+    bumpScale: 0.022,
   });
   for (const [walkwayName, walkwayX] of [
     ["left", (buildingLeftX + laneOneLeftGutterX) / 2],
