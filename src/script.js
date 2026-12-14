@@ -3797,10 +3797,23 @@ function createSpectatorLoungeDecor() {
     pinLightSource.position.set(lightX, topSurfaceY + 2.45, wallZ - 0.3);
     scene.add(pinLightSource);
   }
-  const buildingWidth = floor.geometry.parameters.width;
-  const buildingDepth = floor.geometry.parameters.depth;
-  const buildingCenterX = floor.position.x;
-  const buildingCenterZ = floor.position.z;
+  const shellVisualLanePairGap =
+    SECOND_LANE_CENTER_X - LANE_WIDTH - GUTTER_WIDTH_WORLD;
+  const shellVisualLanePairStartX =
+    SECOND_LANE_CENTER_X * 2 - shellVisualLanePairGap + GUTTER_WIDTH_WORLD;
+  const shellLane20PairStartX = shellVisualLanePairStartX * 9;
+  const buildingLeftX = -LANE_WIDTH / 2 - GUTTER_WIDTH_WORLD;
+  const buildingRightX =
+    shellLane20PairStartX +
+    SECOND_LANE_CENTER_X +
+    LANE_WIDTH / 2 +
+    GUTTER_WIDTH_WORLD;
+  const buildingWidth = buildingRightX - buildingLeftX;
+  const buildingCenterX = (buildingLeftX + buildingRightX) / 2;
+  const buildingFloorFrontZ = floor.position.z - floor.geometry.parameters.depth / 2;
+  const buildingBackZ = wallZ;
+  const buildingDepth = buildingBackZ - buildingFloorFrontZ;
+  const buildingCenterZ = (buildingFloorFrontZ + buildingBackZ) / 2;
   const buildingWallThickness = 0.2;
   const buildingWallMaterial = new THREE.MeshStandardMaterial({
     color: 0x26343a,
@@ -3825,7 +3838,7 @@ function createSpectatorLoungeDecor() {
     buildingWallThickness,
     wallHeight,
     buildingDepth + buildingWallThickness,
-    buildingCenterX - buildingWidth / 2,
+    buildingLeftX,
     buildingWallCenterY,
     buildingCenterZ
   );
@@ -3834,7 +3847,7 @@ function createSpectatorLoungeDecor() {
     buildingWallThickness,
     wallHeight,
     buildingDepth + buildingWallThickness,
-    buildingCenterX + buildingWidth / 2,
+    buildingRightX,
     buildingWallCenterY,
     buildingCenterZ
   );
@@ -3845,16 +3858,36 @@ function createSpectatorLoungeDecor() {
     buildingWallThickness,
     buildingCenterX,
     buildingWallCenterY,
-    buildingCenterZ - buildingDepth / 2
+    buildingFloorFrontZ
   );
+  const buildingBackWallLeftWidth = entranceCenterX - entranceWidth / 2 - buildingLeftX;
+  const buildingBackWallRightWidth = buildingRightX - (entranceCenterX + entranceWidth / 2);
   addBuildingShellPart(
-    "full building front perimeter wall",
-    buildingWidth,
+    "full building back wall left of entrance",
+    buildingBackWallLeftWidth,
     wallHeight,
     buildingWallThickness,
-    buildingCenterX,
+    buildingLeftX + buildingBackWallLeftWidth / 2,
     buildingWallCenterY,
-    buildingCenterZ + buildingDepth / 2
+    buildingBackZ
+  );
+  addBuildingShellPart(
+    "full building back wall right of entrance",
+    buildingBackWallRightWidth,
+    wallHeight,
+    buildingWallThickness,
+    buildingRightX - buildingBackWallRightWidth / 2,
+    buildingWallCenterY,
+    buildingBackZ
+  );
+  addBuildingShellPart(
+    "full building back wall above entrance",
+    entranceWidth,
+    wallHeight - entranceHeight,
+    buildingWallThickness,
+    entranceCenterX,
+    topSurfaceY + entranceHeight + (wallHeight - entranceHeight) / 2,
+    buildingBackZ
   );
   const buildingRoof = new THREE.Mesh(
     new THREE.BoxGeometry(
