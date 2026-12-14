@@ -3381,6 +3381,111 @@ function createSpectatorLoungeDecor() {
     scene.add(restroomSconce);
   }
 
+  const retroWalnutWallMaterial = new THREE.MeshStandardMaterial({
+    color: 0x5a3422,
+    map: spectatorWalnutTexture,
+    roughness: 0.48,
+    metalness: 0.04,
+  });
+  const retroTealWallMaterial = new THREE.MeshStandardMaterial({
+    color: 0x315d62,
+    roughness: 0.68,
+    metalness: 0.01,
+  });
+  const retroWallTrimMaterial = new THREE.MeshStandardMaterial({
+    color: 0x6a3a25,
+    roughness: 0.38,
+    metalness: 0.08,
+  });
+  const addRetroWallTreatment = (name, startX, endX, frontZ, openings = []) => {
+    const boundaries = [startX, ...openings.flatMap(([openStart, openEnd]) => [openStart, openEnd]), endX]
+      .filter((boundary) => boundary >= startX && boundary <= endX)
+      .sort((left, right) => left - right);
+    for (let boundaryIndex = 0; boundaryIndex < boundaries.length - 1; boundaryIndex += 2) {
+      const segmentStartX = boundaries[boundaryIndex];
+      const segmentEndX = boundaries[boundaryIndex + 1];
+      const segmentWidth = segmentEndX - segmentStartX;
+      if (segmentWidth <= 0.08) continue;
+      const segmentCenterX = (segmentStartX + segmentEndX) / 2;
+      const lowerWall = new THREE.Mesh(
+        new THREE.BoxGeometry(segmentWidth, 3 * WORLD_UNITS_PER_FOOT, 0.035),
+        retroWalnutWallMaterial
+      );
+      lowerWall.name = `${name} walnut wainscoting`;
+      lowerWall.position.set(segmentCenterX, topSurfaceY + 1.5 * WORLD_UNITS_PER_FOOT, frontZ - 0.025);
+      lowerWall.castShadow = true;
+      scene.add(lowerWall);
+      const upperWall = new THREE.Mesh(
+        new THREE.BoxGeometry(segmentWidth, wallHeight - 3 * WORLD_UNITS_PER_FOOT, 0.035),
+        retroTealWallMaterial
+      );
+      upperWall.name = `${name} muted teal wall finish`;
+      upperWall.position.set(
+        segmentCenterX,
+        topSurfaceY + 3 * WORLD_UNITS_PER_FOOT + (wallHeight - 3 * WORLD_UNITS_PER_FOOT) / 2,
+        frontZ - 0.025
+      );
+      upperWall.receiveShadow = true;
+      scene.add(upperWall);
+      for (const [stripeName, stripeY, stripeMaterial] of [
+        ["coral", topSurfaceY + 2.02, spectatorCoralMaterial],
+        ["cream", topSurfaceY + 2.18, spectatorCreamMaterial],
+      ]) {
+        const stripe = new THREE.Mesh(
+          new THREE.BoxGeometry(segmentWidth, 0.07, 0.045),
+          stripeMaterial
+        );
+        stripe.name = `${name} ${stripeName} horizontal accent stripe`;
+        stripe.position.set(segmentCenterX, stripeY, frontZ - 0.05);
+        stripe.castShadow = true;
+        scene.add(stripe);
+      }
+      const divider = new THREE.Mesh(
+        new THREE.BoxGeometry(segmentWidth, 0.08, 0.05),
+        retroWallTrimMaterial
+      );
+      divider.name = `${name} decorative walnut wainscot trim`;
+      divider.position.set(segmentCenterX, topSurfaceY + 3 * WORLD_UNITS_PER_FOOT, frontZ - 0.05);
+      divider.castShadow = true;
+      scene.add(divider);
+      for (let divisionX = segmentStartX + 0.48; divisionX < segmentEndX - 0.12; divisionX += 0.9) {
+        const verticalDivision = new THREE.Mesh(
+          new THREE.BoxGeometry(0.035, 3 * WORLD_UNITS_PER_FOOT - 0.08, 0.045),
+          retroWallTrimMaterial
+        );
+        verticalDivision.name = `${name} vertical walnut panel division`;
+        verticalDivision.position.set(divisionX, topSurfaceY + 1.5 * WORLD_UNITS_PER_FOOT, frontZ - 0.05);
+        verticalDivision.castShadow = true;
+        scene.add(verticalDivision);
+      }
+      const brassDetail = new THREE.Mesh(
+        new THREE.BoxGeometry(Math.min(0.55, segmentWidth - 0.1), 0.025, 0.05),
+        new THREE.MeshStandardMaterial({ color: 0xc18a55, roughness: 0.28, metalness: 0.46 })
+      );
+      brassDetail.name = `${name} brass wall detail`;
+      brassDetail.position.set(segmentCenterX, topSurfaceY + 2.34, frontZ - 0.055);
+      scene.add(brassDetail);
+    }
+  };
+  addRetroWallTreatment(
+    "pro-shop front",
+    proShopStartX,
+    proShopStartX + proShopWidth,
+    proShopFrontZ,
+    [
+      [proShopDoorCenterX - proShopDoorWidth / 2, proShopDoorCenterX + proShopDoorWidth / 2],
+      [proShopLeftWindowX - proShopCaseWidth / 2, proShopLeftWindowX + proShopCaseWidth / 2],
+      [proShopRightWindowX - proShopCaseWidth / 2, proShopRightWindowX + proShopCaseWidth / 2],
+    ]
+  );
+  addRetroWallTreatment(
+    "restroom front",
+    restroomStartX,
+    restroomEndX,
+    restroomFrontZ,
+    restroomDoorXs.map((doorX) => [doorX - restroomDoorWidth / 2, doorX + restroomDoorWidth / 2])
+  );
+
   const wainscot = new THREE.Mesh(
     new THREE.BoxGeometry(maxX - minX, 0.52, 0.16),
     barTabletopMaterial
