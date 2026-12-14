@@ -3831,12 +3831,16 @@ function createSpectatorLoungeDecor() {
   const shellVisualLanePairStartX =
     SECOND_LANE_CENTER_X * 2 - shellVisualLanePairGap + GUTTER_WIDTH_WORLD;
   const shellLane20PairStartX = shellVisualLanePairStartX * 9;
-  const buildingLeftX = -LANE_WIDTH / 2 - GUTTER_WIDTH_WORLD;
-  const buildingRightX =
+  const laneOneLeftGutterX = -LANE_WIDTH / 2 - GUTTER_WIDTH_WORLD;
+  const laneTwentyRightGutterX =
     shellLane20PairStartX +
     SECOND_LANE_CENTER_X +
     LANE_WIDTH / 2 +
     GUTTER_WIDTH_WORLD;
+  const sideWalkwayWidth = 1.5;
+  const buildingLeftX = laneOneLeftGutterX - sideWalkwayWidth;
+  const buildingRightX =
+    laneTwentyRightGutterX + sideWalkwayWidth;
   const buildingWidth = buildingRightX - buildingLeftX;
   const buildingCenterX = (buildingLeftX + buildingRightX) / 2;
   const buildingFloorFrontZ = floor.position.z - floor.geometry.parameters.depth / 2;
@@ -3862,24 +3866,105 @@ function createSpectatorLoungeDecor() {
     addProShopCollider(width, height, depth, x, y, z);
   };
   const buildingWallCenterY = topSurfaceY + wallHeight / 2;
-  addBuildingShellPart(
-    "full building left perimeter wall",
-    buildingWallThickness,
-    wallHeight,
-    buildingDepth + buildingWallThickness,
-    buildingLeftX,
-    buildingWallCenterY,
-    buildingCenterZ
-  );
-  addBuildingShellPart(
-    "full building right perimeter wall",
-    buildingWallThickness,
-    wallHeight,
-    buildingDepth + buildingWallThickness,
-    buildingRightX,
-    buildingWallCenterY,
-    buildingCenterZ
-  );
+  const sideDoorWidth = 1.2;
+  const sideDoorHeight = entranceHeight;
+  const sideDoorZ = pinsetterCenterZ;
+  for (const [sideName, sideX] of [
+    ["left", buildingLeftX],
+    ["right", buildingRightX],
+  ]) {
+    for (const [segmentStartZ, segmentEndZ] of [
+      [buildingFloorFrontZ, sideDoorZ - sideDoorWidth / 2],
+      [sideDoorZ + sideDoorWidth / 2, buildingBackZ],
+    ]) {
+      if (segmentEndZ - segmentStartZ <= 0.04) continue;
+      addBuildingShellPart(
+        `full building ${sideName} perimeter wall section`,
+        buildingWallThickness,
+        wallHeight,
+        segmentEndZ - segmentStartZ,
+        sideX,
+        buildingWallCenterY,
+        (segmentStartZ + segmentEndZ) / 2
+      );
+    }
+    addBuildingShellPart(
+      `full building ${sideName} wall above side door`,
+      buildingWallThickness,
+      wallHeight - sideDoorHeight,
+      sideDoorWidth,
+      sideX,
+      topSurfaceY + sideDoorHeight + (wallHeight - sideDoorHeight) / 2,
+      sideDoorZ
+    );
+  }
+  const walkwayMaterial = new THREE.MeshStandardMaterial({
+    color: 0x344f52,
+    roughness: 0.72,
+    metalness: 0.02,
+  });
+  for (const [walkwayName, walkwayX] of [
+    ["left", (buildingLeftX + laneOneLeftGutterX) / 2],
+    ["right", (laneTwentyRightGutterX + buildingRightX) / 2],
+  ]) {
+    const walkway = new THREE.Mesh(
+      new THREE.BoxGeometry(sideWalkwayWidth, 0.04, buildingDepth),
+      walkwayMaterial
+    );
+    walkway.name = `${walkwayName} full-length side walkway`;
+    walkway.position.set(walkwayX, topSurfaceY - 0.02, buildingCenterZ);
+    walkway.receiveShadow = true;
+    scene.add(walkway);
+  }
+  const sideDoorMaterial = new THREE.MeshStandardMaterial({
+    color: 0x326f73,
+    roughness: 0.34,
+    metalness: 0.08,
+  });
+  for (const [sideName, sideX, inward] of [
+    ["left", buildingLeftX, 1],
+    ["right", buildingRightX, -1],
+  ]) {
+    const sideDoor = new THREE.Mesh(
+      new THREE.BoxGeometry(0.06, sideDoorHeight, sideDoorWidth),
+      sideDoorMaterial
+    );
+    sideDoor.name = `${sideName} pinsetter-side entrance door`;
+    sideDoor.position.set(sideX + inward * 0.11, topSurfaceY + sideDoorHeight / 2, sideDoorZ);
+    sideDoor.castShadow = true;
+    scene.add(sideDoor);
+    const sideDoorFrameMaterial = new THREE.MeshStandardMaterial({
+      color: 0xc18a55,
+      roughness: 0.28,
+      metalness: 0.46,
+    });
+    for (const [frameY, frameZ, frameWidth, frameHeight] of [
+      [topSurfaceY + sideDoorHeight / 2, sideDoorZ - sideDoorWidth / 2 - 0.07, 0.1, sideDoorHeight + 0.16],
+      [topSurfaceY + sideDoorHeight / 2, sideDoorZ + sideDoorWidth / 2 + 0.07, 0.1, sideDoorHeight + 0.16],
+      [topSurfaceY + sideDoorHeight + 0.07, sideDoorZ, sideDoorWidth + 0.26, 0.1],
+    ]) {
+      const frame = new THREE.Mesh(
+        new THREE.BoxGeometry(0.1, frameHeight, frameWidth),
+        sideDoorFrameMaterial
+      );
+      frame.name = `${sideName} side door architectural frame`;
+      frame.position.set(sideX + inward * 0.15, frameY, frameZ);
+      frame.castShadow = true;
+      scene.add(frame);
+    }
+    const sideDoorHandle = new THREE.Mesh(
+      new THREE.SphereGeometry(0.055, 12, 8),
+      sideDoorFrameMaterial
+    );
+    sideDoorHandle.name = `${sideName} side door handle`;
+    sideDoorHandle.position.set(
+      sideX + inward * 0.18,
+      topSurfaceY + sideDoorHeight / 2,
+      sideDoorZ + inward * 0.26
+    );
+    sideDoorHandle.castShadow = true;
+    scene.add(sideDoorHandle);
+  }
   addBuildingShellPart(
     "full building rear perimeter wall",
     buildingWidth,
