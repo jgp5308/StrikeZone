@@ -3448,7 +3448,7 @@ function createSpectatorLoungeDecor() {
       divider.position.set(segmentCenterX, topSurfaceY + 3 * WORLD_UNITS_PER_FOOT, frontZ - 0.05);
       divider.castShadow = true;
       scene.add(divider);
-      for (let divisionX = segmentStartX + 0.48; divisionX < segmentEndX - 0.12; divisionX += 0.9) {
+      for (let divisionX = segmentStartX + 0.48; divisionX < segmentEndX - 0.12; divisionX += 1.1) {
         const verticalDivision = new THREE.Mesh(
           new THREE.BoxGeometry(0.035, 3 * WORLD_UNITS_PER_FOOT - 0.08, 0.045),
           retroWallTrimMaterial
@@ -3492,9 +3492,9 @@ function createSpectatorLoungeDecor() {
     for (let boundaryIndex = 0; boundaryIndex < boundaries.length - 1; boundaryIndex += 2) {
       const segmentStartX = boundaries[boundaryIndex];
       const segmentEndX = boundaries[boundaryIndex + 1];
-      for (let panelX = segmentStartX + 0.72; panelX < segmentEndX - 0.18; panelX += 1.8) {
+      for (let panelX = segmentStartX + 0.8; panelX < segmentEndX - 0.2; panelX += 2.4) {
         const panel = new THREE.Mesh(
-          new THREE.BoxGeometry(0.16, wallHeight - 0.24, 0.08),
+          new THREE.BoxGeometry(0.2, wallHeight - 0.24, 0.08),
           retroWalnutWallMaterial
         );
         panel.name = `${name} raised walnut vertical accent panel`;
@@ -3503,13 +3503,29 @@ function createSpectatorLoungeDecor() {
         panel.receiveShadow = true;
         scene.add(panel);
         const panelCap = new THREE.Mesh(
-          new THREE.BoxGeometry(0.22, 0.045, 0.1),
+          new THREE.BoxGeometry(0.28, 0.045, 0.1),
           retroWallTrimMaterial
         );
         panelCap.name = `${name} raised accent cap`;
         panelCap.position.set(panelX, topSurfaceY + wallHeight - 0.14, frontZ - 0.07);
         panelCap.castShadow = true;
         scene.add(panelCap);
+        const insetFrame = new THREE.Mesh(
+          new THREE.BoxGeometry(0.82, 0.72, 0.045),
+          retroWallTrimMaterial
+        );
+        insetFrame.name = `${name} lower wainscot inset frame`;
+        insetFrame.position.set(panelX, topSurfaceY + 0.72, frontZ - 0.075);
+        insetFrame.castShadow = true;
+        scene.add(insetFrame);
+        const insetPanel = new THREE.Mesh(
+          new THREE.BoxGeometry(0.68, 0.58, 0.05),
+          spectatorCreamMaterial
+        );
+        insetPanel.name = `${name} lower wainscot inset panel`;
+        insetPanel.position.set(panelX, topSurfaceY + 0.72, frontZ - 0.09);
+        insetPanel.receiveShadow = true;
+        scene.add(insetPanel);
       }
     }
   };
@@ -3525,7 +3541,7 @@ function createSpectatorLoungeDecor() {
   };
   const addWallSconce = (name, x, y, z) => {
     const sconceBack = new THREE.Mesh(
-      new THREE.BoxGeometry(0.12, 0.28, 0.08),
+      new THREE.BoxGeometry(0.2, 0.42, 0.1),
       new THREE.MeshStandardMaterial({ color: 0x8c6237, roughness: 0.28, metalness: 0.55 })
     );
     sconceBack.name = `${name} brass wall sconce backing`;
@@ -3533,13 +3549,13 @@ function createSpectatorLoungeDecor() {
     sconceBack.castShadow = true;
     scene.add(sconceBack);
     const sconceGlow = new THREE.Mesh(
-      new THREE.SphereGeometry(0.09, 12, 8),
+      new THREE.SphereGeometry(0.12, 12, 8),
       new THREE.MeshBasicMaterial({ color: 0xffd28a })
     );
     sconceGlow.name = `${name} warm sconce lamp`;
     sconceGlow.position.set(x, y, z - 0.06);
     scene.add(sconceGlow);
-    const sconceLight = new THREE.PointLight(0xffbd72, 0.34, 3.2, 2);
+    const sconceLight = new THREE.PointLight(0xffbd72, 0.48, 4.0, 2);
     sconceLight.name = `${name} warm sconce light`;
     sconceLight.position.set(x, y, z - 0.18);
     scene.add(sconceLight);
@@ -3612,6 +3628,14 @@ function createSpectatorLoungeDecor() {
     frame.position.set(artX, topSurfaceY + 3.02, restroomFrontZ - 0.075);
     frame.castShadow = true;
     scene.add(frame);
+    const artMat = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.88, 0.68),
+      new THREE.MeshBasicMaterial({ color: 0xf0e2c4, side: THREE.DoubleSide })
+    );
+    artMat.name = "cream mat around vintage bowling wall art";
+    artMat.rotation.y = Math.PI;
+    artMat.position.set(artX, topSurfaceY + 3.02, restroomFrontZ - 0.115);
+    scene.add(artMat);
     const art = new THREE.Mesh(
       new THREE.PlaneGeometry(0.78, 0.58),
       new THREE.MeshStandardMaterial({ map: artworkTexture, roughness: 0.7 })
