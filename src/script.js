@@ -3231,6 +3231,90 @@ function createSpectatorLoungeDecor() {
     (restroomFrontZ + wallZ) / 2
   );
   scene.add(restroomLight);
+  const restroomCeiling = new THREE.Mesh(
+    new THREE.BoxGeometry(restroomWidth, 0.1, restroomDepth),
+    restroomWallMaterial
+  );
+  restroomCeiling.name = "restroom finished ceiling";
+  restroomCeiling.position.set(
+    (restroomStartX + restroomEndX) / 2,
+    topSurfaceY + proShopHeight + 0.05,
+    (restroomFrontZ + wallZ) / 2
+  );
+  restroomCeiling.receiveShadow = true;
+  scene.add(restroomCeiling);
+  const restroomFrontTrimMaterial = new THREE.MeshStandardMaterial({
+    color: 0x24140f,
+    roughness: 0.34,
+    metalness: 0.14,
+  });
+  for (const [trimName, trimY, trimHeight] of [
+    ["base", topSurfaceY + 0.08, 0.16],
+    ["upper", topSurfaceY + proShopHeight - 0.08, 0.16],
+  ]) {
+    const trim = new THREE.Mesh(
+      new THREE.BoxGeometry(restroomWidth + 0.18, trimHeight, 0.18),
+      restroomFrontTrimMaterial
+    );
+    trim.name = `restroom front ${trimName} walnut trim`;
+    trim.position.set(
+      (restroomStartX + restroomEndX) / 2,
+      trimY,
+      restroomFrontZ - 0.03
+    );
+    trim.castShadow = true;
+    scene.add(trim);
+  }
+  const restroomAccent = new THREE.Mesh(
+    new THREE.BoxGeometry(restroomWidth, 0.07, 0.08),
+    new THREE.MeshStandardMaterial({ color: 0x1d777b, roughness: 0.42, metalness: 0.08 })
+  );
+  restroomAccent.name = "deep teal restroom front accent band";
+  restroomAccent.position.set(
+    (restroomStartX + restroomEndX) / 2,
+    topSurfaceY + 1.08,
+    restroomFrontZ - 0.035
+  );
+  restroomAccent.castShadow = true;
+  scene.add(restroomAccent);
+  for (const doorX of restroomDoorXs) {
+    for (const [frameX, frameY, frameWidth, frameHeight] of [
+      [doorX - restroomDoorWidth / 2 - 0.06, topSurfaceY + restroomDoorHeight / 2, 0.1, restroomDoorHeight + 0.16],
+      [doorX + restroomDoorWidth / 2 + 0.06, topSurfaceY + restroomDoorHeight / 2, 0.1, restroomDoorHeight + 0.16],
+      [doorX, topSurfaceY + restroomDoorHeight + 0.06, restroomDoorWidth + 0.22, 0.1],
+    ]) {
+      const frame = new THREE.Mesh(
+        new THREE.BoxGeometry(frameWidth, frameHeight, 0.16),
+        restroomTrimMaterial
+      );
+      frame.name = "walnut restroom door trim";
+      frame.position.set(frameX, frameY, restroomFrontZ - 0.03);
+      frame.castShadow = true;
+      scene.add(frame);
+    }
+    const entryMat = new THREE.Mesh(
+      new THREE.BoxGeometry(restroomDoorWidth + 0.28, 0.035, 0.58),
+      new THREE.MeshStandardMaterial({ color: 0x172e32, roughness: 0.82, metalness: 0.02 })
+    );
+    entryMat.name = "restroom entrance mat";
+    entryMat.position.set(doorX, topSurfaceY + 0.035, restroomFrontZ - 0.32);
+    entryMat.receiveShadow = true;
+    scene.add(entryMat);
+    const signBacking = new THREE.Mesh(
+      new THREE.BoxGeometry(0.98, 0.36, 0.06),
+      restroomFrontTrimMaterial
+    );
+    signBacking.name = "restroom sign walnut backing";
+    signBacking.position.set(doorX, topSurfaceY + restroomDoorHeight + 0.25, restroomFrontZ - 0.005);
+    signBacking.castShadow = true;
+    scene.add(signBacking);
+  }
+  for (const lightX of [restroomStartX + 0.42, restroomEndX - 0.42]) {
+    const restroomSconce = new THREE.PointLight(0xffb96d, 0.32, 2.8, 2);
+    restroomSconce.name = "warm restroom wall sconce";
+    restroomSconce.position.set(lightX, topSurfaceY + 2.18, restroomFrontZ - 0.28);
+    scene.add(restroomSconce);
+  }
 
   const wainscot = new THREE.Mesh(
     new THREE.BoxGeometry(maxX - minX, 0.52, 0.16),
