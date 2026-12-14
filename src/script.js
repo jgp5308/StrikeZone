@@ -3475,7 +3475,7 @@ function createSpectatorLoungeDecor() {
           stripeMaterial
         );
         stripe.name = `${name} ${stripeName} horizontal accent stripe`;
-        stripe.position.set(segmentCenterX, stripeY, frontZ - 0.05);
+        stripe.position.set(segmentCenterX, stripeY, frontZ - 0.09);
         stripe.castShadow = true;
         scene.add(stripe);
       }
@@ -3736,7 +3736,7 @@ function createSpectatorLoungeDecor() {
       new THREE.BoxGeometry(stripeWidth, 0.075, 0.025),
       stripe.material
     );
-    accentStripe.position.set((minX + maxX) / 2, stripe.y, wallZ - 0.075);
+    accentStripe.position.set((minX + maxX) / 2, stripe.y, wallZ - 0.14);
     accentStripe.receiveShadow = true;
     scene.add(accentStripe);
   }
