@@ -3053,8 +3053,8 @@ function createSpectatorLoungeDecor() {
   const restroomEndX =
     restroomStartX + 3 * LANE_WIDTH + 4 * GUTTER_WIDTH_WORLD + 2 * carpetTileWorldSize;
   const restroomWidth = restroomEndX - restroomStartX;
-  const restroomDepth = 3.6;
-  const restroomFrontZ = wallZ - restroomDepth;
+  const restroomDepth = proShopDepth;
+  const restroomFrontZ = proShopFrontZ;
   const restroomDoorWidth = 0.92;
   const restroomDoorHeight = 2.35;
   const restroomRoomWidth = restroomWidth / 2;
@@ -3265,18 +3265,11 @@ function createSpectatorLoungeDecor() {
     trim.castShadow = true;
     scene.add(trim);
   }
-  const restroomAccent = new THREE.Mesh(
-    new THREE.BoxGeometry(restroomWidth, 0.07, 0.08),
-    new THREE.MeshStandardMaterial({ color: 0x1d777b, roughness: 0.42, metalness: 0.08 })
-  );
-  restroomAccent.name = "deep teal restroom front accent band";
-  restroomAccent.position.set(
-    (restroomStartX + restroomEndX) / 2,
-    topSurfaceY + 1.08,
-    restroomFrontZ - 0.035
-  );
-  restroomAccent.castShadow = true;
-  scene.add(restroomAccent);
+  const restroomAccentMaterial = new THREE.MeshStandardMaterial({
+    color: 0x1d777b,
+    roughness: 0.42,
+    metalness: 0.08,
+  });
   for (const doorX of restroomDoorXs) {
     for (const [frameX, frameY, frameWidth, frameHeight] of [
       [doorX - restroomDoorWidth / 2 - 0.06, topSurfaceY + restroomDoorHeight / 2, 0.1, restroomDoorHeight + 0.16],
@@ -3308,6 +3301,41 @@ function createSpectatorLoungeDecor() {
     signBacking.position.set(doorX, topSurfaceY + restroomDoorHeight + 0.25, restroomFrontZ - 0.005);
     signBacking.castShadow = true;
     scene.add(signBacking);
+    const roomStartX = roomIndex === 0 ? restroomStartX : restroomStartX + restroomRoomWidth;
+    const roomEndX = roomIndex === 0 ? restroomStartX + restroomRoomWidth : restroomEndX;
+    const doorLeft = doorX - restroomDoorWidth / 2;
+    const doorRight = doorX + restroomDoorWidth / 2;
+    for (const [panelStartX, panelEndX] of [[roomStartX, doorLeft], [doorRight, roomEndX]]) {
+      const panelWidth = panelEndX - panelStartX;
+      if (panelWidth <= 0.12) continue;
+      const accentPanel = new THREE.Mesh(
+        new THREE.BoxGeometry(panelWidth - 0.06, 0.07, 0.035),
+        restroomAccentMaterial
+      );
+      accentPanel.name = "segmented deep teal restroom wall accent";
+      accentPanel.position.set(
+        (panelStartX + panelEndX) / 2,
+        topSurfaceY + 1.08,
+        restroomFrontZ - 0.012
+      );
+      accentPanel.castShadow = true;
+      scene.add(accentPanel);
+      const slatCount = Math.max(1, Math.floor(panelWidth / 0.42));
+      for (let slatIndex = 0; slatIndex < slatCount; slatIndex += 1) {
+        const slat = new THREE.Mesh(
+          new THREE.BoxGeometry(0.035, 0.92, 0.04),
+          restroomTrimMaterial
+        );
+        slat.name = "vertical walnut restroom wall slat";
+        slat.position.set(
+          panelStartX + 0.16 + slatIndex * 0.42,
+          topSurfaceY + 1.58,
+          restroomFrontZ - 0.015
+        );
+        slat.castShadow = true;
+        scene.add(slat);
+      }
+    }
   }
   for (const lightX of [restroomStartX + 0.42, restroomEndX - 0.42]) {
     const restroomSconce = new THREE.PointLight(0xffb96d, 0.32, 2.8, 2);
