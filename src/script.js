@@ -3866,41 +3866,31 @@ function createSpectatorLoungeDecor() {
     addProShopCollider(width, height, depth, x, y, z);
   };
   const buildingWallCenterY = topSurfaceY + wallHeight / 2;
-  const sideDoorWidth = 1.2;
+  addBuildingShellPart(
+    "full building left perimeter wall",
+    buildingWallThickness,
+    wallHeight,
+    buildingDepth + buildingWallThickness,
+    buildingLeftX,
+    buildingWallCenterY,
+    buildingCenterZ
+  );
+  addBuildingShellPart(
+    "full building right perimeter wall",
+    buildingWallThickness,
+    wallHeight,
+    buildingDepth + buildingWallThickness,
+    buildingRightX,
+    buildingWallCenterY,
+    buildingCenterZ
+  );
+  const sideDoorWidth = sideWalkwayWidth - 0.18;
   const sideDoorHeight = entranceHeight;
   const sideDoorZ = pinsetterCenterZ;
-  for (const [sideName, sideX] of [
-    ["left", buildingLeftX],
-    ["right", buildingRightX],
-  ]) {
-    for (const [segmentStartZ, segmentEndZ] of [
-      [buildingFloorFrontZ, sideDoorZ - sideDoorWidth / 2],
-      [sideDoorZ + sideDoorWidth / 2, buildingBackZ],
-    ]) {
-      if (segmentEndZ - segmentStartZ <= 0.04) continue;
-      addBuildingShellPart(
-        `full building ${sideName} perimeter wall section`,
-        buildingWallThickness,
-        wallHeight,
-        segmentEndZ - segmentStartZ,
-        sideX,
-        buildingWallCenterY,
-        (segmentStartZ + segmentEndZ) / 2
-      );
-    }
-    addBuildingShellPart(
-      `full building ${sideName} wall above side door`,
-      buildingWallThickness,
-      wallHeight - sideDoorHeight,
-      sideDoorWidth,
-      sideX,
-      topSurfaceY + sideDoorHeight + (wallHeight - sideDoorHeight) / 2,
-      sideDoorZ
-    );
-  }
+  const walkwayDepth = sideDoorZ - buildingFloorFrontZ;
   const walkwayMaterial = new THREE.MeshStandardMaterial({
-    color: 0x344f52,
-    roughness: 0.72,
+    color: 0x111719,
+    roughness: 0.94,
     metalness: 0.02,
   });
   for (const [walkwayName, walkwayX] of [
@@ -3908,11 +3898,15 @@ function createSpectatorLoungeDecor() {
     ["right", (laneTwentyRightGutterX + buildingRightX) / 2],
   ]) {
     const walkway = new THREE.Mesh(
-      new THREE.BoxGeometry(sideWalkwayWidth, 0.04, buildingDepth),
+      new THREE.BoxGeometry(sideWalkwayWidth, 0.04, walkwayDepth),
       walkwayMaterial
     );
     walkway.name = `${walkwayName} full-length side walkway`;
-    walkway.position.set(walkwayX, topSurfaceY - 0.02, buildingCenterZ);
+    walkway.position.set(
+      walkwayX,
+      LANE_SURFACE_Y - 0.02,
+      buildingFloorFrontZ + walkwayDepth / 2
+    );
     walkway.receiveShadow = true;
     scene.add(walkway);
   }
@@ -3921,16 +3915,44 @@ function createSpectatorLoungeDecor() {
     roughness: 0.34,
     metalness: 0.08,
   });
-  for (const [sideName, sideX, inward] of [
-    ["left", buildingLeftX, 1],
-    ["right", buildingRightX, -1],
+  for (const [sideName, walkwayX] of [
+    ["left", (buildingLeftX + laneOneLeftGutterX) / 2],
+    ["right", (laneTwentyRightGutterX + buildingRightX) / 2],
   ]) {
+    const endWallLeftWidth = sideDoorWidth > 0 ? (sideWalkwayWidth - sideDoorWidth) / 2 : 0;
+    addBuildingShellPart(
+      `${sideName} walkway end wall left of door`,
+      endWallLeftWidth,
+      wallHeight,
+      buildingWallThickness,
+      walkwayX - (sideDoorWidth + endWallLeftWidth) / 2,
+      buildingWallCenterY,
+      sideDoorZ
+    );
+    addBuildingShellPart(
+      `${sideName} walkway end wall right of door`,
+      endWallLeftWidth,
+      wallHeight,
+      buildingWallThickness,
+      walkwayX + (sideDoorWidth + endWallLeftWidth) / 2,
+      buildingWallCenterY,
+      sideDoorZ
+    );
+    addBuildingShellPart(
+      `${sideName} walkway wall above pinsetter door`,
+      sideDoorWidth,
+      wallHeight - sideDoorHeight,
+      buildingWallThickness,
+      walkwayX,
+      topSurfaceY + sideDoorHeight + (wallHeight - sideDoorHeight) / 2,
+      sideDoorZ
+    );
     const sideDoor = new THREE.Mesh(
-      new THREE.BoxGeometry(0.06, sideDoorHeight, sideDoorWidth),
+      new THREE.BoxGeometry(sideDoorWidth, sideDoorHeight, 0.06),
       sideDoorMaterial
     );
-    sideDoor.name = `${sideName} pinsetter-side entrance door`;
-    sideDoor.position.set(sideX + inward * 0.11, topSurfaceY + sideDoorHeight / 2, sideDoorZ);
+    sideDoor.name = `${sideName} pinsetter-end entrance door`;
+    sideDoor.position.set(walkwayX, topSurfaceY + sideDoorHeight / 2, sideDoorZ + 0.11);
     sideDoor.castShadow = true;
     scene.add(sideDoor);
     const sideDoorFrameMaterial = new THREE.MeshStandardMaterial({
@@ -3938,17 +3960,17 @@ function createSpectatorLoungeDecor() {
       roughness: 0.28,
       metalness: 0.46,
     });
-    for (const [frameY, frameZ, frameWidth, frameHeight] of [
-      [topSurfaceY + sideDoorHeight / 2, sideDoorZ - sideDoorWidth / 2 - 0.07, 0.1, sideDoorHeight + 0.16],
-      [topSurfaceY + sideDoorHeight / 2, sideDoorZ + sideDoorWidth / 2 + 0.07, 0.1, sideDoorHeight + 0.16],
-      [topSurfaceY + sideDoorHeight + 0.07, sideDoorZ, sideDoorWidth + 0.26, 0.1],
+    for (const [frameX, frameY, frameWidth, frameHeight] of [
+      [walkwayX - sideDoorWidth / 2 - 0.07, topSurfaceY + sideDoorHeight / 2, 0.1, sideDoorHeight + 0.16],
+      [walkwayX + sideDoorWidth / 2 + 0.07, topSurfaceY + sideDoorHeight / 2, 0.1, sideDoorHeight + 0.16],
+      [walkwayX, topSurfaceY + sideDoorHeight + 0.07, sideDoorWidth + 0.26, 0.1],
     ]) {
       const frame = new THREE.Mesh(
-        new THREE.BoxGeometry(0.1, frameHeight, frameWidth),
+        new THREE.BoxGeometry(frameWidth, frameHeight, 0.1),
         sideDoorFrameMaterial
       );
       frame.name = `${sideName} side door architectural frame`;
-      frame.position.set(sideX + inward * 0.15, frameY, frameZ);
+      frame.position.set(frameX, frameY, sideDoorZ + 0.14);
       frame.castShadow = true;
       scene.add(frame);
     }
@@ -3958,9 +3980,9 @@ function createSpectatorLoungeDecor() {
     );
     sideDoorHandle.name = `${sideName} side door handle`;
     sideDoorHandle.position.set(
-      sideX + inward * 0.18,
+      walkwayX + 0.26,
       topSurfaceY + sideDoorHeight / 2,
-      sideDoorZ + inward * 0.26
+      sideDoorZ + 0.17
     );
     sideDoorHandle.castShadow = true;
     scene.add(sideDoorHandle);
