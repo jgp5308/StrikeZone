@@ -3273,17 +3273,50 @@ function createSpectatorLoungeDecor() {
   );
   scene.add(restroomLight);
   const restroomCeiling = new THREE.Mesh(
-    new THREE.BoxGeometry(restroomWidth, 0.1, restroomDepth),
+    new THREE.BoxGeometry(restroomWidth + 0.24, 0.14, restroomDepth + 0.24),
     restroomWallMaterial
   );
-  restroomCeiling.name = "restroom finished ceiling";
+  restroomCeiling.name = "continuous restroom roof connecting side walls";
   restroomCeiling.position.set(
     (restroomStartX + restroomEndX) / 2,
-    topSurfaceY + proShopHeight + 0.05,
+    topSurfaceY + proShopHeight + 0.07,
     (restroomFrontZ + wallZ) / 2
   );
+  restroomCeiling.castShadow = true;
   restroomCeiling.receiveShadow = true;
   scene.add(restroomCeiling);
+  for (const [capName, capX] of [
+    ["left", restroomStartX],
+    ["right", restroomEndX],
+  ]) {
+    const sideWallCap = new THREE.Mesh(
+      new THREE.BoxGeometry(0.18, proShopHeight + 0.12, restroomDepth + 0.12),
+      restroomTrimMaterial
+    );
+    sideWallCap.name = `${capName} restroom side wall connecting cap`;
+    sideWallCap.position.set(
+      capX,
+      topSurfaceY + (proShopHeight + 0.12) / 2,
+      (restroomFrontZ + wallZ) / 2
+    );
+    sideWallCap.castShadow = true;
+    sideWallCap.receiveShadow = true;
+    scene.add(sideWallCap);
+  }
+  for (const [edgeName, edgeZ] of [["front", restroomFrontZ], ["back", wallZ]]) {
+    const roofBeam = new THREE.Mesh(
+      new THREE.BoxGeometry(restroomWidth + 0.3, 0.12, 0.16),
+      restroomTrimMaterial
+    );
+    roofBeam.name = `${edgeName} restroom roof connecting beam`;
+    roofBeam.position.set(
+      (restroomStartX + restroomEndX) / 2,
+      topSurfaceY + proShopHeight + 0.02,
+      edgeZ
+    );
+    roofBeam.castShadow = true;
+    scene.add(roofBeam);
+  }
   const restroomFrontTrimMaterial = new THREE.MeshStandardMaterial({
     color: 0x24140f,
     roughness: 0.34,
