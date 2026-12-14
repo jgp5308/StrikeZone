@@ -3056,7 +3056,7 @@ function createSpectatorLoungeDecor() {
   const restroomDepth = proShopDepth;
   const restroomFrontZ = proShopFrontZ;
   const restroomDoorWidth = 0.92;
-  const restroomDoorHeight = 2.35;
+  const restroomDoorHeight = 3.0;
   const restroomRoomWidth = restroomWidth / 2;
   const restroomWallMaterial = new THREE.MeshStandardMaterial({
     color: 0x3a2118,
@@ -3221,7 +3221,7 @@ function createSpectatorLoungeDecor() {
     const signTexture = new THREE.CanvasTexture(signCanvas);
     signTexture.colorSpace = THREE.SRGBColorSpace;
     const sign = new THREE.Mesh(
-      new THREE.PlaneGeometry(label === "WOMEN" ? 0.85 : 0.68, 0.28),
+      new THREE.PlaneGeometry(label === "WOMEN" ? 1.02 : 0.82, 0.34),
       new THREE.MeshBasicMaterial({
         map: signTexture,
         transparent: true,
@@ -3231,8 +3231,12 @@ function createSpectatorLoungeDecor() {
     );
     sign.name = `${label.toLowerCase()} restroom sign`;
     sign.rotation.y = Math.PI;
-    sign.position.set(doorX, topSurfaceY + restroomDoorHeight + 0.25, restroomFrontZ - 0.02);
+    sign.position.set(doorX, topSurfaceY + restroomDoorHeight + 0.25, restroomFrontZ - 0.075);
     scene.add(sign);
+    const signGlow = new THREE.PointLight(0x20aeb0, 0.28, 1.8, 2);
+    signGlow.name = `${label.toLowerCase()} restroom neon glow`;
+    signGlow.position.set(doorX, topSurfaceY + restroomDoorHeight + 0.25, restroomFrontZ - 0.14);
+    scene.add(signGlow);
   }
   const restroomLight = new THREE.PointLight(0xffc878, 0.8, 6, 2);
   restroomLight.position.set(
