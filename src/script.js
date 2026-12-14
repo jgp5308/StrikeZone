@@ -1654,7 +1654,7 @@ function createSpectatorLoungeDecor() {
   loungeCarpet.receiveShadow = true;
   scene.add(loungeCarpet);
 
-  const wallHeight = 3.5;
+  const wallHeight = 4.2;
   const paintMaterial = new THREE.MeshStandardMaterial({
     color: 0x197f83,
     roughness: 0.72,
