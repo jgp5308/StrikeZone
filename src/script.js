@@ -3270,7 +3270,7 @@ function createSpectatorLoungeDecor() {
     roughness: 0.42,
     metalness: 0.08,
   });
-  for (const doorX of restroomDoorXs) {
+  for (const [roomIndex, doorX] of restroomDoorXs.entries()) {
     for (const [frameX, frameY, frameWidth, frameHeight] of [
       [doorX - restroomDoorWidth / 2 - 0.06, topSurfaceY + restroomDoorHeight / 2, 0.1, restroomDoorHeight + 0.16],
       [doorX + restroomDoorWidth / 2 + 0.06, topSurfaceY + restroomDoorHeight / 2, 0.1, restroomDoorHeight + 0.16],
