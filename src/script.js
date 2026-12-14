@@ -3225,7 +3225,7 @@ function createSpectatorLoungeDecor() {
   restroomSignContext.font = "bold 44px sans-serif";
   const restroomSignTexture = new THREE.CanvasTexture(restroomSignCanvas);
   restroomSignTexture.colorSpace = THREE.SRGBColorSpace;
-  for (const [label, doorX] of []) {
+  for (const [label, doorX] of [["MEN", restroomDoorXs[0]], ["WOMEN", restroomDoorXs[1]]]) {
     const signCanvas = document.createElement("canvas");
     signCanvas.width = 512;
     signCanvas.height = 160;
@@ -3610,7 +3610,7 @@ function createSpectatorLoungeDecor() {
   artworkContext.fillRect(75, 175, 170, 9);
   const artworkTexture = new THREE.CanvasTexture(artworkCanvas);
   artworkTexture.colorSpace = THREE.SRGBColorSpace;
-  for (const [artIndex, artX] of [restroomStartX + 1.1, restroomEndX - 1.1].entries()) {
+  for (const [artIndex, artX] of [].entries()) {
     const frame = new THREE.Mesh(
       new THREE.BoxGeometry(0.98, 0.78, 0.08),
       retroWalnutWallMaterial
