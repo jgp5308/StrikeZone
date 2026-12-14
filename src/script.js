@@ -3797,6 +3797,82 @@ function createSpectatorLoungeDecor() {
     pinLightSource.position.set(lightX, topSurfaceY + 2.45, wallZ - 0.3);
     scene.add(pinLightSource);
   }
+  const buildingWidth = floor.geometry.parameters.width;
+  const buildingDepth = floor.geometry.parameters.depth;
+  const buildingCenterX = floor.position.x;
+  const buildingCenterZ = floor.position.z;
+  const buildingWallThickness = 0.2;
+  const buildingWallMaterial = new THREE.MeshStandardMaterial({
+    color: 0x26343a,
+    roughness: 0.66,
+    metalness: 0.03,
+  });
+  const addBuildingShellPart = (name, width, height, depth, x, y, z) => {
+    const wallPart = new THREE.Mesh(
+      new THREE.BoxGeometry(width, height, depth),
+      buildingWallMaterial
+    );
+    wallPart.name = name;
+    wallPart.position.set(x, y, z);
+    wallPart.castShadow = true;
+    wallPart.receiveShadow = true;
+    scene.add(wallPart);
+    addProShopCollider(width, height, depth, x, y, z);
+  };
+  const buildingWallCenterY = topSurfaceY + wallHeight / 2;
+  addBuildingShellPart(
+    "full building left perimeter wall",
+    buildingWallThickness,
+    wallHeight,
+    buildingDepth + buildingWallThickness,
+    buildingCenterX - buildingWidth / 2,
+    buildingWallCenterY,
+    buildingCenterZ
+  );
+  addBuildingShellPart(
+    "full building right perimeter wall",
+    buildingWallThickness,
+    wallHeight,
+    buildingDepth + buildingWallThickness,
+    buildingCenterX + buildingWidth / 2,
+    buildingWallCenterY,
+    buildingCenterZ
+  );
+  addBuildingShellPart(
+    "full building rear perimeter wall",
+    buildingWidth,
+    wallHeight,
+    buildingWallThickness,
+    buildingCenterX,
+    buildingWallCenterY,
+    buildingCenterZ - buildingDepth / 2
+  );
+  addBuildingShellPart(
+    "full building front perimeter wall",
+    buildingWidth,
+    wallHeight,
+    buildingWallThickness,
+    buildingCenterX,
+    buildingWallCenterY,
+    buildingCenterZ + buildingDepth / 2
+  );
+  const buildingRoof = new THREE.Mesh(
+    new THREE.BoxGeometry(
+      buildingWidth + buildingWallThickness * 2,
+      0.16,
+      buildingDepth + buildingWallThickness * 2
+    ),
+    buildingWallMaterial
+  );
+  buildingRoof.name = "continuous roof over entire bowling alley building";
+  buildingRoof.position.set(
+    buildingCenterX,
+    topSurfaceY + wallHeight + 0.08,
+    buildingCenterZ
+  );
+  buildingRoof.castShadow = true;
+  buildingRoof.receiveShadow = true;
+  scene.add(buildingRoof);
 }
 
 function createStairGapBoxes() {
