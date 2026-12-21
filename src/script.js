@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { LANE_DESIGN, LANE_TEMPLATE } from "./lane-design.js";
+import { createPerformanceMonitor } from "./performance-monitor.js";
 import RAPIER from "@dimforge/rapier3d-compat";
 
 // Initialize Rapier
@@ -33,6 +34,7 @@ renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 document.body.appendChild(renderer.domElement);
+const performanceMonitor = createPerformanceMonitor(renderer);
 
 scene.add(new THREE.HemisphereLight(0xffffff, 0x24324a, 2));
 
@@ -7541,6 +7543,7 @@ function animate(currentTime = 0) {
   camera.rotation.set(pitch, yaw, 0, "YXZ");
   updateBallHighlight();
   renderer.render(scene, camera);
+  performanceMonitor.update(currentTime);
 }
 
 animate();

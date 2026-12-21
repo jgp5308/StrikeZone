@@ -18,6 +18,22 @@ canvas {
   display: block;
 }
 
+#performance-monitor {
+  position: fixed;
+  z-index: 3;
+  top: 8px;
+  left: 8px;
+  padding: 5px 7px;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  border-radius: 3px;
+  color: #dbeafe;
+  background: rgba(15, 23, 42, 0.78);
+  font: 11px/1.35 Consolas, "Courier New", monospace;
+  white-space: pre;
+  pointer-events: none;
+  user-select: none;
+}
+
 #crosshair {
   position: fixed;
   z-index: 2;
