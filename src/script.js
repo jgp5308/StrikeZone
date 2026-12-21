@@ -383,10 +383,12 @@ function updatePlayerJump(deltaSeconds) {
   }
 }
 
-const lane = new THREE.Mesh(
+const lane = new THREE.InstancedMesh(
   new THREE.BoxGeometry(LANE_WIDTH, 0.2, LANE_SURFACE_LENGTH_WORLD),
-  new THREE.MeshStandardMaterial({ color: LANE_WOOD_BASE_COLOR, roughness: 0.48 })
+  new THREE.MeshStandardMaterial({ color: LANE_WOOD_BASE_COLOR, roughness: 0.48 }),
+  20
 );
+lane.count = 0;
 lane.position.set(
   0,
   0,
@@ -394,6 +396,13 @@ lane.position.set(
 );
 lane.receiveShadow = true;
 scene.add(lane);
+const laneInstanceMatrix = new THREE.Matrix4();
+function addLaneSurface(centerX) {
+  laneInstanceMatrix.makeTranslation(centerX, 0, 0);
+  lane.setMatrixAt(lane.count, laneInstanceMatrix);
+  lane.count += 1;
+}
+addLaneSurface(0);
 
 const lanePhysicsBody = physicsWorld.createRigidBody(
   RAPIER.RigidBodyDesc.fixed().setTranslation(0, 0, lane.position.z)
@@ -409,27 +418,95 @@ physicsWorld.createCollider(
   lanePhysicsBody
 );
 
-const foulLine = new THREE.Mesh(
+const foulLine = new THREE.InstancedMesh(
   new THREE.BoxGeometry(LANE_WIDTH + 0.02, 0.004, FOUL_LINE_DEPTH_WORLD),
-  new THREE.MeshStandardMaterial({ color: 0x050505, roughness: 0.35 })
+  new THREE.MeshStandardMaterial({ color: 0x050505, roughness: 0.35 }),
+  20
 );
+foulLine.count = 0;
 foulLine.position.set(0, LANE_SURFACE_Y - 0.002, LANE_FRONT_Z);
 foulLine.receiveShadow = true;
 scene.add(foulLine);
+laneInstanceMatrix.makeTranslation(0, 0, 0);
+foulLine.setMatrixAt(foulLine.count, laneInstanceMatrix);
+foulLine.count += 1;
 
-const approach = new THREE.Mesh(
+const approach = new THREE.InstancedMesh(
   new THREE.BoxGeometry(APPROACH_WIDTH_WORLD, 0.2, APPROACH_LENGTH_WORLD),
-  new THREE.MeshStandardMaterial({ color: LANE_WOOD_BASE_COLOR, roughness: 0.48 })
+  new THREE.MeshStandardMaterial({ color: LANE_WOOD_BASE_COLOR, roughness: 0.48 }),
+  20
 );
+approach.count = 0;
 approach.position.set(0, 0, APPROACH_CENTER_Z);
 approach.receiveShadow = true;
 scene.add(approach);
+function addApproachSurface(centerX) {
+  laneInstanceMatrix.makeTranslation(centerX, 0, 0);
+  approach.setMatrixAt(approach.count, laneInstanceMatrix);
+  approach.count += 1;
+}
+addApproachSurface(0);
 
 const approachWoodMaterials = LANE_TEMPLATE.approachWoodMaterials.map((color) =>
   new THREE.MeshStandardMaterial({ color, roughness: 0.5 })
 );
 const approachWoodRunLengths = LANE_TEMPLATE.approachWoodRunLengths;
 const approachWoodRunMaterials = LANE_TEMPLATE.approachWoodRunMaterials;
+const staticLaneInstances = new Map();
+const STATIC_WOOD_INSTANCE_CAPACITY = 400;
+
+function addStaticLaneInstance(
+  key,
+  geometryFactory,
+  material,
+  capacity,
+  x,
+  y,
+  z,
+  name
+) {
+  let mesh = staticLaneInstances.get(key);
+  if (!mesh) {
+    mesh = new THREE.InstancedMesh(geometryFactory(), material, capacity);
+    mesh.name = name;
+    mesh.count = 0;
+    mesh.receiveShadow = true;
+    scene.add(mesh);
+    staticLaneInstances.set(key, mesh);
+  }
+  laneInstanceMatrix.makeTranslation(x, y, z);
+  mesh.setMatrixAt(mesh.count, laneInstanceMatrix);
+  mesh.count += 1;
+}
+
+function addLaneWoodRun(width, materialIndex, centerX, centerZ) {
+  const key = `lane-wood-${width.toFixed(6)}-${materialIndex}`;
+  addStaticLaneInstance(
+    key,
+    () => new THREE.BoxGeometry(width * 0.96, 0.006, LANE_SURFACE_LENGTH_WORLD),
+    approachWoodMaterials[materialIndex],
+    STATIC_WOOD_INSTANCE_CAPACITY,
+    centerX,
+    0.103,
+    centerZ,
+    "instanced lane wood runs"
+  );
+}
+
+function addApproachWoodRun(width, materialIndex, centerX) {
+  const key = `approach-wood-${width.toFixed(6)}-${materialIndex}`;
+  addStaticLaneInstance(
+    key,
+    () => new THREE.BoxGeometry(width * 0.96, 0.006, APPROACH_LENGTH_WORLD),
+    approachWoodMaterials[materialIndex],
+    STATIC_WOOD_INSTANCE_CAPACITY,
+    centerX,
+    0.103,
+    APPROACH_CENTER_Z,
+    "instanced approach wood runs"
+  );
+}
+
 const approachBoardMaterialIndices = [];
 let patternBoardIndex = 0;
 let patternRunIndex = 0;
@@ -454,19 +531,11 @@ while (approachBoardIndex < BOARD_COUNT) {
     BOARD_COUNT - approachBoardIndex
   );
   const runWidth = runLength * APPROACH_BOARD_WIDTH;
-  const woodVariation = new THREE.Mesh(
-    new THREE.BoxGeometry(runWidth * 0.96, 0.006, APPROACH_LENGTH_WORLD),
-    approachWoodMaterials[
-      approachWoodRunMaterials[approachRunIndex % approachWoodRunMaterials.length]
-    ]
+  addApproachWoodRun(
+    runWidth,
+    approachWoodRunMaterials[approachRunIndex % approachWoodRunMaterials.length],
+    -LANE_WIDTH / 2 + (approachBoardIndex + runLength / 2) * APPROACH_BOARD_WIDTH
   );
-  woodVariation.position.set(
-    -LANE_WIDTH / 2 + (approachBoardIndex + runLength / 2) * APPROACH_BOARD_WIDTH,
-    0.103,
-    APPROACH_CENTER_Z
-  );
-  woodVariation.receiveShadow = true;
-  scene.add(woodVariation);
   approachBoardIndex += runLength;
   approachRunIndex += 1;
 }
@@ -476,18 +545,12 @@ for (const side of [-1, 1]) {
     const matchingLaneBoardIndex = side < 0
       ? boardIndex
       : BOARD_COUNT - 1 - boardIndex;
-    const sideWood = new THREE.Mesh(
-      new THREE.BoxGeometry(BOARD_WIDTH * 0.96, 0.006, APPROACH_LENGTH_WORLD),
-      approachWoodMaterials[approachBoardMaterialIndices[matchingLaneBoardIndex]]
-    );
     const distanceFromLaneEdge = (boardIndex + 0.5) * BOARD_WIDTH;
-    sideWood.position.set(
-      side * (LANE_WIDTH / 2 + distanceFromLaneEdge),
-      0.103,
-      APPROACH_CENTER_Z
+    addApproachWoodRun(
+      BOARD_WIDTH,
+      approachBoardMaterialIndices[matchingLaneBoardIndex],
+      side * (LANE_WIDTH / 2 + distanceFromLaneEdge)
     );
-    sideWood.receiveShadow = true;
-    scene.add(sideWood);
   }
 }
 
@@ -499,19 +562,12 @@ while (laneBoardIndex < BOARD_COUNT) {
     BOARD_COUNT - laneBoardIndex
   );
   const runWidth = runLength * BOARD_WIDTH;
-  const woodContinuation = new THREE.Mesh(
-    new THREE.BoxGeometry(runWidth * 0.96, 0.006, LANE_SURFACE_LENGTH_WORLD),
-    approachWoodMaterials[
-      approachWoodRunMaterials[laneRunIndex % approachWoodRunMaterials.length]
-    ]
-  );
-  woodContinuation.position.set(
+  addLaneWoodRun(
+    runWidth,
+    approachWoodRunMaterials[laneRunIndex % approachWoodRunMaterials.length],
     -LANE_WIDTH / 2 + (laneBoardIndex + runLength / 2) * BOARD_WIDTH,
-    0.103,
-    lane.position.z
+    0
   );
-  woodContinuation.receiveShadow = true;
-  scene.add(woodContinuation);
   laneBoardIndex += runLength;
   laneRunIndex += 1;
 }
@@ -538,49 +594,64 @@ const approachBoardLineMaterial = new THREE.MeshStandardMaterial({
   color: 0xa77e50,
   roughness: 0.82,
 });
-for (
-  let boardBoundary = 1;
-  boardBoundary < BOARD_COUNT + APPROACH_SIDE_BOARD_COUNT * 2;
-  boardBoundary += 1
-) {
-  const boardLine = new THREE.Mesh(
-    new THREE.BoxGeometry(0.012, 0.012, APPROACH_LENGTH_WORLD),
-    approachBoardLineMaterial
-  );
-  boardLine.position.set(
-    -APPROACH_WIDTH_WORLD / 2 + boardBoundary * APPROACH_BOARD_WIDTH,
-    0.108,
-    APPROACH_CENTER_Z
-  );
-  scene.add(boardLine);
+const approachBoardLineCount = BOARD_COUNT + APPROACH_SIDE_BOARD_COUNT * 2 - 1;
+const APPROACH_PAIR_GAP_COUNT = 10;
+const approachBoardLines = new THREE.InstancedMesh(
+  new THREE.BoxGeometry(0.012, 0.012, APPROACH_LENGTH_WORLD),
+  approachBoardLineMaterial,
+  approachBoardLineCount * 20 + APPROACH_PAIR_GAP_COUNT * 100
+);
+approachBoardLines.count = 0;
+approachBoardLines.name = "instanced approach board dividing lines";
+scene.add(approachBoardLines);
+function addApproachBoardLines(centerX) {
+  for (let boundary = 1; boundary <= approachBoardLineCount; boundary += 1) {
+    laneInstanceMatrix.makeTranslation(
+      centerX - APPROACH_WIDTH_WORLD / 2 + boundary * APPROACH_BOARD_WIDTH,
+      0.108,
+      APPROACH_CENTER_Z
+    );
+    approachBoardLines.setMatrixAt(approachBoardLines.count, laneInstanceMatrix);
+    approachBoardLines.count += 1;
+  }
 }
+addApproachBoardLines(0);
 
 const approachDotMaterial = new THREE.MeshStandardMaterial({
   color: 0x050505,
   roughness: 0.55,
 });
+const approachDotGeometries = {
+  regular: new THREE.CylinderGeometry(0.035, 0.035, 0.012, 24),
+  center: new THREE.CylinderGeometry(0.045, 0.045, 0.012, 24),
+};
 const approachDotBoards = LANE_TEMPLATE.approachDots.boardNumbers;
 const approachDotDistancesFeet = LANE_TEMPLATE.approachDots.distanceFeet;
 function addApproachDots(centerX = 0) {
   for (const distanceFeet of approachDotDistancesFeet) {
     for (const boardNumber of approachDotBoards) {
       const isCenterDot = boardNumber === 20;
-      const dot = new THREE.Mesh(
-        new THREE.CylinderGeometry(
-            isCenterDot ? 0.045 : 0.035,
-            isCenterDot ? 0.045 : 0.035,
-          0.012,
-          24
-        ),
-        approachDotMaterial
-      );
-      dot.position.set(
+      const key = isCenterDot ? "approach-center-dots" : "approach-dots";
+      let dots = staticLaneInstances.get(key);
+      if (!dots) {
+        dots = new THREE.InstancedMesh(
+          isCenterDot ? approachDotGeometries.center : approachDotGeometries.regular,
+          approachDotMaterial,
+          20 * approachDotDistancesFeet.length * approachDotBoards.length
+        );
+        dots.count = 0;
+        dots.name = isCenterDot ? "instanced approach center dots" : "instanced approach dots";
+        dots.receiveShadow = true;
+        scene.add(dots);
+        staticLaneInstances.set(key, dots);
+      }
+      laneInstanceMatrix.makeTranslation(
         centerX + approachBoardCenter(boardNumber),
         0.112,
         LANE_FRONT_Z + (distanceFeet - 1) * WORLD_UNITS_PER_FOOT
       );
-      dot.receiveShadow = true;
-      scene.add(dot);
+      dots.setMatrixAt(dots.count, laneInstanceMatrix);
+      dots.count += 1;
     }
   }
 }
@@ -591,35 +662,31 @@ const boardLineMaterial = new THREE.MeshStandardMaterial({
   roughness: 0.82,
 });
 
-for (let boardBoundary = 1; boardBoundary < BOARD_COUNT; boardBoundary += 1) {
-  const boardLine = new THREE.Mesh(
-    new THREE.BoxGeometry(0.012, 0.012, LANE_SURFACE_LENGTH_WORLD),
-    boardLineMaterial
-  );
-  boardLine.position.set(
-    -LANE_WIDTH / 2 + boardBoundary * BOARD_WIDTH,
-    0.108,
-    lane.position.z
-  );
-  scene.add(boardLine);
+const laneBoardLineCount = BOARD_COUNT - 1;
+const laneBoardLines = new THREE.InstancedMesh(
+  new THREE.BoxGeometry(0.012, 0.012, LANE_SURFACE_LENGTH_WORLD),
+  boardLineMaterial,
+  laneBoardLineCount * 20
+);
+laneBoardLines.count = 0;
+laneBoardLines.name = "instanced lane board dividing lines";
+scene.add(laneBoardLines);
+function addLaneBoardLines(centerX) {
+  for (let boundary = 1; boundary <= laneBoardLineCount; boundary += 1) {
+    laneInstanceMatrix.makeTranslation(
+      centerX - LANE_WIDTH / 2 + boundary * BOARD_WIDTH,
+      0.108,
+      lane.position.z
+    );
+    laneBoardLines.setMatrixAt(laneBoardLines.count, laneInstanceMatrix);
+    laneBoardLines.count += 1;
+  }
 }
+addLaneBoardLines(0);
 
 function createAdjacentLaneVisual(centerX, laneIndex = 1) {
-  const adjacentLane = new THREE.Mesh(
-    new THREE.BoxGeometry(LANE_WIDTH, 0.2, LANE_SURFACE_LENGTH_WORLD),
-    lane.material.clone()
-  );
-  adjacentLane.position.set(centerX, 0, lane.position.z);
-  adjacentLane.receiveShadow = true;
-  scene.add(adjacentLane);
-
-  const adjacentApproach = new THREE.Mesh(
-    new THREE.BoxGeometry(APPROACH_WIDTH_WORLD, 0.2, APPROACH_LENGTH_WORLD),
-    approach.material.clone()
-  );
-  adjacentApproach.position.set(centerX, 0, APPROACH_CENTER_Z);
-  adjacentApproach.receiveShadow = true;
-  scene.add(adjacentApproach);
+  addLaneSurface(centerX);
+  addApproachSurface(centerX);
 
   const approachBoardMaterialIndices = [];
   let approachPatternIndex = 0;
@@ -650,18 +717,11 @@ function createAdjacentLaneVisual(centerX, laneIndex = 1) {
       BOARD_COUNT - approachBoardIndex
     );
     const runWidth = runLength * APPROACH_BOARD_WIDTH;
-    const woodRun = new THREE.Mesh(
-      new THREE.BoxGeometry(runWidth * 0.96, 0.006, APPROACH_LENGTH_WORLD),
-      approachWoodMaterials[
-        approachWoodRunMaterials[approachRunIndex % approachWoodRunMaterials.length]
-      ]
+    addApproachWoodRun(
+      runWidth,
+      approachWoodRunMaterials[approachRunIndex % approachWoodRunMaterials.length],
+      centerX - LANE_WIDTH / 2 + (approachBoardIndex + runLength / 2) * APPROACH_BOARD_WIDTH
     );
-    woodRun.position.set(
-      centerX - LANE_WIDTH / 2 + (approachBoardIndex + runLength / 2) * APPROACH_BOARD_WIDTH,
-      0.103,
-      APPROACH_CENTER_Z
-    );
-    scene.add(woodRun);
     approachBoardIndex += runLength;
     approachRunIndex += 1;
   }
@@ -671,26 +731,18 @@ function createAdjacentLaneVisual(centerX, laneIndex = 1) {
       const matchingLaneBoardIndex = side < 0
         ? boardIndex
         : BOARD_COUNT - 1 - boardIndex;
-      const sideWood = new THREE.Mesh(
-        new THREE.BoxGeometry(BOARD_WIDTH * 0.96, 0.006, APPROACH_LENGTH_WORLD),
-        approachWoodMaterials[approachBoardMaterialIndices[matchingLaneBoardIndex]]
-      );
       const distanceFromLaneEdge = (boardIndex + 0.5) * BOARD_WIDTH;
-      sideWood.position.set(
-        centerX + side * (LANE_WIDTH / 2 + distanceFromLaneEdge),
-        0.103,
-        APPROACH_CENTER_Z
+      addApproachWoodRun(
+        BOARD_WIDTH,
+        approachBoardMaterialIndices[matchingLaneBoardIndex],
+        centerX + side * (LANE_WIDTH / 2 + distanceFromLaneEdge)
       );
-      scene.add(sideWood);
     }
   }
 
-  const adjacentFoulLine = new THREE.Mesh(
-    new THREE.BoxGeometry(LANE_WIDTH + 0.02, 0.004, FOUL_LINE_DEPTH_WORLD),
-    foulLine.material.clone()
-  );
-  adjacentFoulLine.position.set(centerX, LANE_SURFACE_Y - 0.002, LANE_FRONT_Z);
-  scene.add(adjacentFoulLine);
+  laneInstanceMatrix.makeTranslation(centerX, 0, 0);
+  foulLine.setMatrixAt(foulLine.count, laneInstanceMatrix);
+  foulLine.count += 1;
 
   let boardIndex = 0;
   let runIndex = 0;
@@ -700,34 +752,17 @@ function createAdjacentLaneVisual(centerX, laneIndex = 1) {
       BOARD_COUNT - boardIndex
     );
     const runWidth = runLength * BOARD_WIDTH;
-    const woodRun = new THREE.Mesh(
-      new THREE.BoxGeometry(runWidth * 0.96, 0.006, LANE_SURFACE_LENGTH_WORLD),
-      approachWoodMaterials[
-        approachWoodRunMaterials[runIndex % approachWoodRunMaterials.length]
-      ]
-    );
-    woodRun.position.set(
+    addLaneWoodRun(
+      runWidth,
+      approachWoodRunMaterials[runIndex % approachWoodRunMaterials.length],
       centerX - LANE_WIDTH / 2 + (boardIndex + runLength / 2) * BOARD_WIDTH,
-      0.103,
-      lane.position.z
+      0
     );
-    scene.add(woodRun);
     boardIndex += runLength;
     runIndex += 1;
   }
 
-  for (let boundary = 1; boundary < BOARD_COUNT; boundary += 1) {
-    const laneLine = new THREE.Mesh(
-      new THREE.BoxGeometry(0.012, 0.012, LANE_SURFACE_LENGTH_WORLD),
-      boardLineMaterial
-    );
-    laneLine.position.set(
-      centerX - LANE_WIDTH / 2 + boundary * BOARD_WIDTH,
-      0.108,
-      lane.position.z
-    );
-    scene.add(laneLine);
-  }
+  addLaneBoardLines(centerX);
 
   for (let arrowIndex = 0; arrowIndex < targetBoardNumbers.length; arrowIndex += 1) {
     addTargetArrow(
@@ -737,22 +772,7 @@ function createAdjacentLaneVisual(centerX, laneIndex = 1) {
     );
   }
 
-  for (
-    let boundary = 1;
-    boundary < BOARD_COUNT + APPROACH_SIDE_BOARD_COUNT * 2;
-    boundary += 1
-  ) {
-    const approachLine = new THREE.Mesh(
-      new THREE.BoxGeometry(0.012, 0.012, APPROACH_LENGTH_WORLD),
-      approachBoardLineMaterial
-    );
-    approachLine.position.set(
-      centerX - APPROACH_WIDTH_WORLD / 2 + boundary * APPROACH_BOARD_WIDTH,
-      0.108,
-      APPROACH_CENTER_Z
-    );
-    scene.add(approachLine);
-  }
+  addApproachBoardLines(centerX);
 
   for (const piece of pinsetterPieces) {
     const clone = piece.clone();
@@ -792,32 +812,30 @@ function fillBetweenLaneApproaches(centerX = 0) {
     const material = approachWoodMaterials[
       approachWoodRunMaterials[runIndex % approachWoodRunMaterials.length]
     ];
-    const gapBoard = new THREE.Mesh(
-      new THREE.BoxGeometry(boardWidth * 0.96, 0.006, APPROACH_LENGTH_WORLD),
-      material
-    );
-    gapBoard.position.set(
+    addStaticLaneInstance(
+      `approach-wood-${boardWidth.toFixed(6)}-${
+        approachWoodRunMaterials[runIndex % approachWoodRunMaterials.length]
+      }`,
+      () => new THREE.BoxGeometry(boardWidth * 0.96, 0.006, APPROACH_LENGTH_WORLD),
+      material,
+      STATIC_WOOD_INSTANCE_CAPACITY,
       gapStartX + boardIndex * APPROACH_BOARD_WIDTH + boardWidth / 2,
       0.103,
-      APPROACH_CENTER_Z
+      APPROACH_CENTER_Z,
+      "instanced approach wood runs"
     );
-    gapBoard.receiveShadow = true;
-    scene.add(gapBoard);
     boardIndex += 1;
     runIndex += 1;
   }
 
   for (let boundary = 1; boundary < gapBoardCount; boundary += 1) {
-    const boardLine = new THREE.Mesh(
-      new THREE.BoxGeometry(0.012, 0.012, APPROACH_LENGTH_WORLD),
-      approachBoardLineMaterial
-    );
-    boardLine.position.set(
+    laneInstanceMatrix.makeTranslation(
       gapStartX + boundary * APPROACH_BOARD_WIDTH,
       0.108,
       APPROACH_CENTER_Z
     );
-    scene.add(boardLine);
+    approachBoardLines.setMatrixAt(approachBoardLines.count, laneInstanceMatrix);
+    approachBoardLines.count += 1;
   }
 }
 
@@ -4702,17 +4720,20 @@ function addBrownSections(boardNumbers, startFeet, centerX = 0) {
     LANE_FRONT_Z - (startFeet + brownSectionLengthFeet / 2) * WORLD_UNITS_PER_FOOT;
 
   for (const boardNumber of boardNumbers) {
-    const brownSection = new THREE.Mesh(
-      new THREE.BoxGeometry(
+    addStaticLaneInstance(
+      "brown-lane-sections",
+      () => new THREE.BoxGeometry(
         BOARD_WIDTH * 0.96,
         0.018,
         brownSectionLengthFeet * WORLD_UNITS_PER_FOOT
       ),
-      darkBrownMaterial
+      darkBrownMaterial,
+      20 * 200,
+      centerX + boardCenter(boardNumber),
+      0.12,
+      sectionCenterZ,
+      "instanced lane brown sections"
     );
-    brownSection.position.set(centerX + boardCenter(boardNumber), 0.12, sectionCenterZ);
-    brownSection.receiveShadow = true;
-    scene.add(brownSection);
   }
 }
 
@@ -4727,22 +4748,30 @@ const arrowMaterial = new THREE.MeshStandardMaterial({
   roughness: 0.5,
   side: THREE.DoubleSide,
 });
+const arrowShape = new THREE.Shape();
+arrowShape.moveTo(-0.1, -0.16);
+arrowShape.lineTo(0.1, -0.16);
+arrowShape.lineTo(0, 0.2);
+arrowShape.closePath();
+const arrowGeometry = new THREE.ShapeGeometry(arrowShape);
+const arrows = new THREE.InstancedMesh(
+  arrowGeometry,
+  arrowMaterial,
+  20 * targetBoardNumbers.length
+);
+arrows.count = 0;
+arrows.name = "instanced lane target arrows";
+scene.add(arrows);
 
 function addTargetArrow(boardNumber, distanceFeet, centerX = 0) {
-  const arrowShape = new THREE.Shape();
-  arrowShape.moveTo(-0.1, -0.16);
-  arrowShape.lineTo(0.1, -0.16);
-  arrowShape.lineTo(0, 0.2);
-  arrowShape.closePath();
-
-  const arrow = new THREE.Mesh(new THREE.ShapeGeometry(arrowShape), arrowMaterial);
-  arrow.rotation.x = -Math.PI / 2;
-  arrow.position.set(
+  laneInstanceMatrix.makeRotationX(-Math.PI / 2);
+  laneInstanceMatrix.setPosition(
     centerX + boardCenter(boardNumber),
     0.12,
     LANE_FRONT_Z - distanceFeet * WORLD_UNITS_PER_FOOT
   );
-  scene.add(arrow);
+  arrows.setMatrixAt(arrows.count, laneInstanceMatrix);
+  arrows.count += 1;
 }
 for (let arrowIndex = 0; arrowIndex < targetBoardNumbers.length; arrowIndex += 1) {
   addTargetArrow(targetBoardNumbers[arrowIndex], arrowDistancesFeet[arrowIndex]);
@@ -6260,6 +6289,11 @@ createConnectedSeatingFloor();
 createStairGapBoxes();
 createSpectatorLoungeDecor();
 createFoulLineSensorHousing();
+
+for (const instancedMesh of [lane, approach, foulLine, laneBoardLines, approachBoardLines, arrows, ...staticLaneInstances.values()]) {
+  instancedMesh.instanceMatrix.needsUpdate = true;
+  instancedMesh.computeBoundingSphere();
+}
 
 const pins = [];
 
