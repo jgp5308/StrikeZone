@@ -212,6 +212,83 @@ const spectatorPlatformTurquoiseMaterial = new THREE.MeshStandardMaterial({
   metalness: 0.03,
 });
 
+const spectatorChairWhiteMaterial = new THREE.MeshStandardMaterial({
+  color: 0xe6eeee,
+  roughness: 0.56,
+  metalness: 0.02,
+});
+const spectatorChairEdgeMaterial = new THREE.MeshStandardMaterial({
+  color: 0x19767b,
+  roughness: 0.7,
+  metalness: 0.04,
+});
+const spectatorChairBarMaterial = new THREE.MeshStandardMaterial({
+  color: 0x24292b,
+  roughness: 0.42,
+  metalness: 0.64,
+});
+const spectatorTableMaterial = new THREE.MeshPhysicalMaterial({
+  color: 0xe6eeee,
+  roughness: 0.4,
+  metalness: 0.02,
+  clearcoat: 0.26,
+  clearcoatRoughness: 0.2,
+});
+const spectatorBarstoolBaseMaterial = barTabletopMaterial.clone();
+spectatorBarstoolBaseMaterial.side = THREE.DoubleSide;
+const spectatorBarstoolCushionMaterials = [
+  spectatorTurquoiseMaterial,
+  spectatorCreamMaterial,
+  spectatorCoralMaterial,
+].map((material) => {
+  const cushionMaterial = material.clone();
+  cushionMaterial.side = THREE.DoubleSide;
+  return cushionMaterial;
+});
+
+const spectatorStaticMergeCandidates = [];
+function markSpectatorStatic(mesh, batchKey) {
+  mesh.userData.spectatorStaticBatch = batchKey;
+  spectatorStaticMergeCandidates.push(mesh);
+  return mesh;
+}
+
+function mergeSpectatorStaticGeometry() {
+  const groups = new Map();
+  for (const mesh of spectatorStaticMergeCandidates) {
+    if (!mesh.parent || !mesh.geometry || Array.isArray(mesh.material)) continue;
+    mesh.updateMatrixWorld(true);
+    const geometry = mesh.geometry.clone().applyMatrix4(mesh.matrixWorld);
+    const attributeSignature = Object.entries(mesh.geometry.attributes)
+      .map(([name, attribute]) => `${name}:${attribute.itemSize}:${attribute.normalized}`)
+      .sort()
+      .join("|");
+    const key = `${mesh.userData.spectatorStaticBatch}:${mesh.material.uuid}:${Boolean(mesh.geometry.index)}:${attributeSignature}`;
+    if (!groups.has(key)) {
+      groups.set(key, { material: mesh.material, geometries: [], meshes: [] });
+    }
+    groups.get(key).geometries.push(geometry);
+    groups.get(key).meshes.push(mesh);
+  }
+
+  for (const { material, geometries, meshes } of groups.values()) {
+    const mergedGeometry = mergeGeometries(geometries, false);
+    if (!mergedGeometry) {
+      for (const geometry of geometries) geometry.dispose();
+      continue;
+    }
+    for (const mesh of meshes) {
+      mesh.parent.remove(mesh);
+      mesh.geometry.dispose();
+    }
+    const mergedMesh = new THREE.Mesh(mergedGeometry, material);
+    mergedMesh.name = "merged spectator static geometry";
+    mergedMesh.castShadow = true;
+    mergedMesh.receiveShadow = true;
+    scene.add(mergedMesh);
+  }
+}
+
 function beveledBoxGeometry(width, height, depth, radius = 0.018) {
   const cornerRadius = Math.min(
     radius,
@@ -841,6 +918,7 @@ function fillBetweenLaneApproaches(centerX = 0) {
 }
 
 function createSeatingArea(offsetX = 0, collisionEnabled = true) {
+  const spectatorBatchKey = `seating-${offsetX}`;
   const seatingCenterX = SECOND_LANE_CENTER_X / 2 + offsetX;
   const seatingCenterZ = APPROACH_END_Z + 2.05;
   const gutterLineOffset = SECOND_LANE_CENTER_X / 2 + GUTTER_TRACK_X;
@@ -858,34 +936,12 @@ function createSeatingArea(offsetX = 0, collisionEnabled = true) {
   const crescentOffsets = [0, 0, 0, 0];
   const chairLift = 0.08;
 
-  const turquoiseMaterial = new THREE.MeshStandardMaterial({
-    color: 0x2cabb0,
-    roughness: 0.66,
-    metalness: 0.03,
-  });
-  const turquoiseEdgeMaterial = new THREE.MeshStandardMaterial({
-    color: 0x19767b,
-    roughness: 0.7,
-    metalness: 0.04,
-  });
-  const whiteOutlineMaterial = new THREE.MeshStandardMaterial({
-    color: 0xe6eeee,
-    roughness: 0.56,
-    metalness: 0.02,
-  });
-  const barMaterial = new THREE.MeshStandardMaterial({
-    color: 0x24292b,
-    roughness: 0.42,
-    metalness: 0.64,
-  });
+  const turquoiseMaterial = spectatorTurquoiseMaterial;
+  const turquoiseEdgeMaterial = spectatorChairEdgeMaterial;
+  const whiteOutlineMaterial = spectatorChairWhiteMaterial;
+  const barMaterial = spectatorChairBarMaterial;
   const seatingFloorMaterial = spectatorWalnutFloorMaterial;
-  const tableMaterial = new THREE.MeshPhysicalMaterial({
-    color: 0xe6eeee,
-    roughness: 0.4,
-    metalness: 0.02,
-    clearcoat: 0.26,
-    clearcoatRoughness: 0.2,
-  });
+  const tableMaterial = spectatorTableMaterial;
   const roundedBoxGeometry = (width, height, depth, radius) => {
     const cornerRadius = Math.min(
       radius,
@@ -942,6 +998,7 @@ function createSeatingArea(offsetX = 0, collisionEnabled = true) {
     part.position.set(x, y, z);
     part.castShadow = true;
     part.receiveShadow = true;
+    markSpectatorStatic(part, spectatorBatchKey);
     group.add(part);
     return part;
   };
@@ -1004,10 +1061,10 @@ function createSeatingArea(offsetX = 0, collisionEnabled = true) {
   const seatingFloorY = floor.position.y + 0.15;
   const baseY = seatingFloorY + 0.02;
   const seatingFloorCenterZ = seatingCenterZ - 0.2 + seatingFloorBackExtension / 2;
-  const seatingFloor = new THREE.Mesh(
+  const seatingFloor = markSpectatorStatic(new THREE.Mesh(
     new THREE.BoxGeometry(seatingFloorWidth, 0.04, seatingFloorDepth),
     seatingFloorMaterial
-  );
+  ), spectatorBatchKey);
   seatingFloor.position.set(
     seatingCenterX,
     seatingFloorY,
@@ -1049,10 +1106,10 @@ function createSeatingArea(offsetX = 0, collisionEnabled = true) {
   const seatingFloorTopY = seatingFloorY + 0.02;
   for (let stepIndex = 0; stepIndex < stepCount; stepIndex += 1) {
     const height = (stepIndex + 1) * stepHeight;
-    const step = new THREE.Mesh(
+    const step = markSpectatorStatic(new THREE.Mesh(
       beveledBoxGeometry(stepWidth, height, stepDepth, 0.012),
       spectatorPlatformWalnutMaterial
-    );
+    ), spectatorBatchKey);
     step.position.set(
       seatingCenterX,
       seatingFloorTopY + height / 2,
@@ -1063,10 +1120,10 @@ function createSeatingArea(offsetX = 0, collisionEnabled = true) {
     scene.add(step);
     const stepFrontZ = step.position.z - stepDepth / 2;
     const stairAccentHeight = 0.025;
-    const riser = new THREE.Mesh(
+    const riser = markSpectatorStatic(new THREE.Mesh(
       beveledBoxGeometry(stepWidth, height - stairAccentHeight, 0.014, 0.004),
       stairRiserMaterial
-    );
+    ), spectatorBatchKey);
     riser.name = "cream stair riser";
     riser.position.set(
       seatingCenterX,
@@ -1076,10 +1133,10 @@ function createSeatingArea(offsetX = 0, collisionEnabled = true) {
     riser.castShadow = true;
     riser.receiveShadow = true;
     scene.add(riser);
-    const stepAccent = new THREE.Mesh(
+    const stepAccent = markSpectatorStatic(new THREE.Mesh(
       beveledBoxGeometry(stepWidth, stairAccentHeight, 0.014, 0.004),
       stairAccentMaterial
-    );
+    ), spectatorBatchKey);
     stepAccent.name = "turquoise stair front accent";
     stepAccent.position.set(
       seatingCenterX,
@@ -1232,10 +1289,10 @@ function createSeatingArea(offsetX = 0, collisionEnabled = true) {
         0,
         end.z - start.z
       );
-      const bar = new THREE.Mesh(
+      const bar = markSpectatorStatic(new THREE.Mesh(
         new THREE.CylinderGeometry(0.045, 0.045, barDirection.length(), 12),
         barMaterial
-      );
+      ), spectatorBatchKey);
       bar.position.set(
         (start.x + end.x) / 2,
         baseY + 0.2 + chairLift,
@@ -1251,10 +1308,10 @@ function createSeatingArea(offsetX = 0, collisionEnabled = true) {
     }
 
     for (const position of seatPositions) {
-      const support = new THREE.Mesh(
+      const support = markSpectatorStatic(new THREE.Mesh(
         new THREE.CylinderGeometry(0.025, 0.035, 0.19, 8),
         barMaterial
-      );
+      ), spectatorBatchKey);
       support.position.set(position.x, baseY + 0.11 + chairLift, position.z);
       support.castShadow = true;
       rowBar.add(support);
@@ -1277,39 +1334,39 @@ function createSeatingArea(offsetX = 0, collisionEnabled = true) {
   const tableLift = 0.08;
   const tableY = baseY + 0.56 + tableLift;
   const tableZ = seatingCenterZ;
-  const tabletop = new THREE.Mesh(
+  const tabletop = markSpectatorStatic(new THREE.Mesh(
     new THREE.CylinderGeometry(1.12, 1.12, 0.1, 32),
     tableMaterial
-  );
+  ), spectatorBatchKey);
   tabletop.scale.x = 0.7;
   tabletop.position.set(seatingCenterX, tableY, tableZ);
   tabletop.castShadow = true;
   tabletop.receiveShadow = true;
   table.add(tabletop);
-  const turquoiseTableRing = new THREE.Mesh(
+  const turquoiseTableRing = markSpectatorStatic(new THREE.Mesh(
     new THREE.RingGeometry(1.11, 1.25, 64),
     turquoiseMaterial
-  );
+  ), spectatorBatchKey);
   turquoiseTableRing.rotation.x = -Math.PI / 2;
   turquoiseTableRing.scale.x = 0.7;
   turquoiseTableRing.position.set(seatingCenterX, tableY + 0.051, tableZ);
   turquoiseTableRing.castShadow = true;
   turquoiseTableRing.receiveShadow = true;
   table.add(turquoiseTableRing);
-  const turquoiseTableBand = new THREE.Mesh(
+  const turquoiseTableBand = markSpectatorStatic(new THREE.Mesh(
     new THREE.CylinderGeometry(1.25, 1.25, 0.1, 64, 1, true),
     turquoiseMaterial
-  );
+  ), spectatorBatchKey);
   turquoiseTableBand.scale.x = 0.7;
   turquoiseTableBand.position.set(seatingCenterX, tableY, tableZ);
   turquoiseTableBand.castShadow = true;
   turquoiseTableBand.receiveShadow = true;
   table.add(turquoiseTableBand);
   for (const edgeY of [tableY - 0.05, tableY + 0.05]) {
-    const roundedTableEdge = new THREE.Mesh(
+    const roundedTableEdge = markSpectatorStatic(new THREE.Mesh(
       new THREE.TorusGeometry(1.22, 0.018, 6, 64),
       turquoiseMaterial
-    );
+    ), spectatorBatchKey);
     roundedTableEdge.rotation.x = Math.PI / 2;
     roundedTableEdge.scale.x = 0.7;
     roundedTableEdge.position.set(seatingCenterX, edgeY, tableZ);
@@ -4135,13 +4192,13 @@ function createSpectatorLoungeDecor() {
 
 function createStairGapBoxes() {
   const ramps = [...playerWalkableRamps].sort((left, right) => left.minX - right.minX);
-  const barstoolBaseMaterial = barTabletopMaterial.clone();
-  barstoolBaseMaterial.side = THREE.DoubleSide;
+  const barstoolBaseMaterial = spectatorBarstoolBaseMaterial;
   const railingHeight = 1.2;
   const railingThickness = 0.045;
   const railingPostSize = 0.06;
   const railingCornerSize = railingThickness;
   const railingPostHeight = railingHeight + railingThickness / 2;
+  let spectatorBatchKey = "stair-gap";
   const roundedBarstoolGeometry = (width, height, depth, radius) => {
     const cornerRadius = Math.min(
       radius,
@@ -4207,10 +4264,10 @@ function createStairGapBoxes() {
     );
 
   const addRailingPart = (width, height, depth, x, y, z) => {
-    const railingPart = new THREE.Mesh(
+    const railingPart = markSpectatorStatic(new THREE.Mesh(
       new THREE.BoxGeometry(width, height, depth),
       railingMaterial
-    );
+    ), spectatorBatchKey);
     railingPart.position.set(x, y, z);
     railingPart.castShadow = true;
     railingPart.receiveShadow = true;
@@ -4239,6 +4296,7 @@ function createStairGapBoxes() {
   };
 
   for (let rampIndex = 0; rampIndex < ramps.length - 1; rampIndex += 1) {
+    spectatorBatchKey = `stair-gap-${rampIndex}`;
     const leftRamp = ramps[rampIndex];
     const rightRamp = ramps[rampIndex + 1];
     const gapWidth = rightRamp.minX - leftRamp.maxX;
@@ -4248,10 +4306,10 @@ function createStairGapBoxes() {
     const gapDepth = leftRamp.endZ - leftRamp.startZ;
     const gapCenterX = (leftRamp.maxX + rightRamp.minX) / 2;
     const gapCenterZ = (leftRamp.startZ + leftRamp.endZ) / 2;
-    const gapBox = new THREE.Mesh(
+    const gapBox = markSpectatorStatic(new THREE.Mesh(
       beveledBoxGeometry(gapWidth, gapHeight, gapDepth, 0.02),
       spectatorPlatformWalnutMaterial
-    );
+    ), spectatorBatchKey);
     gapBox.position.set(
       gapCenterX,
       leftRamp.baseY + gapHeight / 2,
@@ -4265,12 +4323,12 @@ function createStairGapBoxes() {
     const panelCount = Math.max(2, Math.round(gapWidth / 0.55));
     const panelWidth = gapWidth / panelCount;
     for (let panelIndex = 0; panelIndex < panelCount; panelIndex += 1) {
-      const panel = new THREE.Mesh(
+      const panel = markSpectatorStatic(new THREE.Mesh(
         beveledBoxGeometry(panelWidth - 0.012, gapHeight - 0.08, 0.014, 0.004),
         panelIndex % 2 === 0
           ? spectatorPlatformPanelMaterial
           : spectatorPlatformWalnutMaterial
-      );
+      ), spectatorBatchKey);
       panel.name = "vertical walnut platform panel";
       panel.position.set(
         gapLeftX + panelWidth * (panelIndex + 0.5),
@@ -4285,7 +4343,7 @@ function createStairGapBoxes() {
     const platformTrimHeight = 0.035;
     const platformTrimDepth = 0.018;
     const addPlatformTrim = (geometry, x, y, z, material, name) => {
-      const trim = new THREE.Mesh(geometry, material);
+      const trim = markSpectatorStatic(new THREE.Mesh(geometry, material), spectatorBatchKey);
       trim.name = name;
       trim.position.set(x, y, z);
       trim.castShadow = true;
@@ -4410,10 +4468,10 @@ function createStairGapBoxes() {
     }
 
     const addWoodTopRail = (width, depth, x, z) => {
-      const topRail = new THREE.Mesh(
+      const topRail = markSpectatorStatic(new THREE.Mesh(
         new THREE.BoxGeometry(width, 0.085, depth),
         barTabletopMaterial
-      );
+      ), spectatorBatchKey);
       topRail.position.set(x, railTopY + 0.035, z);
       topRail.castShadow = true;
       topRail.receiveShadow = true;
@@ -4435,18 +4493,18 @@ function createStairGapBoxes() {
     const tabletopDepth = gapDepth / 3 - railingCornerSize / 2;
     const tabletopY = railTopY + railingThickness / 2 - tabletopThickness / 2;
     const tabletopZ = frontZ + railingCornerSize / 2 + tabletopDepth / 2;
-    const tabletop = new THREE.Mesh(
+    const tabletop = markSpectatorStatic(new THREE.Mesh(
       new THREE.BoxGeometry(tabletopWidth, tabletopThickness, tabletopDepth),
       spectatorTurquoiseMaterial
-    );
+    ), spectatorBatchKey);
     tabletop.position.set(gapCenterX, tabletopY, tabletopZ);
     tabletop.castShadow = true;
     tabletop.receiveShadow = true;
     scene.add(tabletop);
-    const tabletopTop = new THREE.Mesh(
+    const tabletopTop = markSpectatorStatic(new THREE.Mesh(
       new THREE.BoxGeometry(tabletopWidth - 0.08, 0.045, tabletopDepth - 0.08),
       spectatorCreamMaterial
-    );
+    ), spectatorBatchKey);
     tabletopTop.name = "cream rail-side tabletop surface";
     tabletopTop.position.set(gapCenterX, tabletopY + 0.052, tabletopZ);
     tabletopTop.castShadow = true;
@@ -4538,17 +4596,20 @@ function createStairGapBoxes() {
           : chairIndex % 3 === 1
             ? spectatorCreamMaterial
             : spectatorCoralMaterial;
-      const visibleCushionMaterial = cushionMaterial.clone();
-      visibleCushionMaterial.side = THREE.DoubleSide;
-      const seat = new THREE.Mesh(barstoolSeatGeometry, barstoolBaseMaterial);
+      const visibleCushionMaterial =
+        spectatorBarstoolCushionMaterials[chairIndex % 3];
+      const seat = markSpectatorStatic(
+        new THREE.Mesh(barstoolSeatGeometry, barstoolBaseMaterial),
+        spectatorBatchKey
+      );
       seat.name = "barstool seat";
       seat.position.set(chairX, barstoolSeatY, barstoolZ);
       seat.castShadow = true;
       seat.receiveShadow = true;
       scene.add(seat);
-      const seatCushion = new THREE.Mesh(
-        barstoolSeatCushionGeometry,
-        visibleCushionMaterial
+      const seatCushion = markSpectatorStatic(
+        new THREE.Mesh(barstoolSeatCushionGeometry, visibleCushionMaterial),
+        spectatorBatchKey
       );
       seatCushion.name = "upholstered barstool seat cushion";
       seatCushion.position.set(chairX, barstoolSeatTopY - 0.045, barstoolZ);
@@ -4567,10 +4628,10 @@ function createStairGapBoxes() {
       const backSupportStartZ = barstoolZ + barstoolSeatRadius * 0.45;
       const backSupportEndZ = barstoolBackZ - barstoolBackThickness / 2;
       const backSupportLength = backSupportEndZ - backSupportStartZ;
-      const backSupport = new THREE.Mesh(
+      const backSupport = markSpectatorStatic(new THREE.Mesh(
         new THREE.CylinderGeometry(0.03, 0.03, backSupportLength, 10),
         railingMaterial
-      );
+      ), spectatorBatchKey);
       backSupport.name = "thin bar connecting barstool base to backrest";
       backSupport.rotation.x = Math.PI / 2;
       backSupport.position.set(
@@ -4582,9 +4643,9 @@ function createStairGapBoxes() {
       backSupport.receiveShadow = true;
       scene.add(backSupport);
 
-      const pedestal = new THREE.Mesh(
-        barstoolPedestalGeometry,
-        railingMaterial
+      const pedestal = markSpectatorStatic(
+        new THREE.Mesh(barstoolPedestalGeometry, railingMaterial),
+        spectatorBatchKey
       );
       pedestal.name = "barstool pedestal";
       pedestal.position.set(
@@ -4604,18 +4665,18 @@ function createStairGapBoxes() {
         barstoolZ
       );
 
-      const backrest = new THREE.Mesh(
-        barstoolBackGeometry,
-        railingMaterial
+      const backrest = markSpectatorStatic(
+        new THREE.Mesh(barstoolBackGeometry, railingMaterial),
+        spectatorBatchKey
       );
       backrest.name = "barstool backrest";
       backrest.position.set(chairX, barstoolBackY, barstoolBackZ);
       backrest.castShadow = true;
       backrest.receiveShadow = true;
       scene.add(backrest);
-      const backCushion = new THREE.Mesh(
-        barstoolBackCushionGeometry,
-        cushionMaterial
+      const backCushion = markSpectatorStatic(
+        new THREE.Mesh(barstoolBackCushionGeometry, cushionMaterial),
+        spectatorBatchKey
       );
       backCushion.name = "upholstered barstool back cushion";
       backCushion.position.set(
@@ -4626,9 +4687,9 @@ function createStairGapBoxes() {
       backCushion.castShadow = true;
       backCushion.receiveShadow = true;
       scene.add(backCushion);
-      const backSeam = new THREE.Mesh(
-        barstoolBackSeamGeometry,
-        spectatorCoralMaterial
+      const backSeam = markSpectatorStatic(
+        new THREE.Mesh(barstoolBackSeamGeometry, spectatorCoralMaterial),
+        spectatorBatchKey
       );
       backSeam.name = "subtle barstool back seam";
       backSeam.position.set(
@@ -4646,9 +4707,9 @@ function createStairGapBoxes() {
         barstoolBackZ
       );
 
-      const footrest = new THREE.Mesh(
-        barstoolFootrestGeometry,
-        railingMaterial
+      const footrest = markSpectatorStatic(
+        new THREE.Mesh(barstoolFootrestGeometry, railingMaterial),
+        spectatorBatchKey
       );
       footrest.name = "barstool footrest";
       footrest.rotation.x = Math.PI / 2;
@@ -6290,6 +6351,7 @@ createConnectedSeatingFloor();
 createStairGapBoxes();
 createSpectatorLoungeDecor();
 createFoulLineSensorHousing();
+mergeSpectatorStaticGeometry();
 
 for (const instancedMesh of [lane, approach, foulLine, laneBoardLines, approachBoardLines, arrows, ...staticLaneInstances.values()]) {
   instancedMesh.instanceMatrix.needsUpdate = true;
