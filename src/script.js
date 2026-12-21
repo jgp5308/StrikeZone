@@ -424,12 +424,15 @@ const foulLine = new THREE.InstancedMesh(
   20
 );
 foulLine.count = 0;
-foulLine.position.set(0, LANE_SURFACE_Y - 0.002, LANE_FRONT_Z);
+foulLine.position.set(0, 0, 0);
 foulLine.receiveShadow = true;
 scene.add(foulLine);
-laneInstanceMatrix.makeTranslation(0, 0, 0);
-foulLine.setMatrixAt(foulLine.count, laneInstanceMatrix);
-foulLine.count += 1;
+function addFoulLine(centerX) {
+  laneInstanceMatrix.makeTranslation(centerX, LANE_SURFACE_Y - 0.002, LANE_FRONT_Z);
+  foulLine.setMatrixAt(foulLine.count, laneInstanceMatrix);
+  foulLine.count += 1;
+}
+addFoulLine(0);
 
 const approach = new THREE.InstancedMesh(
   new THREE.BoxGeometry(APPROACH_WIDTH_WORLD, 0.2, APPROACH_LENGTH_WORLD),
@@ -566,7 +569,7 @@ while (laneBoardIndex < BOARD_COUNT) {
     runWidth,
     approachWoodRunMaterials[laneRunIndex % approachWoodRunMaterials.length],
     -LANE_WIDTH / 2 + (laneBoardIndex + runLength / 2) * BOARD_WIDTH,
-    0
+    lane.position.z
   );
   laneBoardIndex += runLength;
   laneRunIndex += 1;
@@ -740,9 +743,7 @@ function createAdjacentLaneVisual(centerX, laneIndex = 1) {
     }
   }
 
-  laneInstanceMatrix.makeTranslation(centerX, 0, 0);
-  foulLine.setMatrixAt(foulLine.count, laneInstanceMatrix);
-  foulLine.count += 1;
+  addFoulLine(centerX);
 
   let boardIndex = 0;
   let runIndex = 0;
@@ -756,7 +757,7 @@ function createAdjacentLaneVisual(centerX, laneIndex = 1) {
       runWidth,
       approachWoodRunMaterials[runIndex % approachWoodRunMaterials.length],
       centerX - LANE_WIDTH / 2 + (boardIndex + runLength / 2) * BOARD_WIDTH,
-      0
+      lane.position.z
     );
     boardIndex += runLength;
     runIndex += 1;
