@@ -7278,7 +7278,7 @@ function exitBallView() {
 
 function finishRoll() {
   ballInPlay = false;
-  if (!ballInGutter) ballPhysicsBody.setGravityScale(1, true);
+  ballPhysicsBody.setGravityScale(0, true);
   aimControls.classList.remove("visible");
   rollElapsed = 0;
   hookDirection = 0;
@@ -7286,6 +7286,7 @@ function finishRoll() {
   ballVelocity.set(0, 0, 0);
   ballPhysicsBody.setLinvel({ x: 0, y: 0, z: 0 }, true);
   ballPhysicsBody.setAngvel({ x: 0, y: 0, z: 0 }, true);
+  ball.visible = false;
   const standingPins = standingPinCount();
   const knockedDown = Math.max(0, pinsStandingBeforeRoll - standingPins);
   pinsStandingBeforeRoll = standingPins;
@@ -7413,6 +7414,7 @@ function startBallReturnAnimation(resetPins = false, advanceLane = false) {
     delay: 1.5,
     hold: 0,
     started: false,
+    travelDuration: 1.35,
     startZ: BALL_RETURN_OUTLET_Z,
     endZ: BALL_RETURN_RACK_Z,
     side: Math.random() < 0.5 ? -1 : 1,
@@ -7445,18 +7447,24 @@ function updateBallReturnAnimation(deltaSeconds) {
   if (!animation.started) {
     animation.started = true;
     ball.visible = true;
-    ballPhysicsBody.setGravityScale(1, true);
-    ballPhysicsBody.setLinvel(
-      { x: animation.side * 0.05, y: 0, z: 1.15 },
-      true
-    );
-    ballPhysicsBody.setAngvel(
-      { x: 1.15 / BALL_RADIUS_WORLD, y: 0, z: 0 },
-      true
-    );
+    ballPhysicsBody.setGravityScale(0, true);
   }
-  const translation = ballPhysicsBody.translation();
-  if (translation.z < animation.endZ - BALL_RADIUS_WORLD && animation.elapsed < 8) return;
+  const travelProgress = THREE.MathUtils.clamp(
+    (animation.elapsed - animation.delay) / animation.travelDuration,
+    0,
+    1
+  );
+  ballPhysicsBody.setTranslation(
+    {
+      x: getActiveRackCenterX() + animation.side * 0.008,
+      y: BALL_RETURN_BALL_Y,
+      z: THREE.MathUtils.lerp(animation.startZ, animation.endZ, travelProgress),
+    },
+    true
+  );
+  ballPhysicsBody.setLinvel({ x: 0, y: 0, z: 0 }, true);
+  ballPhysicsBody.setAngvel({ x: 0, y: 0, z: 0 }, true);
+  if (travelProgress < 1) return;
   ballPhysicsBody.setLinvel({ x: 0, y: 0, z: 0 }, true);
   ballPhysicsBody.setAngvel({ x: 0, y: 0, z: 0 }, true);
 
@@ -7666,14 +7674,6 @@ function resetRoll() {
   ballInGutter = false;
   ballGutterSide = 0;
   ballGutterTransition = 0;
-  ballPhysicsBody.setGravityScale(0, true);
-  ballPhysicsBody.setTranslation(
-    { x: activeLaneCenterX, y: BALL_FOUL_POSITION.y, z: BALL_FOUL_POSITION.z },
-    true
-  );
-  ballPhysicsBody.setRotation({ x: 0, y: 0, z: 0, w: 1 }, true);
-  ballPhysicsBody.setLinvel({ x: 0, y: 0, z: 0 }, true);
-  ballPhysicsBody.setAngvel({ x: 0, y: 0, z: 0 }, true);
   if (completedFrame) shotsThisFrame = 0;
   syncPhysicsToScene();
   if (shouldExitFollowView && !resetPins) exitBallView();
