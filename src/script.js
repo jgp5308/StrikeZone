@@ -105,7 +105,7 @@ const LANE_FRICTION = 0.55;
 const BALL_FRICTION = 0.35;
 const BALL_RESTITUTION = 0.08;
 const PIN_FRICTION = 0.48;
-const PIN_RESTITUTION = 0.12;
+const PIN_RESTITUTION = 0.22;
 const LANE_WOOD_BASE_COLOR = LANE_TEMPLATE.laneWoodBaseColor;
 const BALL_START_POSITION = new THREE.Vector3(0, LANE_SURFACE_Y + BALL_RADIUS_WORLD, 5.5);
 const BALL_FOUL_POSITION = new THREE.Vector3(
@@ -6512,8 +6512,41 @@ function createAdditionalLanePhysics(centerX) {
   );
 }
 
+function createPinDeckPhysics(centerX) {
+  const pinDeckCenterZ = (WALL_START_Z + WALL_END_Z) / 2;
+  const pinDeckDepth = WALL_START_Z - WALL_END_Z;
+  const deckBody = physicsWorld.createRigidBody(
+    RAPIER.RigidBodyDesc.fixed().setTranslation(centerX, LANE_SURFACE_Y - 0.02, pinDeckCenterZ)
+  );
+  physicsWorld.createCollider(
+    RAPIER.ColliderDesc.cuboid(LANE_WIDTH / 2, 0.08, pinDeckDepth / 2)
+      .setFriction(LANE_FRICTION)
+      .setRestitution(0.08),
+    deckBody
+  );
+
+  for (const side of [-1, 1]) {
+    const wallBody = physicsWorld.createRigidBody(
+      RAPIER.RigidBodyDesc.fixed().setTranslation(
+        centerX + side * WALL_OUTER_EDGE_X,
+        WALL_BASE_Y + WALL_HEIGHT / 2,
+        pinDeckCenterZ
+      )
+    );
+    physicsWorld.createCollider(
+      RAPIER.ColliderDesc.cuboid(WALL_THICKNESS / 2, WALL_HEIGHT / 2, pinDeckDepth / 2)
+        .setFriction(0.72)
+        .setRestitution(0.32),
+      wallBody
+    );
+  }
+}
+
 for (const laneCenterX of playableLaneCenters.slice(1)) {
   createAdditionalLanePhysics(laneCenterX);
+}
+for (const laneCenterX of playableLaneCenters) {
+  createPinDeckPhysics(laneCenterX);
 }
 
 const pins = [];
