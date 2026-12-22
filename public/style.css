@@ -237,6 +237,90 @@ canvas {
   filter: drop-shadow(0 0 3px rgba(0, 0, 0, 0.8));
 }
 
+#scorecard {
+  position: fixed;
+  z-index: 4;
+  top: 14px;
+  left: 50%;
+  width: min(850px, calc(100vw - 32px));
+  padding: 9px 10px 8px;
+  border: 1px solid rgba(255, 196, 92, 0.48);
+  border-radius: 12px;
+  color: var(--pin-white);
+  background: rgba(31, 58, 67, 0.92);
+  box-shadow: 0 12px 28px rgba(22, 29, 30, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(10px);
+  pointer-events: none;
+  transform: translateX(-50%);
+}
+
+.scorecard-title {
+  margin-bottom: 6px;
+  color: var(--lane-gold-bright);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.scorecard-frames {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(54px, 1fr));
+  gap: 3px;
+}
+
+.score-frame {
+  min-height: 54px;
+  padding: 3px 4px 4px;
+  border: 1px solid rgba(229, 218, 196, 0.25);
+  border-radius: 5px;
+  background: rgba(7, 17, 31, 0.58);
+  text-align: center;
+  transition: border-color 160ms ease, background 160ms ease;
+}
+
+.score-frame.active {
+  border-color: var(--lane-gold-bright);
+  background: rgba(122, 92, 55, 0.62);
+}
+
+.score-frame-number {
+  display: block;
+  color: var(--muted);
+  font-size: 0.62rem;
+  font-weight: 700;
+}
+
+.score-frame-rolls {
+  display: block;
+  min-height: 1.1rem;
+  color: var(--pin-white);
+  font-size: 0.84rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.score-frame-total {
+  display: block;
+  color: var(--lane-teal);
+  font-size: 0.78rem;
+}
+
+.scorecard-total-label {
+  margin-top: 5px;
+  color: var(--muted);
+  font-size: 0.68rem;
+  text-align: right;
+  text-transform: uppercase;
+}
+
+.scorecard-total-label strong {
+  margin-left: 4px;
+  color: var(--lane-gold-bright);
+  font-size: 0.9rem;
+}
+
 #hud {
   position: fixed;
   z-index: 1;
@@ -252,6 +336,18 @@ canvas {
   backdrop-filter: blur(12px);
   text-shadow: 0 2px 8px #000000;
   pointer-events: none;
+}
+
+@media (max-width: 760px) {
+  #scorecard {
+    top: 8px;
+    width: calc(100vw - 16px);
+    overflow-x: auto;
+  }
+
+  .scorecard-frames {
+    min-width: 620px;
+  }
 }
 
 #roll-status {

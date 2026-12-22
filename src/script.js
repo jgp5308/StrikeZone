@@ -6877,6 +6877,8 @@ function updateBallHighlight() {
 }
 
 const rollStatus = document.querySelector("#roll-status");
+const scorecardFrames = [...document.querySelectorAll(".score-frame")];
+const scorecardTotal = document.querySelector("#scorecard-total");
 const aimControls = document.querySelector("#aim-controls");
 const oilToggle = document.querySelector("#oil-toggle input");
 const followBallToggle = document.querySelector("#follow-ball-toggle input");
@@ -6970,6 +6972,12 @@ let ballGutterTransition = 0;
 let pinResetAnimation = null;
 let shotsThisFrame = 0;
 let frameCompleteAfterRoll = false;
+let resetPinsAfterRoll = false;
+let pinsStandingBeforeRoll = 10;
+let currentFrameIndex = 0;
+let currentFrameRolls = [];
+let scoreFrames = Array.from({ length: 10 }, () => ({ rolls: [] }));
+let gameComplete = false;
 let resetTimer = 0;
 let resetWaitElapsed = 0;
 let rollElapsed = 0;
@@ -6988,7 +6996,81 @@ const BALL_RETURN_RAIL_Y =
 const BALL_RETURN_RAIL_SURFACE_Y = BALL_RETURN_RAIL_Y + 0.032;
 const BALL_RETURN_BALL_Y = BALL_RETURN_RAIL_SURFACE_Y + BALL_RADIUS_WORLD - 0.15;
 
+function formatScoreRoll(value, rollIndex, rolls) {
+  if (value === 10) return "X";
+  if (value === 0) return "–";
+  if (rollIndex === 1 && rolls[0] + value === 10) return "/";
+  return String(value);
+}
+
+function getScoringRolls() {
+  return scoreFrames.flatMap((frame) => frame.rolls);
+}
+
+function calculateFrameScores() {
+  const allRolls = getScoringRolls();
+  const scores = Array(10).fill(null);
+  let rollIndex = 0;
+  for (let frameIndex = 0; frameIndex < 10; frameIndex += 1) {
+    const rolls = scoreFrames[frameIndex].rolls;
+    if (frameIndex === 9) {
+      const openTenthFrame = rolls.length >= 2 && rolls[0] + rolls[1] < 10;
+      if (openTenthFrame || rolls.length >= 3) {
+        scores[frameIndex] = rolls.reduce((sum, roll) => sum + roll, 0);
+      }
+      break;
+    }
+    if (rolls[0] === 10) {
+      if (allRolls.length >= rollIndex + 3) {
+        scores[frameIndex] = 10 + allRolls[rollIndex + 1] + allRolls[rollIndex + 2];
+      }
+      rollIndex += 1;
+    } else if (rolls.length >= 2) {
+      const framePins = rolls[0] + rolls[1];
+      if (framePins === 10) {
+        if (allRolls.length > rollIndex + 2) scores[frameIndex] = 10 + allRolls[rollIndex + 2];
+      } else {
+        scores[frameIndex] = framePins;
+      }
+      rollIndex += 2;
+    } else {
+      break;
+    }
+  }
+  return scores;
+}
+
+function renderScorecard() {
+  const frameScores = calculateFrameScores();
+  let runningTotal = 0;
+  let completedTotal = 0;
+  scorecardFrames.forEach((element, frameIndex) => {
+    const rolls = scoreFrames[frameIndex].rolls;
+    const rollsElement = element.querySelector(".score-frame-rolls");
+    const totalElement = element.querySelector(".score-frame-total");
+    rollsElement.textContent = rolls.map((roll, index) => formatScoreRoll(roll, index, rolls)).join(" ");
+    if (frameScores[frameIndex] === null) {
+      totalElement.textContent = "—";
+    } else {
+      runningTotal += frameScores[frameIndex];
+      completedTotal = runningTotal;
+      totalElement.textContent = String(runningTotal);
+    }
+    element.classList.toggle("active", !gameComplete && frameIndex === currentFrameIndex);
+  });
+  scorecardTotal.textContent = String(completedTotal);
+}
+
+function recordBowlingRoll(knockedDown) {
+  currentFrameRolls.push(knockedDown);
+  scoreFrames[currentFrameIndex].rolls = [...currentFrameRolls];
+  renderScorecard();
+}
+
+renderScorecard();
+
 function resetPinsOnActiveLane() {
+  pinsStandingBeforeRoll = 10;
   for (const pin of pins) {
     pin.physicsBody.setTranslation(
       { x: pin.origin.x, y: pin.origin.y + pin.centerOfMassHeight, z: pin.origin.z },
@@ -7102,6 +7184,7 @@ function standingPinCount() {
 function throwBall() {
   if (
     !isBallView ||
+    gameComplete ||
     ballInPlay ||
     resetTimer > 0 ||
     pinResetAnimation ||
@@ -7183,12 +7266,34 @@ function finishRoll() {
   ballVelocity.set(0, 0, 0);
   ballPhysicsBody.setLinvel({ x: 0, y: 0, z: 0 }, true);
   ballPhysicsBody.setAngvel({ x: 0, y: 0, z: 0 }, true);
-  const knockedDown = pins.length - standingPinCount();
+  const standingPins = standingPinCount();
+  const knockedDown = Math.max(0, pinsStandingBeforeRoll - standingPins);
+  pinsStandingBeforeRoll = standingPins;
+  const frameKnockedDown = pins.length - standingPins;
   const shotNumber = shotsThisFrame + 1;
   shotsThisFrame = shotNumber;
+  recordBowlingRoll(knockedDown);
   updateShotLights();
   const isStrike = shotNumber === 1 && knockedDown === pins.length;
-  frameCompleteAfterRoll = isStrike || shotNumber >= 2;
+  const isTenthFrame = currentFrameIndex === 9;
+  const firstRoll = currentFrameRolls[0];
+  const isTenthFrameBonus = isTenthFrame && (
+    (firstRoll === 10 && currentFrameRolls.length < 3) ||
+    (currentFrameRolls.length === 2 && firstRoll + currentFrameRolls[1] === 10)
+  );
+  frameCompleteAfterRoll = isTenthFrame
+    ? (firstRoll === 10 ? currentFrameRolls.length >= 3 : currentFrameRolls.length >= 2 && firstRoll + currentFrameRolls[1] < 10)
+    : isStrike || shotNumber >= 2;
+  resetPinsAfterRoll = isStrike || frameCompleteAfterRoll || isTenthFrameBonus;
+  if (frameCompleteAfterRoll) {
+    if (currentFrameIndex === 9) {
+      gameComplete = true;
+    } else {
+      currentFrameIndex += 1;
+      currentFrameRolls = [];
+    }
+  }
+  renderScorecard();
   if (followBallDuringRoll && isBallView) {
     // Keep the follow camera on the pins once the ball reaches them. The
     // pinsetter reset owns this view until it finishes.
@@ -7197,13 +7302,13 @@ function finishRoll() {
   }
   const result = isStrike
     ? "Strike!"
-    : knockedDown === pins.length
+    : frameKnockedDown === pins.length
       ? "Spare!"
       : `${knockedDown} pin${knockedDown === 1 ? "" : "s"} down`;
   setRollStatus(
     frameCompleteAfterRoll
-      ? `${result} Resetting…`
-      : `${result} • Shot 2 ready…`
+      ? (gameComplete ? `${result} Game complete` : `${result} Resetting…`)
+      : `${result} • ${isTenthFrameBonus ? "Bonus shot" : "Shot 2"} ready…`
   );
   resetTimer = followBallDuringRoll
     ? FOLLOW_RESET_DELAY_SECONDS
@@ -7496,19 +7601,21 @@ function updatePinResetAnimation(deltaSeconds) {
 }
 
 function resetRoll() {
-  if (!frameCompleteAfterRoll) {
+  const completedFrame = frameCompleteAfterRoll;
+  const resetPins = frameCompleteAfterRoll || resetPinsAfterRoll;
+  if (!frameCompleteAfterRoll && !resetPinsAfterRoll) {
     const cameraOnPins = followBallDuringRoll && isPinCameraActive;
     if (isBallView && (!followBallDuringRoll || !isPinCameraActive)) exitBallView();
     followBallDuringRoll = false;
     startPinResetAnimation(cameraOnPins);
     return;
   }
-  const resetPins = frameCompleteAfterRoll;
   const shouldExitFollowView = followBallDuringRoll && isBallView;
   followBallDuringRoll = false;
   isPinCameraActive = false;
   resetWaitElapsed = 0;
   frameCompleteAfterRoll = false;
+  resetPinsAfterRoll = false;
   ballInReturnChannel = false;
   ballInGutter = false;
   ballGutterSide = 0;
@@ -7521,7 +7628,7 @@ function resetRoll() {
   ballPhysicsBody.setRotation({ x: 0, y: 0, z: 0, w: 1 }, true);
   ballPhysicsBody.setLinvel({ x: 0, y: 0, z: 0 }, true);
   ballPhysicsBody.setAngvel({ x: 0, y: 0, z: 0 }, true);
-  if (resetPins) shotsThisFrame = 0;
+  if (completedFrame) shotsThisFrame = 0;
   syncPhysicsToScene();
   if (shouldExitFollowView) exitBallView();
   if (resetPins) {
