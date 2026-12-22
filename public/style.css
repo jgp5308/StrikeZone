@@ -2,16 +2,29 @@
   box-sizing: border-box;
 }
 
+:root {
+  --night: #07111f;
+  --panel: rgba(8, 20, 35, 0.9);
+  --panel-raised: rgba(14, 31, 49, 0.96);
+  --line: rgba(255, 194, 92, 0.32);
+  --line-soft: rgba(157, 184, 204, 0.2);
+  --pin-white: #f8f3e7;
+  --lane-gold: #ffc45c;
+  --lane-gold-bright: #ffe0a1;
+  --lane-teal: #52d4c5;
+  --muted: #a9bdc9;
+}
+
 html,
 body {
   margin: 0;
   min-height: 100%;
   overflow: hidden;
-  font-family: Arial, sans-serif;
+  font-family: "Trebuchet MS", Arial, sans-serif;
 }
 
 body {
-  background: #101827;
+  background: var(--night);
 }
 
 canvas {
@@ -24,10 +37,10 @@ canvas {
   top: 8px;
   left: 8px;
   padding: 5px 7px;
-  border: 1px solid rgba(148, 163, 184, 0.35);
-  border-radius: 3px;
-  color: #dbeafe;
-  background: rgba(15, 23, 42, 0.78);
+  border: 1px solid var(--line-soft);
+  border-radius: 8px;
+  color: var(--muted);
+  background: rgba(5, 15, 27, 0.78);
   font: 11px/1.35 Consolas, "Courier New", monospace;
   white-space: pre;
   pointer-events: none;
@@ -42,10 +55,10 @@ canvas {
   width: 10px;
   height: 10px;
   background: transparent;
-  border: 2px solid #ffffff;
+  border: 2px solid var(--lane-gold-bright);
   border-radius: 50%;
   transform: translate(-50%, -50%);
-  box-shadow: 0 0 5px rgba(0, 0, 0, 0.9);
+  box-shadow: 0 0 0 3px rgba(255, 196, 92, 0.12), 0 0 9px rgba(255, 196, 92, 0.9);
   pointer-events: none;
 }
 
@@ -62,6 +75,12 @@ canvas {
   transform: translateX(-50%) translateY(8px);
   transition: opacity 160ms ease, transform 160ms ease;
   pointer-events: none;
+  padding: 10px 16px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgba(7, 17, 31, 0.72);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.32);
+  backdrop-filter: blur(8px);
   text-shadow: 0 2px 6px #000000;
 }
 
@@ -75,7 +94,7 @@ canvas {
   width: 34px;
   height: 24px;
   overflow: visible;
-  stroke: #ffffff;
+  stroke: var(--lane-gold-bright);
   stroke-width: 2;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -86,18 +105,28 @@ canvas {
 #hud {
   position: fixed;
   z-index: 1;
-  top: 24px;
-  left: 28px;
-  color: #ffffff;
+  top: 22px;
+  left: 22px;
+  width: 285px;
+  padding: 16px;
+  border: 1px solid rgba(255, 196, 92, 0.38);
+  border-radius: 16px;
+  color: var(--pin-white);
+  background: linear-gradient(145deg, rgba(8, 20, 35, 0.95), rgba(7, 17, 31, 0.82));
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  backdrop-filter: blur(12px);
   text-shadow: 0 2px 8px #000000;
   pointer-events: none;
 }
 
 #roll-status {
-  margin-top: 12px;
-  color: #f8d477;
-  font-size: 1.1rem;
+  min-height: 1.1rem;
+  margin: 0 0 12px;
+  color: var(--lane-gold-bright);
+  font-size: 0.86rem;
+  letter-spacing: 0.04em;
   font-weight: 700;
+  text-transform: uppercase;
 }
 
 #settings-menu {
@@ -300,6 +329,116 @@ canvas {
 .ball-setting input {
   display: block;
   width: 100%;
-  accent-color: #7dd3fc;
+  accent-color: var(--lane-teal);
   cursor: pointer;
+}
+
+/* Shared bowling-alley control treatment */
+#settings-menu,
+#lane-settings,
+#ball-settings {
+  width: 100%;
+  margin-top: 10px;
+  color: var(--muted);
+}
+
+#settings-menu summary,
+#lane-settings summary,
+#ball-settings summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  color: var(--pin-white);
+  background: linear-gradient(135deg, rgba(19, 42, 61, 0.96), rgba(11, 27, 45, 0.96));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  font-size: 0.78rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  transition: border-color 160ms ease, background 160ms ease, transform 160ms ease;
+}
+
+#settings-menu summary:hover,
+#lane-settings summary:hover,
+#ball-settings summary:hover {
+  border-color: var(--lane-gold);
+  background: linear-gradient(135deg, rgba(27, 59, 79, 0.98), rgba(14, 35, 54, 0.98));
+  transform: translateY(-1px);
+}
+
+#settings-menu summary:focus-visible,
+#lane-settings summary:focus-visible,
+#ball-settings summary:focus-visible,
+#pattern-select:focus-visible,
+#backdrop-select:focus-visible,
+input[type="range"]:focus-visible {
+  outline: 2px solid var(--lane-teal);
+  outline-offset: 2px;
+}
+
+.settings-content,
+.lane-settings-content,
+.ball-settings-content {
+  border-color: var(--line-soft);
+  border-radius: 10px;
+  background: var(--panel);
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+#oil-toggle,
+#follow-ball-toggle,
+#pattern-picker,
+#backdrop-picker {
+  color: var(--muted);
+}
+
+#oil-toggle:hover,
+#follow-ball-toggle:hover,
+#pattern-picker:hover,
+#backdrop-picker:hover {
+  color: var(--pin-white);
+}
+
+.toggle-track {
+  border-color: rgba(82, 212, 197, 0.46);
+  background: rgba(4, 15, 26, 0.9);
+}
+
+.toggle-track span {
+  background: var(--muted);
+}
+
+#oil-toggle input:checked + .toggle-track,
+#follow-ball-toggle input:checked + .toggle-track {
+  border-color: var(--lane-teal);
+  background: #126b70;
+  box-shadow: 0 0 12px rgba(82, 212, 197, 0.22);
+}
+
+#oil-toggle input:checked + .toggle-track span,
+#follow-ball-toggle input:checked + .toggle-track span {
+  background: var(--pin-white);
+}
+
+#pattern-select,
+#backdrop-select {
+  border-color: rgba(82, 212, 197, 0.42);
+  border-radius: 6px;
+  color: var(--pin-white);
+  background: rgba(4, 15, 26, 0.9);
+}
+
+.ball-setting output {
+  color: var(--lane-gold-bright);
+}
+
+@media (max-width: 520px) {
+  #hud {
+    top: 12px;
+    left: 12px;
+    width: min(285px, calc(100vw - 24px));
+  }
 }
