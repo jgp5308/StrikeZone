@@ -17,8 +17,6 @@
       </svg>
     </div>
     <div id="hud">
-      <h1>StrikeZone</h1>
-      <p>Click the lane to look around • W A S D to move • Arrow keys to aim</p>
       <div id="roll-status" aria-live="polite">Ready to roll</div>
       <details id="settings-menu">
         <summary>Settings</summary>
@@ -30,23 +28,28 @@
           </label>
         </div>
       </details>
-      <label id="oil-toggle">
-        <input type="checkbox" />
-        <span class="toggle-track" aria-hidden="true"><span></span></span>
-        <span>Show oil</span>
-      </label>
-      <label id="pattern-picker">
-        <span>Patterns</span>
-        <select id="pattern-select" aria-label="Patterns">
-          <option value="house-shot">House Shot</option>
-        </select>
-      </label>
-      <label id="backdrop-picker">
-        <span>Backdrop</span>
-        <select id="backdrop-select" aria-label="Backdrop">
-          <option value="retro-atomic">Retro Atomic Bowling Pattern</option>
-        </select>
-      </label>
+      <details id="lane-settings">
+        <summary>Lane settings</summary>
+        <div class="lane-settings-content">
+          <label id="oil-toggle">
+            <input type="checkbox" />
+            <span class="toggle-track" aria-hidden="true"><span></span></span>
+            <span>Show oil</span>
+          </label>
+          <label id="pattern-picker">
+            <span>Patterns</span>
+            <select id="pattern-select" aria-label="Patterns">
+              <option value="house-shot">House Shot</option>
+            </select>
+          </label>
+          <label id="backdrop-picker">
+            <span>Backdrop</span>
+            <select id="backdrop-select" aria-label="Backdrop">
+              <option value="retro-atomic">Retro Atomic Bowling Pattern</option>
+            </select>
+          </label>
+        </div>
+      </details>
       <details id="ball-settings">
         <summary>Ball settings</summary>
         <div class="ball-setting">

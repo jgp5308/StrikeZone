@@ -93,16 +93,6 @@ canvas {
   pointer-events: none;
 }
 
-#hud h1 {
-  margin: 0;
-  font-size: 2rem;
-}
-
-#hud p {
-  margin: 8px 0 0;
-  color: #cbd5e1;
-}
-
 #roll-status {
   margin-top: 12px;
   color: #f8d477;
@@ -153,6 +143,35 @@ canvas {
   user-select: none;
 }
 
+#lane-settings {
+  width: 245px;
+  margin-top: 12px;
+  color: #cbd5e1;
+  font-size: 0.9rem;
+  pointer-events: auto;
+}
+
+#lane-settings summary {
+  width: fit-content;
+  padding: 7px 12px;
+  border: 1px solid rgba(125, 211, 252, 0.45);
+  border-radius: 6px;
+  color: #f8fafc;
+  background: rgba(15, 23, 42, 0.88);
+  font-weight: 700;
+  cursor: pointer;
+  user-select: none;
+}
+
+.lane-settings-content {
+  margin-top: 8px;
+  padding: 10px 12px 12px;
+  border: 1px solid rgba(148, 163, 184, 0.4);
+  border-radius: 6px;
+  background: rgba(15, 23, 42, 0.92);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+}
+
 #oil-toggle input,
 #follow-ball-toggle input {
   position: absolute;
@@ -166,6 +185,10 @@ canvas {
 }
 
 #follow-ball-toggle {
+  margin-top: 0;
+}
+
+#lane-settings #oil-toggle {
   margin-top: 0;
 }
 
@@ -222,6 +245,11 @@ canvas {
   color: #e2e8f0;
   background: rgba(15, 23, 42, 0.9);
   cursor: pointer;
+}
+
+#lane-settings #pattern-picker,
+#lane-settings #backdrop-picker {
+  justify-content: space-between;
 }
 
 #ball-settings {

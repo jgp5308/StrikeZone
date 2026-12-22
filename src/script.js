@@ -6868,7 +6868,7 @@ function placeBallOnRack() {
 placeBallOnRack();
 syncPhysicsToScene();
 updateShotLights();
-setRollStatus("Ball ready on rack • Click to select");
+setRollStatus("Ready to roll");
 
 function setRollStatus(message) {
   rollStatus.textContent = message;
@@ -7095,7 +7095,7 @@ function updateBallReturnAnimation(deltaSeconds) {
   if (animation.hold < 0.35) return;
   ballReturnAnimation = null;
   syncPhysicsToScene();
-  setRollStatus("Ball ready on rack • Click to select");
+  setRollStatus("Ready to roll");
 }
 
 function startPinResetAnimation(cameraOnPins) {
