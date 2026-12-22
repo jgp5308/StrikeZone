@@ -18,7 +18,7 @@ physicsWorld.numSolverIterations = 8;
 physicsWorld.numInternalPgsIterations = 2;
 physicsWorld.maxCcdSubsteps = 4;
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x536568);
+scene.background = new THREE.Color(0x36545b);
 
 const camera = new THREE.PerspectiveCamera(
   70,
