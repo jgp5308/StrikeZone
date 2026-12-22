@@ -7822,13 +7822,24 @@ function animate(currentTime = 0) {
 
   if (startScreenActive) {
     const orbitAngle = currentTime * 0.00012;
-    const orbitRadius = 5.4;
-    camera.position.set(
-      Math.sin(orbitAngle) * orbitRadius,
-      PLAYER_HEIGHT_WORLD + 1.7,
-      5.5 + Math.cos(orbitAngle) * orbitRadius
+    const menuOrbitCenterX = SECOND_LANE_CENTER_X / 2;
+    const menuOrbitCenterZ = (WALL_START_Z + WALL_END_Z) / 2;
+    const menuOrbitRadiusX =
+      SECOND_LANE_CENTER_X / 2 + WALL_OUTER_EDGE_X - 0.35;
+    const menuOrbitRadiusZ = Math.max(
+      0.5,
+      Math.min(5, (WALL_START_Z - WALL_END_Z) / 2 - 0.75)
     );
-    camera.lookAt(0, PLAYER_HEIGHT_WORLD * 0.72, LANE_FRONT_Z + 8);
+    camera.position.set(
+      menuOrbitCenterX + Math.sin(orbitAngle) * menuOrbitRadiusX,
+      PLAYER_HEIGHT_WORLD + 1.7,
+      menuOrbitCenterZ + Math.cos(orbitAngle) * menuOrbitRadiusZ
+    );
+    camera.lookAt(
+      menuOrbitCenterX,
+      PLAYER_HEIGHT_WORLD * 0.72,
+      menuOrbitCenterZ
+    );
   } else {
     camera.rotation.set(pitch, yaw, 0, "YXZ");
   }
