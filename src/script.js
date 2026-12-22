@@ -852,19 +852,6 @@ function createAdjacentLaneVisual(centerX, laneIndex = 1) {
 
   addApproachBoardLines(centerX);
 
-  for (const piece of pinsetterPieces) {
-    const clone = piece.clone();
-    clone.position.x += centerX;
-    scene.add(clone);
-    visualPinsetterCopies.push(clone);
-  }
-  for (const part of [pinSweep, ...sweepArms]) {
-    const clone = part.clone();
-    clone.position.x += centerX;
-    scene.add(clone);
-    visualSweepCopies.push({ clone, isSweepBar: part === pinSweep });
-  }
-
   const adjacentOverhead = overheadRectangle.clone();
   adjacentOverhead.position.x += centerX;
   scene.add(adjacentOverhead);
@@ -6432,6 +6419,23 @@ for (let pairIndex = 1; pairIndex < visualLanePairStarts.length; pairIndex += 1)
 // the lane origin, so offset each instance to the corresponding lane center.
 for (const laneCenterX of playableLaneCenters) {
   createBallReturnSystem(laneCenterX - BALL_RETURN_CENTER_X);
+}
+
+// Pinsetters are lane-specific fixtures. Build one visual setter and sweep
+// assembly for every lane while keeping the lane centers in their paired layout.
+for (const laneCenterX of playableLaneCenters.slice(1)) {
+  for (const piece of pinsetterPieces) {
+    const clone = piece.clone();
+    clone.position.x += laneCenterX;
+    scene.add(clone);
+    visualPinsetterCopies.push(clone);
+  }
+  for (const part of [pinSweep, ...sweepArms]) {
+    const clone = part.clone();
+    clone.position.x += laneCenterX;
+    scene.add(clone);
+    visualSweepCopies.push({ clone, isSweepBar: part === pinSweep });
+  }
 }
 
 createConnectedSeatingFloor();
