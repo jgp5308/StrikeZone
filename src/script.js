@@ -7622,6 +7622,54 @@ function updateBall(deltaSeconds) {
   if (ballTranslation.z < WALL_END_Z + 0.12 || rollElapsed > 5) finishRoll();
 }
 
+function resolveSweptBallPinContacts(startTranslation, endTranslation) {
+  if (!ballInPlay || ballInGutter || ballInReturnChannel) return;
+
+  const segmentX = endTranslation.x - startTranslation.x;
+  const segmentZ = endTranslation.z - startTranslation.z;
+  const segmentLengthSquared = segmentX ** 2 + segmentZ ** 2;
+  const contactRadius = BALL_RADIUS_WORLD + PIN_SPACING_WORLD * 0.22;
+  const verticalRadius = BALL_RADIUS_WORLD + PIN_HEIGHT_WORLD * 0.45;
+  const ballVelocityNow = ballPhysicsBody.linvel();
+
+  for (const pin of pins) {
+    if (pin.knocked) continue;
+    const pinTranslation = pin.physicsBody.translation();
+    const segmentProgress = segmentLengthSquared > 0
+      ? THREE.MathUtils.clamp(
+        ((pinTranslation.x - startTranslation.x) * segmentX +
+          (pinTranslation.z - startTranslation.z) * segmentZ) /
+          segmentLengthSquared,
+        0,
+        1
+      )
+      : 0;
+    const closestX = startTranslation.x + segmentX * segmentProgress;
+    const closestZ = startTranslation.z + segmentZ * segmentProgress;
+    const horizontalDistance = Math.hypot(
+      pinTranslation.x - closestX,
+      pinTranslation.z - closestZ
+    );
+    const verticalDistance = Math.abs(pinTranslation.y - endTranslation.y);
+    if (horizontalDistance > contactRadius || verticalDistance > verticalRadius) continue;
+
+    pin.knocked = true;
+    const awayX = pinTranslation.x - endTranslation.x;
+    const awayZ = pinTranslation.z - endTranslation.z;
+    const awayLength = Math.hypot(awayX, awayZ) || 1;
+    pin.physicsBody.setLinvel(
+      {
+        x: ballVelocityNow.x * 0.45 + (awayX / awayLength) * 1.8,
+        y: Math.max(1.1, Math.abs(ballVelocityNow.z) * 0.08),
+        z: ballVelocityNow.z * 0.65 + (awayZ / awayLength) * 1.8,
+      },
+      true
+    );
+    pin.physicsBody.setAngvel({ x: -2.4, y: 0.5, z: 1.8 }, true);
+    pin.physicsBody.wakeUp();
+  }
+}
+
 function updateBallAim(deltaSeconds) {
   if (
     !isBallView ||
@@ -7800,11 +7848,13 @@ function animate(currentTime = 0) {
   updateBallReturnAnimation(deltaSeconds);
   updateBallAim(deltaSeconds);
   updatePinResetAnimation(deltaSeconds);
+  const ballPositionBeforePhysics = ballPhysicsBody.translation();
   physicsAccumulator = Math.min(physicsAccumulator + deltaSeconds, PHYSICS_TIMESTEP * 5);
   while (physicsAccumulator >= PHYSICS_TIMESTEP) {
     physicsWorld.step();
     physicsAccumulator -= PHYSICS_TIMESTEP;
   }
+  resolveSweptBallPinContacts(ballPositionBeforePhysics, ballPhysicsBody.translation());
   syncPhysicsToScene();
 
   if (followBallDuringRoll && isBallView && ballInPlay) {
