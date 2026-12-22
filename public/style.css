@@ -725,15 +725,17 @@ body.settings-open #hud {
 }
 
 #exit-settings {
-  display: block;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   width: 100%;
   margin-top: 12px;
   padding: 10px 12px;
-  border: 1px solid rgba(255, 148, 148, 0.8);
+  border: 1px solid rgba(255, 155, 155, 0.82);
   border-radius: 9px;
   color: #fff7f7;
-  background: linear-gradient(135deg, #b52d38, #7f1d2d);
-  box-shadow: 0 5px 14px rgba(80, 12, 21, 0.32);
+  background: linear-gradient(135deg, rgba(174, 55, 65, 0.98), rgba(111, 32, 43, 0.98));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
   font: inherit;
   font-size: 0.78rem;
   font-weight: 700;
@@ -744,7 +746,8 @@ body.settings-open #hud {
 }
 
 #exit-settings:hover {
-  filter: brightness(1.14);
+  border-color: var(--lane-gold);
+  background: linear-gradient(135deg, rgba(205, 67, 75, 0.98), rgba(137, 40, 50, 0.98));
   transform: translateY(-1px);
 }
 
@@ -755,11 +758,14 @@ body.settings-open #hud {
 
 #ball-settings {
   position: fixed;
+  display: block !important;
+  visibility: visible;
   right: 18px;
   bottom: 18px;
   z-index: 5;
   width: auto;
   margin: 0;
+  pointer-events: auto;
 }
 
 #ball-settings summary {
@@ -802,5 +808,9 @@ body.settings-open #hud {
 }
 
 body.settings-open #ball-settings {
-  display: none;
+  display: none !important;
+}
+
+body.start-screen-dismissed #ball-settings {
+  display: block !important;
 }
