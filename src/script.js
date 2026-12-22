@@ -7044,7 +7044,10 @@ function advancePairLane() {
   if (laneMode !== "pair") return;
   pairShotIndex += 1;
   const nextLaneIndex = activePairIndex * 2 + (pairShotIndex % 2);
-  setActiveLane(playableLaneCenters[nextLaneIndex], true);
+  // Moving to the adjacent lane between shots must preserve the pins that
+  // survived the first shot so the player gets a real spare attempt. A full
+  // rack reset is handled when the frame is complete.
+  setActiveLane(playableLaneCenters[nextLaneIndex]);
 }
 
 function getActiveRackCenterX() {
