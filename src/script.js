@@ -7131,14 +7131,13 @@ function selectLaneMode(mode) {
   placeBallOnRack();
 }
 
-function advancePairLane(resetPins = false) {
+function advancePairLane() {
   if (laneMode !== "pair") return;
   pairShotIndex += 1;
   const nextLaneIndex = activePairIndex * 2 + (pairShotIndex % 2);
-  // Moving to the adjacent lane between shots preserves the pins that
-  // survived the first shot. Once the frame is complete, rebuild the full
-  // rack so a strike starts with ten new pins.
-  setActiveLane(playableLaneCenters[nextLaneIndex], resetPins);
+  // Keep both shots of a frame on the same lane. Alternate to the other lane
+  // only after the frame reset has finished.
+  setActiveLane(playableLaneCenters[nextLaneIndex]);
 }
 
 function getActiveRackCenterX() {
@@ -7395,8 +7394,8 @@ function resetBallForNextShot() {
   ballPhysicsBody.setAngvel({ x: 0, y: 0, z: 0 }, true);
 }
 
-function startBallReturnAnimation(resetPins = false) {
-  advancePairLane(resetPins);
+function startBallReturnAnimation(resetPins = false, advanceLane = false) {
+  if (advanceLane) advancePairLane();
   ballReturnAnimation = {
     elapsed: 0,
     delay: 1.5,
@@ -7456,7 +7455,7 @@ function updateBallReturnAnimation(deltaSeconds) {
   setRollStatus("");
 }
 
-function startPinResetAnimation(cameraOnPins, replaceRack = false) {
+function startPinResetAnimation(cameraOnPins, replaceRack = false, advanceLane = false) {
   const standingPins = replaceRack ? [] : pins.filter(isPinOnSpot).map((pin) => {
     const translation = pin.physicsBody.translation();
     const rotation = pin.physicsBody.rotation();
@@ -7477,6 +7476,7 @@ function startPinResetAnimation(cameraOnPins, replaceRack = false) {
     standingPins,
     fallenPins,
     replaceRack,
+    advanceLane,
     fallenPinsHidden: false,
     cameraOnPins,
     startSweepY: pinSweep.position.y,
@@ -7630,7 +7630,7 @@ function updatePinResetAnimation(deltaSeconds) {
   syncPhysicsToScene();
   if (isBallView && isPinCameraActive) exitBallView();
   isPinCameraActive = false;
-  startBallReturnAnimation(animation.replaceRack);
+  startBallReturnAnimation(animation.replaceRack, animation.advanceLane);
 }
 
 function resetRoll() {
@@ -7668,7 +7668,7 @@ function resetRoll() {
   if (resetPins) {
     updateShotLights();
     if (isBallView && !cameraOnPins) exitBallView();
-    startPinResetAnimation(cameraOnPins, true);
+    startPinResetAnimation(cameraOnPins, true, completedFrame);
   } else {
     setRollStatus("Shot 2 ready");
   }
