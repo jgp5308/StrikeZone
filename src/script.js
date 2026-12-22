@@ -7040,14 +7040,14 @@ function selectLaneMode(mode) {
   placeBallOnRack();
 }
 
-function advancePairLane() {
+function advancePairLane(resetPins = false) {
   if (laneMode !== "pair") return;
   pairShotIndex += 1;
   const nextLaneIndex = activePairIndex * 2 + (pairShotIndex % 2);
-  // Moving to the adjacent lane between shots must preserve the pins that
-  // survived the first shot so the player gets a real spare attempt. A full
-  // rack reset is handled when the frame is complete.
-  setActiveLane(playableLaneCenters[nextLaneIndex]);
+  // Moving to the adjacent lane between shots preserves the pins that
+  // survived the first shot. Once the frame is complete, rebuild the full
+  // rack so a strike starts with ten new pins.
+  setActiveLane(playableLaneCenters[nextLaneIndex], resetPins);
 }
 
 function getActiveRackCenterX() {
@@ -7259,8 +7259,8 @@ function resetBallForNextShot() {
   ballPhysicsBody.setAngvel({ x: 0, y: 0, z: 0 }, true);
 }
 
-function startBallReturnAnimation() {
-  advancePairLane();
+function startBallReturnAnimation(resetPins = false) {
+  advancePairLane(resetPins);
   ballReturnAnimation = {
     elapsed: 0,
     delay: 1.5,
@@ -7521,28 +7521,12 @@ function resetRoll() {
   ballPhysicsBody.setRotation({ x: 0, y: 0, z: 0, w: 1 }, true);
   ballPhysicsBody.setLinvel({ x: 0, y: 0, z: 0 }, true);
   ballPhysicsBody.setAngvel({ x: 0, y: 0, z: 0 }, true);
-  if (resetPins) {
-    shotsThisFrame = 0;
-    updateShotLights();
-    for (const pin of pins) {
-      pin.knocked = false;
-      setPinOpacity(pin, 1);
-      pin.group.visible = true;
-      pin.physicsBody.setTranslation(
-        { x: pin.origin.x, y: pin.origin.y + pin.centerOfMassHeight, z: pin.origin.z },
-        true
-      );
-      pin.physicsBody.setRotation({ x: 0, y: 0, z: 0, w: 1 }, true);
-      pin.physicsBody.setLinvel({ x: 0, y: 0, z: 0 }, true);
-      pin.physicsBody.setAngvel({ x: 0, y: 0, z: 0 }, true);
-      pin.physicsBody.setGravityScale(PIN_GRAVITY_SCALE, true);
-      pin.physicsBody.wakeUp();
-    }
-  }
+  if (resetPins) shotsThisFrame = 0;
   syncPhysicsToScene();
   if (shouldExitFollowView) exitBallView();
   if (resetPins) {
-    startBallReturnAnimation();
+    updateShotLights();
+    startBallReturnAnimation(true);
   } else {
     setRollStatus("Shot 2 ready");
   }
