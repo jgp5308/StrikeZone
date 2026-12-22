@@ -6591,10 +6591,12 @@ for (let row = 0; row < 4; row += 1) {
 
 // The adjacent lane mirrors the current pin formation visually. Its pins are
 // display-only until that lane receives its own ball and physics state.
+const visualPinCopies = [];
 for (const pin of pins) {
   const adjacentPin = pin.group.clone();
   adjacentPin.position.x += SECOND_LANE_CENTER_X;
   scene.add(adjacentPin);
+  visualPinCopies.push({ group: adjacentPin, laneCenterX: SECOND_LANE_CENTER_X });
 }
 
 // The added lane pairs are visual-only, matching the existing adjacent lane.
@@ -6606,7 +6608,14 @@ for (const pairStartX of visualLanePairStarts) {
       const pairPin = pin.group.clone();
       pairPin.position.x += laneOffset;
       scene.add(pairPin);
+      visualPinCopies.push({ group: pairPin, laneCenterX: laneOffset });
     }
+  }
+}
+
+function updateActiveLaneVisualPins() {
+  for (const { group, laneCenterX } of visualPinCopies) {
+    group.visible = Math.abs(laneCenterX - activeLaneCenterX) > 0.001;
   }
 }
 
@@ -6918,6 +6927,7 @@ function setActiveLane(centerX, resetPins = false) {
   const deltaX = centerX - activeLaneCenterX;
   if (deltaX === 0 && !resetPins) return;
   activeLaneCenterX = centerX;
+  updateActiveLaneVisualPins();
   const ballTranslation = ballPhysicsBody.translation();
   ballPhysicsBody.setTranslation(
     { x: ballTranslation.x + deltaX, y: ballTranslation.y, z: ballTranslation.z },
