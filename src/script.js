@@ -6364,6 +6364,18 @@ const visualLanePairStarts = Array.from(
   { length: 9 },
   (_, pairIndex) => visualLanePairStartX * (pairIndex + 1)
 );
+const playableLaneCenters = [
+  0,
+  SECOND_LANE_CENTER_X,
+  ...visualLanePairStarts.flatMap((pairStartX) => [
+    pairStartX,
+    pairStartX + SECOND_LANE_CENTER_X,
+  ]),
+];
+let activeLaneCenterX = 0;
+let laneMode = "single";
+let activePairIndex = 0;
+let pairShotIndex = 0;
 createVisualLanePair(visualLanePairStartX, 2);
 createVisualPinEnclosure(visualLanePairStartX);
 fillBetweenLaneApproaches(visualLanePairStartX);
@@ -6423,6 +6435,36 @@ mergeSpectatorStaticGeometry();
 for (const instancedMesh of [lane, approach, foulLine, laneBoardLines, approachBoardLines, arrows, ...staticLaneInstances.values()]) {
   instancedMesh.instanceMatrix.needsUpdate = true;
   instancedMesh.computeBoundingSphere();
+}
+
+function createAdditionalLanePhysics(centerX) {
+  const laneBody = physicsWorld.createRigidBody(
+    RAPIER.RigidBodyDesc.fixed().setTranslation(centerX, 0, lane.position.z)
+  );
+  physicsWorld.createCollider(
+    RAPIER.ColliderDesc.cuboid(LANE_WIDTH / 2, 0.1, LANE_SURFACE_LENGTH_WORLD / 2)
+      .setFriction(LANE_FRICTION)
+      .setRestitution(0.08),
+    laneBody
+  );
+
+  const approachBody = physicsWorld.createRigidBody(
+    RAPIER.RigidBodyDesc.fixed().setTranslation(centerX, 0, APPROACH_CENTER_Z)
+  );
+  physicsWorld.createCollider(
+    RAPIER.ColliderDesc.cuboid(
+      APPROACH_WIDTH_WORLD / 2,
+      0.1,
+      APPROACH_LENGTH_WORLD / 2
+    )
+      .setFriction(LANE_FRICTION)
+      .setRestitution(0.04),
+    approachBody
+  );
+}
+
+for (const laneCenterX of playableLaneCenters.slice(1)) {
+  createAdditionalLanePhysics(laneCenterX);
 }
 
 const pins = [];
@@ -6757,6 +6799,7 @@ const revRateValue = document.querySelector("#rev-rate-value");
 const axisRotationValue = document.querySelector("#axis-rotation-value");
 const settingsMenu = document.querySelector("#settings-menu");
 const startPlayButton = document.querySelector("#start-play");
+const startPairButton = document.querySelector("#start-pair");
 const startSettingsButton = document.querySelector("#start-settings");
 const startTabs = [...document.querySelectorAll("[data-start-tab]")];
 const startPanels = [...document.querySelectorAll("[data-start-panel]")];
@@ -6854,9 +6897,73 @@ const BALL_RETURN_RAIL_Y =
 const BALL_RETURN_RAIL_SURFACE_Y = BALL_RETURN_RAIL_Y + 0.032;
 const BALL_RETURN_BALL_Y = BALL_RETURN_RAIL_SURFACE_Y + BALL_RADIUS_WORLD - 0.15;
 
+function resetPinsOnActiveLane() {
+  for (const pin of pins) {
+    pin.physicsBody.setTranslation(
+      { x: pin.origin.x, y: pin.origin.y + pin.centerOfMassHeight, z: pin.origin.z },
+      true
+    );
+    pin.knocked = false;
+    pin.group.visible = true;
+    setPinOpacity(pin, 1);
+    pin.physicsBody.setRotation({ x: 0, y: 0, z: 0, w: 1 }, true);
+    pin.physicsBody.setLinvel({ x: 0, y: 0, z: 0 }, true);
+    pin.physicsBody.setAngvel({ x: 0, y: 0, z: 0 }, true);
+    pin.physicsBody.setGravityScale(PIN_GRAVITY_SCALE, true);
+    pin.physicsBody.wakeUp();
+  }
+}
+
+function setActiveLane(centerX, resetPins = false) {
+  const deltaX = centerX - activeLaneCenterX;
+  if (deltaX === 0 && !resetPins) return;
+  activeLaneCenterX = centerX;
+  const ballTranslation = ballPhysicsBody.translation();
+  ballPhysicsBody.setTranslation(
+    { x: ballTranslation.x + deltaX, y: ballTranslation.y, z: ballTranslation.z },
+    true
+  );
+  for (const pin of pins) {
+    pin.origin.x += deltaX;
+    const translation = pin.physicsBody.translation();
+    pin.physicsBody.setTranslation(
+      { x: translation.x + deltaX, y: translation.y, z: translation.z },
+      true
+    );
+  }
+  if (resetPins) resetPinsOnActiveLane();
+  syncPhysicsToScene();
+}
+
+function selectLaneMode(mode) {
+  laneMode = mode;
+  pairShotIndex = 0;
+  if (mode === "pair") {
+    activePairIndex = Math.floor(Math.random() * (playableLaneCenters.length / 2));
+    setActiveLane(playableLaneCenters[activePairIndex * 2], true);
+  } else {
+    const randomLaneIndex = Math.floor(Math.random() * playableLaneCenters.length);
+    setActiveLane(playableLaneCenters[randomLaneIndex], true);
+  }
+  placeBallOnRack();
+}
+
+function advancePairLane() {
+  if (laneMode !== "pair") return;
+  pairShotIndex += 1;
+  const nextLaneIndex = activePairIndex * 2 + (pairShotIndex % 2);
+  setActiveLane(playableLaneCenters[nextLaneIndex], true);
+}
+
+function getActiveRackCenterX() {
+  const laneIndex = playableLaneCenters.indexOf(activeLaneCenterX);
+  const pairStartX = playableLaneCenters[Math.floor(laneIndex / 2) * 2] ?? 0;
+  return pairStartX + SECOND_LANE_CENTER_X / 2;
+}
+
 function placeBallOnRack() {
   const rackPosition = {
-    x: BALL_RETURN_CENTER_X,
+    x: getActiveRackCenterX(),
     y: BALL_RETURN_BALL_Y,
     z: BALL_RETURN_RACK_Z,
   };
@@ -6937,10 +7044,10 @@ function enterBallView() {
     yaw,
     pitch,
   };
-  ball.position.copy(BALL_FOUL_POSITION);
+  ball.position.set(activeLaneCenterX, BALL_FOUL_POSITION.y, BALL_FOUL_POSITION.z);
   ball.rotation.set(0, 0, 0);
   ballPhysicsBody.setTranslation(
-    { x: BALL_FOUL_POSITION.x, y: BALL_FOUL_POSITION.y, z: BALL_FOUL_POSITION.z },
+    { x: activeLaneCenterX, y: BALL_FOUL_POSITION.y, z: BALL_FOUL_POSITION.z },
     true
   );
   ballPhysicsBody.setRotation({ x: 0, y: 0, z: 0, w: 1 }, true);
@@ -6952,7 +7059,7 @@ function enterBallView() {
   ballGutterTransition = 0;
   ballPhysicsBody.setGravityScale(0, true);
   launchAngle = 0;
-  camera.position.set(0, BALL_FOUL_POSITION.y + 1.1, LANE_FRONT_Z + 1.4);
+  camera.position.set(activeLaneCenterX, BALL_FOUL_POSITION.y + 1.1, LANE_FRONT_Z + 1.4);
   yaw = 0;
   pitch = -0.16;
   isBallView = true;
@@ -7034,7 +7141,7 @@ function resetBallForNextShot() {
   ballGutterTransition = 0;
   ballPhysicsBody.setGravityScale(0, true);
   ballPhysicsBody.setTranslation(
-    { x: BALL_FOUL_POSITION.x, y: BALL_FOUL_POSITION.y, z: BALL_FOUL_POSITION.z },
+    { x: activeLaneCenterX, y: BALL_FOUL_POSITION.y, z: BALL_FOUL_POSITION.z },
     true
   );
   ballPhysicsBody.setRotation({ x: 0, y: 0, z: 0, w: 1 }, true);
@@ -7043,6 +7150,7 @@ function resetBallForNextShot() {
 }
 
 function startBallReturnAnimation() {
+  advancePairLane();
   ballReturnAnimation = {
     elapsed: 0,
     delay: 1.5,
@@ -7061,7 +7169,7 @@ function startBallReturnAnimation() {
   ballPhysicsBody.setAngvel({ x: 0, y: 0, z: 0 }, true);
   ballPhysicsBody.setTranslation(
     {
-      x: BALL_RETURN_CENTER_X + ballReturnAnimation.side * 0.008,
+      x: getActiveRackCenterX() + ballReturnAnimation.side * 0.008,
       y: BALL_RETURN_BALL_Y,
       z: BALL_RETURN_OUTLET_Z,
     },
@@ -7297,7 +7405,7 @@ function resetRoll() {
   ballGutterTransition = 0;
   ballPhysicsBody.setGravityScale(0, true);
   ballPhysicsBody.setTranslation(
-    { x: BALL_FOUL_POSITION.x, y: BALL_FOUL_POSITION.y, z: BALL_FOUL_POSITION.z },
+    { x: activeLaneCenterX, y: BALL_FOUL_POSITION.y, z: BALL_FOUL_POSITION.z },
     true
   );
   ballPhysicsBody.setRotation({ x: 0, y: 0, z: 0, w: 1 }, true);
@@ -7349,7 +7457,7 @@ function updateFollowBallCamera() {
 
 function updatePinCamera() {
   const targetY = LANE_SURFACE_Y + PIN_HEIGHT_WORLD * 0.65;
-  camera.position.set(0, PIN_CAMERA_HEIGHT, PIN_FRONT_Z + PIN_CAMERA_DISTANCE);
+  camera.position.set(activeLaneCenterX, PIN_CAMERA_HEIGHT, PIN_FRONT_Z + PIN_CAMERA_DISTANCE);
   yaw = 0;
   pitch = -Math.atan2(camera.position.y - targetY, PIN_CAMERA_DISTANCE);
 }
@@ -7448,8 +7556,8 @@ function updateBall(deltaSeconds) {
 
   rollElapsed += deltaSeconds;
   const ballTranslation = ballPhysicsBody.translation();
-  if (!ballInGutter && Math.abs(ballTranslation.x) >= GUTTER_ENTRY_X) {
-    enterGutter(ballTranslation.x < 0 ? -1 : 1);
+  if (!ballInGutter && Math.abs(ballTranslation.x - activeLaneCenterX) >= GUTTER_ENTRY_X) {
+    enterGutter(ballTranslation.x < activeLaneCenterX ? -1 : 1);
   }
   if (!ballInGutter && !ballInReturnChannel && ballTranslation.z <= CHANNEL_START_Z) {
     ballInReturnChannel = true;
@@ -7467,20 +7575,20 @@ function updateBall(deltaSeconds) {
     const transition = THREE.MathUtils.smoothstep(ballGutterTransition, 0, 1);
     const gutterX = THREE.MathUtils.lerp(
       ballTranslation.x,
-      ballGutterSide * GUTTER_TRACK_X,
+      activeLaneCenterX + ballGutterSide * GUTTER_TRACK_X,
       transition
     );
     ballPhysicsBody.setTranslation(
       {
         x: gutterX,
-        y: gutterSurfaceY(gutterX),
+        y: gutterSurfaceY(gutterX - activeLaneCenterX),
         z: ballTranslation.z,
       },
       true
     );
   } else {
     const distanceFeet = Math.max(0, (LANE_FRONT_Z - ballTranslation.z) / WORLD_UNITS_PER_FOOT);
-    const oilDensity = getOilDensity(ball.position.x, distanceFeet);
+    const oilDensity = getOilDensity(ball.position.x - activeLaneCenterX, distanceFeet);
     const dryLaneFactor = 1 - oilDensity;
     const revFactor = THREE.MathUtils.clamp(ballSettings.revRateRpm / 300, 0.33, 2);
     const axisFactor = Math.abs(hookDirection);
@@ -7538,8 +7646,8 @@ function updateBallAim(deltaSeconds) {
   const ballTranslation = ballPhysicsBody.translation();
   const nextBallX = THREE.MathUtils.clamp(
     ballTranslation.x + horizontalInput * BALL_LATERAL_SPEED * deltaSeconds,
-    -laneEdge,
-    laneEdge
+    activeLaneCenterX - laneEdge,
+    activeLaneCenterX + laneEdge
   );
   ballPhysicsBody.setTranslation(
     { x: nextBallX, y: ballTranslation.y, z: ballTranslation.z },
@@ -7729,10 +7837,11 @@ function animate(currentTime = 0) {
   performanceMonitor.update(currentTime);
 }
 
-function enterGameFromStartScreen() {
+function enterGameFromStartScreen(mode = "single") {
+  selectLaneMode(mode);
   startScreenActive = false;
   document.body.classList.add("start-screen-dismissed");
-  camera.position.set(0, PLAYER_HEIGHT_WORLD, 8);
+  camera.position.set(activeLaneCenterX, PLAYER_HEIGHT_WORLD, 8);
   yaw = 0;
   pitch = -0.08;
   camera.rotation.set(pitch, yaw, 0, "YXZ");
@@ -7749,7 +7858,8 @@ startTabs.forEach((tab) => {
   });
 });
 
-startPlayButton.addEventListener("click", enterGameFromStartScreen);
+startPlayButton.addEventListener("click", () => enterGameFromStartScreen("single"));
+startPairButton.addEventListener("click", () => enterGameFromStartScreen("pair"));
 startSettingsButton.addEventListener("click", () => {
   enterGameFromStartScreen();
   document.body.classList.add("settings-open");

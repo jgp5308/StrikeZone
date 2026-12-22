@@ -95,6 +95,13 @@ body.start-screen-dismissed #start-screen {
   transition: transform 160ms ease, color 160ms ease, border-color 160ms ease, background 160ms ease;
 }
 
+.lane-choice-buttons {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
 .start-tab {
   padding: 11px 8px;
 }
