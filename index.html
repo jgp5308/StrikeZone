@@ -7,6 +7,29 @@
     <link rel="stylesheet" href="/style.css?v=3" />
   </head>
   <body>
+    <main id="start-screen" aria-label="StrikeZone start screen">
+      <section class="start-screen-card">
+        <p class="start-screen-kicker">Bowling after dark</p>
+        <h1>StrikeZone</h1>
+        <nav class="start-tabs" aria-label="Main menu">
+          <button class="start-tab active" type="button" data-start-tab="play">Play</button>
+          <button class="start-tab" type="button" data-start-tab="settings">Settings</button>
+          <button class="start-tab" type="button" data-start-tab="pro-shop">Pro-shop</button>
+        </nav>
+        <div class="start-panel" data-start-panel="play">
+          <p>Step onto the lane and roll your perfect game.</p>
+          <button id="start-play" class="start-primary" type="button">Enter the lane</button>
+        </div>
+        <div class="start-panel" data-start-panel="settings" hidden>
+          <p>Adjust your lane and ball setup before you play.</p>
+          <button id="start-settings" class="start-primary" type="button">Open settings</button>
+        </div>
+        <div class="start-panel" data-start-panel="pro-shop" hidden>
+          <p>Premium balls, custom lanes, and more are coming soon.</p>
+          <span class="start-coming-soon">Coming soon</span>
+        </div>
+      </section>
+    </main>
     <div id="crosshair" aria-hidden="true"></div>
     <div id="settings-backdrop" aria-hidden="true"></div>
     <div id="aim-controls" aria-hidden="true">

@@ -6756,6 +6756,10 @@ const ballSpeedValue = document.querySelector("#ball-speed-value");
 const revRateValue = document.querySelector("#rev-rate-value");
 const axisRotationValue = document.querySelector("#axis-rotation-value");
 const settingsMenu = document.querySelector("#settings-menu");
+const startPlayButton = document.querySelector("#start-play");
+const startSettingsButton = document.querySelector("#start-settings");
+const startTabs = [...document.querySelectorAll("[data-start-tab]")];
+const startPanels = [...document.querySelectorAll("[data-start-panel]")];
 
 const ballSettings = {
   speedMph: Number(ballSpeedInput.value),
@@ -7556,6 +7560,7 @@ let yaw = 0;
 let pitch = -0.08;
 let isLooking = false;
 let isBallView = false;
+let startScreenActive = true;
 const pressedKeys = new Set();
 const movementSpeed = 5;
 const runSpeedMultiplier = 1.5;
@@ -7573,6 +7578,7 @@ window.addEventListener("keydown", (event) => {
     }
     return;
   }
+  if (startScreenActive) return;
   if (document.body.classList.contains("settings-open")) return;
   if (key === " ") {
     event.preventDefault();
@@ -7603,6 +7609,7 @@ window.addEventListener("keyup", (event) => {
 });
 
 renderer.domElement.addEventListener("click", () => {
+  if (startScreenActive || document.body.classList.contains("settings-open")) return;
   if (isBallTargeted && !ballInPlay && resetTimer === 0 && !ballReturnAnimation) {
     enterBallView();
     return;
@@ -7630,7 +7637,7 @@ function resize() {
 window.addEventListener("resize", resize);
 
 function updateMovement(deltaSeconds) {
-  if (isBallView || pinResetAnimation) return;
+  if (startScreenActive || document.body.classList.contains("settings-open") || isBallView || pinResetAnimation) return;
 
   updatePlayerJump(deltaSeconds);
 
@@ -7705,10 +7712,47 @@ function animate(currentTime = 0) {
     }
   }
 
-  camera.rotation.set(pitch, yaw, 0, "YXZ");
+  if (startScreenActive) {
+    const orbitAngle = currentTime * 0.00012;
+    const orbitRadius = 5.4;
+    camera.position.set(
+      Math.sin(orbitAngle) * orbitRadius,
+      PLAYER_HEIGHT_WORLD + 1.7,
+      5.5 + Math.cos(orbitAngle) * orbitRadius
+    );
+    camera.lookAt(0, PLAYER_HEIGHT_WORLD * 0.72, LANE_FRONT_Z + 8);
+  } else {
+    camera.rotation.set(pitch, yaw, 0, "YXZ");
+  }
   updateBallHighlight();
   renderer.render(scene, camera);
   performanceMonitor.update(currentTime);
 }
+
+function enterGameFromStartScreen() {
+  startScreenActive = false;
+  document.body.classList.add("start-screen-dismissed");
+  camera.position.set(0, PLAYER_HEIGHT_WORLD, 8);
+  yaw = 0;
+  pitch = -0.08;
+  camera.rotation.set(pitch, yaw, 0, "YXZ");
+}
+
+startTabs.forEach((tab) => {
+  tab.addEventListener("click", () => {
+    const panelId = tab.dataset.startTab;
+    startTabs.forEach((item) => item.classList.toggle("active", item === tab));
+    startPanels.forEach((panel) => {
+      panel.hidden = panel.dataset.startPanel !== panelId;
+    });
+    if (panelId === "play") enterGameFromStartScreen();
+  });
+});
+
+startPlayButton.addEventListener("click", enterGameFromStartScreen);
+startSettingsButton.addEventListener("click", () => {
+  enterGameFromStartScreen();
+  document.body.classList.add("settings-open");
+});
 
 animate();
