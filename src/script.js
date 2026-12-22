@@ -6891,11 +6891,17 @@ const ballSpeedValue = document.querySelector("#ball-speed-value");
 const revRateValue = document.querySelector("#rev-rate-value");
 const axisRotationValue = document.querySelector("#axis-rotation-value");
 const settingsMenu = document.querySelector("#settings-menu");
+const ballSettingsPanel = document.querySelector("#ball-settings");
+const exitSettingsButton = document.querySelector("#exit-settings");
 const startPlayButton = document.querySelector("#start-play");
 const startPairButton = document.querySelector("#start-pair");
 const startSettingsButton = document.querySelector("#start-settings");
 const startTabs = [...document.querySelectorAll("[data-start-tab]")];
 const startPanels = [...document.querySelectorAll("[data-start-panel]")];
+
+// Keep ball controls separate from the Backspace settings panel so they can
+// stay available as a compact control in the lower-right corner.
+document.body.appendChild(ballSettingsPanel);
 
 const ballSettings = {
   speedMph: Number(ballSpeedInput.value),
@@ -7935,6 +7941,7 @@ window.addEventListener("keydown", (event) => {
     if (settingsOpen) {
       document.exitPointerLock?.();
       settingsMenu.open = false;
+      ballSettingsPanel.open = false;
       pressedKeys.clear();
     }
     return;
@@ -8129,6 +8136,11 @@ startPairButton.addEventListener("click", () => enterGameFromStartScreen("pair")
 startSettingsButton.addEventListener("click", () => {
   enterGameFromStartScreen();
   document.body.classList.add("settings-open");
+});
+
+exitSettingsButton.addEventListener("click", () => {
+  document.body.classList.remove("settings-open");
+  pressedKeys.clear();
 });
 
 animate();

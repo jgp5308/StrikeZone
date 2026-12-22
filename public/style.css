@@ -723,3 +723,84 @@ body.settings-open #hud {
   from { opacity: 0; transform: translate(-50%, calc(-50% + 10px)); }
   to { opacity: 1; transform: translate(-50%, -50%); }
 }
+
+#exit-settings {
+  display: block;
+  width: 100%;
+  margin-top: 12px;
+  padding: 10px 12px;
+  border: 1px solid rgba(255, 148, 148, 0.8);
+  border-radius: 9px;
+  color: #fff7f7;
+  background: linear-gradient(135deg, #b52d38, #7f1d2d);
+  box-shadow: 0 5px 14px rgba(80, 12, 21, 0.32);
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: filter 160ms ease, transform 160ms ease;
+}
+
+#exit-settings:hover {
+  filter: brightness(1.14);
+  transform: translateY(-1px);
+}
+
+#exit-settings:focus-visible {
+  outline: 2px solid var(--lane-teal);
+  outline-offset: 2px;
+}
+
+#ball-settings {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 5;
+  width: auto;
+  margin: 0;
+}
+
+#ball-settings summary {
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  padding: 8px;
+  border: 1px solid rgba(255, 196, 92, 0.72);
+  border-radius: 12px;
+  color: var(--lane-gold-bright);
+  background: rgba(31, 58, 67, 0.94);
+  box-shadow: 0 10px 24px rgba(22, 29, 30, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  cursor: pointer;
+}
+
+#ball-settings summary::-webkit-details-marker {
+  display: none;
+}
+
+#ball-settings summary:hover {
+  border-color: var(--lane-teal);
+  background: rgba(68, 105, 108, 0.98);
+}
+
+.ball-settings-icon {
+  width: 38px;
+  height: 38px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+}
+
+#ball-settings[open] .ball-settings-content {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 8px);
+  width: 250px;
+  margin: 0;
+}
+
+body.settings-open #ball-settings {
+  display: none;
+}

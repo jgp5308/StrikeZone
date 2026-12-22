@@ -92,8 +92,16 @@
           </label>
         </div>
       </details>
+      <button id="exit-settings" type="button">Exit</button>
       <details id="ball-settings">
-        <summary>Ball settings</summary>
+        <summary aria-label="Open ball settings">
+          <svg class="ball-settings-icon" viewBox="0 0 64 64" aria-hidden="true">
+            <circle cx="32" cy="32" r="27"></circle>
+            <circle cx="23" cy="22" r="4"></circle>
+            <circle cx="35" cy="17" r="4"></circle>
+            <circle cx="41" cy="29" r="4"></circle>
+          </svg>
+        </summary>
         <div class="ball-settings-content">
           <div class="ball-setting">
             <label for="ball-speed">Ball Speed <output id="ball-speed-value">18 MPH</output></label>
