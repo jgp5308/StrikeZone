@@ -7183,6 +7183,12 @@ function setRollStatus(message) {
 
 function isPinOnSpot(pin) {
   const translation = pin.physicsBody.translation();
+  const deckHalfWidth = LANE_WIDTH / 2;
+  const isOnPinDeck =
+    Math.abs(translation.x - activeLaneCenterX) <= deckHalfWidth &&
+    translation.z <= WALL_START_Z &&
+    translation.z >= WALL_END_Z &&
+    translation.y >= LANE_SURFACE_Y + pin.centerOfMassHeight - PIN_HEIGHT_WORLD * 0.25;
   const horizontalOffset = Math.hypot(
     translation.x - pin.origin.x,
     translation.z - pin.origin.z
@@ -7192,6 +7198,7 @@ function isPinOnSpot(pin) {
     new THREE.Quaternion(rotation.x, rotation.y, rotation.z, rotation.w)
   );
   return (
+    isOnPinDeck &&
     horizontalOffset <= PIN_SPACING_WORLD * 0.45 &&
     upDirection.y >= 0.7
   );
