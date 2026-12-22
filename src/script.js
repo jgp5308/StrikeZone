@@ -7563,6 +7563,17 @@ const playerXLimit = floor.geometry.parameters.width / 2 - 1;
 
 window.addEventListener("keydown", (event) => {
   const key = event.key.toLowerCase();
+  if (key === "escape") {
+    event.preventDefault();
+    const settingsOpen = document.body.classList.toggle("settings-open");
+    if (settingsOpen) {
+      document.exitPointerLock?.();
+      settingsMenu.open = false;
+      pressedKeys.clear();
+    }
+    return;
+  }
+  if (document.body.classList.contains("settings-open")) return;
   if (key === "backspace") {
     event.preventDefault();
     exitBallView();
@@ -7575,11 +7586,6 @@ window.addEventListener("keydown", (event) => {
     } else {
       jumpPlayer();
     }
-    return;
-  }
-  if (key === "-") {
-    event.preventDefault();
-    settingsMenu.open = !settingsMenu.open;
     return;
   }
   if (key === "arrowleft" || key === "arrowright") {
