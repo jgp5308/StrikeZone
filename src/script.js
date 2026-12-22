@@ -5230,6 +5230,7 @@ for (const side of [-1, 1]) {
 
 const visualPinsetterCopies = [];
 const visualSweepCopies = [];
+const visualPinsetterHousings = [];
 
 const channel = new THREE.Mesh(
   new THREE.BoxGeometry(
@@ -6415,10 +6416,13 @@ for (let pairIndex = 1; pairIndex < visualLanePairStarts.length; pairIndex += 1)
   createRightGutterCap(pairStartX);
 }
 
-// Give every lane its own visible ball rack. The rack factory is centered on
-// the lane origin, so offset each instance to the corresponding lane center.
-for (const laneCenterX of playableLaneCenters) {
-  createBallReturnSystem(laneCenterX - BALL_RETURN_CENTER_X);
+// Ball returns sit between each odd/even lane pair.
+const lanePairCenters = [
+  BALL_RETURN_CENTER_X,
+  ...visualLanePairStarts.map((pairStartX) => pairStartX + SECOND_LANE_CENTER_X / 2),
+];
+for (const pairCenterX of lanePairCenters) {
+  createBallReturnSystem(pairCenterX - BALL_RETURN_CENTER_X);
 }
 
 // Pinsetters are lane-specific fixtures. Build one visual setter and sweep
@@ -6436,6 +6440,39 @@ for (const laneCenterX of playableLaneCenters.slice(1)) {
     scene.add(clone);
     visualSweepCopies.push({ clone, isSweepBar: part === pinSweep });
   }
+}
+
+// Add a substantial cabinet and support frame so every lane has a visible,
+// physical-looking pinsetter body behind the pin deck.
+for (const laneCenterX of playableLaneCenters) {
+  const housing = new THREE.Group();
+  const cabinet = new THREE.Mesh(
+    new THREE.BoxGeometry(LANE_WIDTH + 2 * GUTTER_WIDTH_WORLD, 0.46, 0.5),
+    pinsetterMaterial
+  );
+  cabinet.position.set(0, pinsetterBaseY + 0.5, PIN_DECK_BACK_Z - 0.12);
+  cabinet.castShadow = true;
+  cabinet.receiveShadow = true;
+  housing.add(cabinet);
+
+  for (const side of [-1, 1]) {
+    const support = new THREE.Mesh(
+      new THREE.BoxGeometry(0.13, 0.82, 0.24),
+      pinsetterMaterial
+    );
+    support.position.set(
+      side * (LANE_WIDTH / 2 + GUTTER_WIDTH_WORLD * 0.72),
+      pinsetterBaseY + 0.12,
+      PIN_DECK_BACK_Z - 0.08
+    );
+    support.castShadow = true;
+    support.receiveShadow = true;
+    housing.add(support);
+  }
+
+  housing.position.x = laneCenterX;
+  scene.add(housing);
+  visualPinsetterHousings.push(housing);
 }
 
 createConnectedSeatingFloor();
@@ -6978,7 +7015,8 @@ function advancePairLane() {
 }
 
 function getActiveRackCenterX() {
-  return activeLaneCenterX;
+  const laneIndex = playableLaneCenters.indexOf(activeLaneCenterX);
+  return lanePairCenters[Math.floor(laneIndex / 2)] ?? BALL_RETURN_CENTER_X;
 }
 
 function placeBallOnRack() {
@@ -7143,6 +7181,9 @@ function setPinsetterOffset(offsetY) {
   }
   for (const piece of visualPinsetterCopies) {
     piece.position.y = piece.userData.baseY + offsetY;
+  }
+  for (const housing of visualPinsetterHousings) {
+    housing.position.y = offsetY * 0.7;
   }
 }
 
