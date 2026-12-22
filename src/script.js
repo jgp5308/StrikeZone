@@ -5653,33 +5653,45 @@ function createRightGutterCap(offsetX = 0, collisionEnabled = true) {
   scene.add(assembly);
 }
 
+const ballReturnHousingMaterial = new THREE.MeshStandardMaterial({
+  color: 0x151a20,
+  roughness: 0.28,
+  metalness: 0.42,
+  side: THREE.DoubleSide,
+});
+const ballReturnHousingEdgeMaterial = new THREE.MeshStandardMaterial({
+  color: 0x2b333c,
+  roughness: 0.25,
+  metalness: 0.58,
+  side: THREE.DoubleSide,
+});
+const ballReturnOpeningMaterial = new THREE.MeshStandardMaterial({
+  color: 0x030507,
+  roughness: 0.5,
+  metalness: 0.2,
+});
+const ballReturnRailMaterial = new THREE.MeshStandardMaterial({
+  color: 0x26313b,
+  roughness: 0.22,
+  metalness: 0.82,
+});
+const ballReturnGeometryCache = new Map();
+function getBallReturnGeometry(key, factory) {
+  if (!ballReturnGeometryCache.has(key)) {
+    ballReturnGeometryCache.set(key, factory());
+  }
+  return ballReturnGeometryCache.get(key);
+}
+
 function createBallReturnSystem(offsetX = 0, collisionEnabled = true) {
   const system = new THREE.Group();
   system.name = "ball return system";
   system.userData.visualOnly = true;
 
-  const housingMaterial = new THREE.MeshStandardMaterial({
-    color: 0x151a20,
-    roughness: 0.28,
-    metalness: 0.42,
-    side: THREE.DoubleSide,
-  });
-  const housingEdgeMaterial = new THREE.MeshStandardMaterial({
-    color: 0x2b333c,
-    roughness: 0.25,
-    metalness: 0.58,
-    side: THREE.DoubleSide,
-  });
-  const openingMaterial = new THREE.MeshStandardMaterial({
-    color: 0x030507,
-    roughness: 0.5,
-    metalness: 0.2,
-  });
-  const railMaterial = new THREE.MeshStandardMaterial({
-    color: 0x26313b,
-    roughness: 0.22,
-    metalness: 0.82,
-  });
+  const housingMaterial = ballReturnHousingMaterial;
+  const housingEdgeMaterial = ballReturnHousingEdgeMaterial;
+  const openingMaterial = ballReturnOpeningMaterial;
+  const railMaterial = ballReturnRailMaterial;
 
   const roundedBox = (width, height, depth, radius) => {
     const cornerRadius = Math.min(radius, width / 2 - 0.001, height / 2 - 0.001);
@@ -5714,6 +5726,21 @@ function createBallReturnSystem(offsetX = 0, collisionEnabled = true) {
     mesh.position.copy(position);
     mesh.castShadow = true;
     mesh.receiveShadow = true;
+    system.add(mesh);
+    return mesh;
+  };
+
+  const addStaticInstances = (geometry, material, positions, rotationX, name) => {
+    const mesh = new THREE.InstancedMesh(geometry, material, positions.length);
+    const matrix = new THREE.Matrix4().makeRotationX(rotationX);
+    for (let index = 0; index < positions.length; index += 1) {
+      matrix.setPosition(positions[index].x, positions[index].y, positions[index].z);
+      mesh.setMatrixAt(index, matrix);
+    }
+    mesh.name = name;
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    mesh.instanceMatrix.needsUpdate = true;
     system.add(mesh);
     return mesh;
   };
@@ -5799,7 +5826,7 @@ function createBallReturnSystem(offsetX = 0, collisionEnabled = true) {
   };
 
   addBox(
-    createSlopedHousingGeometry(),
+    getBallReturnGeometry("sloped-housing", createSlopedHousingGeometry),
     housingMaterial,
     new THREE.Vector3(BALL_RETURN_CENTER_X, floorTopY, housingBaseZ)
   );
@@ -5825,7 +5852,10 @@ function createBallReturnSystem(offsetX = 0, collisionEnabled = true) {
   outletHole.closePath();
   frontRingShape.holes.push(outletHole);
   const frontRing = new THREE.Mesh(
-    new THREE.ShapeGeometry(frontRingShape),
+    getBallReturnGeometry(
+      "front-ring",
+      () => new THREE.ShapeGeometry(frontRingShape)
+    ),
     housingMaterial
   );
   frontRing.position.set(BALL_RETURN_CENTER_X, floorTopY, housingBaseZ + housingDepth - 0.002);
@@ -5850,7 +5880,10 @@ function createBallReturnSystem(offsetX = 0, collisionEnabled = true) {
   frameShape.lineTo(-frameWidth / 2 + frameThickness, frameTop - frameThickness);
   frameShape.lineTo(-frameWidth / 2 + frameThickness, frameBottom);
   frameShape.closePath();
-  const frameGeometry = new THREE.ShapeGeometry(frameShape);
+  const frameGeometry = getBallReturnGeometry(
+    "outlet-frame",
+    () => new THREE.ShapeGeometry(frameShape)
+  );
   addBox(
     frameGeometry,
     housingEdgeMaterial,
@@ -5877,21 +5910,23 @@ function createBallReturnSystem(offsetX = 0, collisionEnabled = true) {
     middleRailWidth / 2 + outerRailClearGap + outerRailGuardWidth / 2;
   // Keep the outside rails as the ball channel. The middle pair is replaced
   // by one connected rounded rectangle below.
-  for (const railOffset of [-outerRailOffset, outerRailOffset]) {
-    const rail = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.025, 0.032, railLength, 16),
-      railMaterial
-    );
-    rail.rotation.x = Math.PI / 2;
-    rail.position.set(
-      BALL_RETURN_CENTER_X + railOffset,
-      railY,
-      (railStartZ + railEndZ) / 2
-    );
-    rail.castShadow = true;
-    rail.receiveShadow = true;
-    system.add(rail);
-  }
+  addStaticInstances(
+    getBallReturnGeometry(
+      "outer-rail",
+      () => new THREE.CylinderGeometry(0.025, 0.032, railLength, 16)
+    ),
+    railMaterial,
+    [-outerRailOffset, outerRailOffset].map(
+      (railOffset) =>
+        new THREE.Vector3(
+          BALL_RETURN_CENTER_X + railOffset,
+          railY,
+          (railStartZ + railEndZ) / 2
+        )
+    ),
+    Math.PI / 2,
+    "ball return outer rails"
+  );
 
   const middleFrameWidth = 0.11;
   const middleFrameDepth = railLength;
@@ -5927,14 +5962,20 @@ function createBallReturnSystem(offsetX = 0, collisionEnabled = true) {
   middleFrameHole.quadraticCurveTo(middleHoleLeft, middleHoleTop, middleHoleLeft, middleHoleTop - middleHoleRadius);
   middleFrameHole.lineTo(middleHoleLeft, middleHoleBottom + middleHoleRadius);
   middleFrameHole.quadraticCurveTo(middleHoleLeft, middleHoleBottom, middleHoleLeft + middleHoleRadius, middleHoleBottom);
-  const roundedFrameGeometry = new THREE.ExtrudeGeometry(middleFrameShape, {
-    depth: middleFrameThickness,
-    bevelEnabled: true,
-    bevelSegments: 5,
-    bevelSize: 0.012,
-    bevelThickness: 0.008,
-  });
-  roundedFrameGeometry.rotateX(-Math.PI / 2);
+  const roundedFrameGeometry = getBallReturnGeometry(
+    "middle-return-frame",
+    () => {
+      const geometry = new THREE.ExtrudeGeometry(middleFrameShape, {
+        depth: middleFrameThickness,
+        bevelEnabled: true,
+        bevelSegments: 5,
+        bevelSize: 0.012,
+        bevelThickness: 0.008,
+      });
+      geometry.rotateX(-Math.PI / 2);
+      return geometry;
+    }
+  );
   const roundedFrame = new THREE.Mesh(roundedFrameGeometry, railMaterial);
   roundedFrame.position.set(
     BALL_RETURN_CENTER_X,
@@ -6011,24 +6052,38 @@ function createBallReturnSystem(offsetX = 0, collisionEnabled = true) {
 
   const postTopY = railY - 0.08;
   const postHeight = postTopY - floorTopY;
-  for (const supportZ of [railStartZ + 0.25, railEndZ - 0.2]) {
-    addBox(
-      new THREE.BoxGeometry(0.11, 0.045, 0.06),
-      railMaterial,
-      new THREE.Vector3(BALL_RETURN_CENTER_X, railY - 0.08, supportZ)
-    );
-    for (const supportOffset of [-0.055, 0.055]) {
-      addBox(
-        new THREE.BoxGeometry(0.06, postHeight, 0.06),
-        railMaterial,
-        new THREE.Vector3(
-          BALL_RETURN_CENTER_X + supportOffset,
-          floorTopY + postHeight / 2,
-          supportZ
-        )
-      );
-    }
-  }
+  const supportZs = [railStartZ + 0.25, railEndZ - 0.2];
+  addStaticInstances(
+    getBallReturnGeometry(
+      "support-crossbar",
+      () => new THREE.BoxGeometry(0.11, 0.045, 0.06)
+    ),
+    railMaterial,
+    supportZs.map(
+      (supportZ) => new THREE.Vector3(BALL_RETURN_CENTER_X, railY - 0.08, supportZ)
+    ),
+    0,
+    "ball return support crossbars"
+  );
+  addStaticInstances(
+    getBallReturnGeometry(
+      "support-post",
+      () => new THREE.BoxGeometry(0.06, postHeight, 0.06)
+    ),
+    railMaterial,
+    supportZs.flatMap((supportZ) =>
+      [-0.055, 0.055].map(
+        (supportOffset) =>
+          new THREE.Vector3(
+            BALL_RETURN_CENTER_X + supportOffset,
+            floorTopY + postHeight / 2,
+            supportZ
+          )
+      )
+    ),
+    0,
+    "ball return support posts"
+  );
 
   // Keep only the raised outside pieces; the solid surface beneath the rails
   // is intentionally open so the return reads as an exposed rail assembly.
@@ -6036,19 +6091,28 @@ function createBallReturnSystem(offsetX = 0, collisionEnabled = true) {
   const trayDepth = railLength;
   addPlayerCollisionBox(housingWidth, housingDepth, BALL_RETURN_CENTER_X + offsetX, housingZ);
   addPlayerCollisionBox(trayWidth, trayDepth, BALL_RETURN_CENTER_X + offsetX, trayCenterZ);
-  for (const side of [-1, 1]) {
-    addBox(
-      roundedBox(outerRailGuardWidth, 0.13, trayDepth, 0.018),
-      housingEdgeMaterial,
-      new THREE.Vector3(
-        BALL_RETURN_CENTER_X + side * outerRailOffset,
-        railY,
-        trayCenterZ
-      )
-    );
-  }
+  addStaticInstances(
+    getBallReturnGeometry(
+      "outer-rail-guard",
+      () => roundedBox(outerRailGuardWidth, 0.13, trayDepth, 0.018)
+    ),
+    housingEdgeMaterial,
+    [-1, 1].map(
+      (side) =>
+        new THREE.Vector3(
+          BALL_RETURN_CENTER_X + side * outerRailOffset,
+          railY,
+          trayCenterZ
+        )
+    ),
+    0,
+    "ball return outer rail guards"
+  );
   addBox(
-    roundedBox(trayWidth, 0.06, 0.065, 0.018),
+    getBallReturnGeometry(
+      "tray-end-cap",
+      () => roundedBox(trayWidth, 0.06, 0.065, 0.018)
+    ),
     housingEdgeMaterial,
     new THREE.Vector3(
       BALL_RETURN_CENTER_X,
@@ -6057,20 +6121,23 @@ function createBallReturnSystem(offsetX = 0, collisionEnabled = true) {
     )
   );
 
-  for (const side of [-1, 1]) {
-    const bolt = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.018, 0.018, 0.012, 12),
-      returnBoltMaterial
-    );
-    bolt.rotation.x = Math.PI / 2;
-    bolt.position.set(
-      BALL_RETURN_CENTER_X + side * 0.25,
-      outletY - 0.11,
-      housingZ + housingDepth / 2 + 0.055
-    );
-    bolt.castShadow = true;
-    system.add(bolt);
-  }
+  addStaticInstances(
+    getBallReturnGeometry(
+      "return-bolt",
+      () => new THREE.CylinderGeometry(0.018, 0.018, 0.012, 12)
+    ),
+    returnBoltMaterial,
+    [-1, 1].map(
+      (side) =>
+        new THREE.Vector3(
+          BALL_RETURN_CENTER_X + side * 0.25,
+          outletY - 0.11,
+          housingZ + housingDepth / 2 + 0.055
+        )
+    ),
+    Math.PI / 2,
+    "ball return outlet bolts"
+  );
 
   system.position.x = offsetX;
   scene.add(system);
