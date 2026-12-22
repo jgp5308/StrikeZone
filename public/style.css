@@ -3,16 +3,16 @@
 }
 
 :root {
-  --night: #07111f;
-  --panel: rgba(8, 20, 35, 0.9);
-  --panel-raised: rgba(14, 31, 49, 0.96);
-  --line: rgba(255, 194, 92, 0.32);
-  --line-soft: rgba(157, 184, 204, 0.2);
-  --pin-white: #f8f3e7;
-  --lane-gold: #ffc45c;
-  --lane-gold-bright: #ffe0a1;
-  --lane-teal: #52d4c5;
-  --muted: #a9bdc9;
+  --night: #28363a;
+  --panel: rgba(48, 62, 65, 0.94);
+  --panel-raised: rgba(61, 76, 78, 0.98);
+  --line: rgba(211, 174, 115, 0.7);
+  --line-soft: rgba(224, 231, 222, 0.22);
+  --pin-white: #f2ede2;
+  --lane-gold: #c99d62;
+  --lane-gold-bright: #e5c58e;
+  --lane-teal: #94b1a8;
+  --muted: #c5ceca;
 }
 
 html,
@@ -34,8 +34,8 @@ body {
   display: grid;
   place-items: center;
   padding: 24px;
-  background: rgba(2, 8, 16, 0.48);
-  backdrop-filter: blur(12px) brightness(0.56) saturate(0.8);
+  background: rgba(32, 43, 45, 0.38);
+  backdrop-filter: blur(12px) brightness(0.72) saturate(0.7);
 }
 
 body.start-screen-dismissed #start-screen {
@@ -45,12 +45,12 @@ body.start-screen-dismissed #start-screen {
 .start-screen-card {
   width: min(430px, 100%);
   padding: 36px 34px 30px;
-  border: 1px solid rgba(255, 196, 92, 0.58);
+  border: 1px solid rgba(211, 174, 115, 0.72);
   border-radius: 20px;
   color: var(--pin-white);
   text-align: center;
-  background: linear-gradient(150deg, rgba(8, 20, 35, 0.96), rgba(11, 31, 47, 0.9));
-  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  background: linear-gradient(150deg, rgba(61, 76, 78, 0.98), rgba(48, 62, 65, 0.96));
+  box-shadow: 0 24px 70px rgba(22, 29, 30, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.08);
   animation: start-screen-rise-in 420ms ease-out;
 }
 
@@ -64,14 +64,15 @@ body.start-screen-dismissed #start-screen {
 }
 
 .start-screen-card h1 {
+  display: inline-block;
   margin: 0;
   max-width: 100%;
   color: var(--lane-gold-bright);
-  font-size: clamp(2rem, 11vw, 3.5rem);
-  letter-spacing: 0.06em;
+  font-size: clamp(1.8rem, 8vw, 2.7rem);
+  letter-spacing: 0;
   line-height: 0.95;
   white-space: nowrap;
-  text-shadow: 0 0 22px rgba(255, 196, 92, 0.2);
+  text-shadow: 0 2px 0 rgba(40, 54, 58, 0.32);
   text-transform: uppercase;
 }
 
@@ -84,10 +85,10 @@ body.start-screen-dismissed #start-screen {
 
 .start-tab,
 .start-primary {
-  border: 1px solid rgba(82, 212, 197, 0.42);
+  border: 1px solid rgba(148, 177, 168, 0.58);
   border-radius: 9px;
   color: var(--muted);
-  background: rgba(4, 15, 26, 0.72);
+  background: rgba(37, 49, 52, 0.66);
   font: inherit;
   font-size: 0.76rem;
   font-weight: 700;
@@ -111,9 +112,9 @@ body.start-screen-dismissed #start-screen {
 .start-tab:hover,
 .start-tab.active,
 .start-primary:hover {
-  border-color: var(--lane-gold);
+  border-color: var(--lane-gold-bright);
   color: var(--pin-white);
-  background: linear-gradient(135deg, rgba(28, 65, 79, 0.95), rgba(18, 45, 61, 0.95));
+  background: linear-gradient(135deg, rgba(111, 91, 64, 0.92), rgba(78, 83, 72, 0.92));
   transform: translateY(-1px);
 }
 
@@ -132,9 +133,10 @@ body.start-screen-dismissed #start-screen {
 
 .start-primary {
   padding: 12px 18px;
-  color: var(--lane-gold-bright);
+  color: var(--pin-white);
   border-color: rgba(255, 196, 92, 0.58);
-  background: rgba(89, 57, 20, 0.42);
+  border-color: rgba(211, 174, 115, 0.72);
+  background: rgba(111, 91, 64, 0.62);
 }
 
 .start-coming-soon {
@@ -245,8 +247,8 @@ canvas {
   border: 1px solid rgba(255, 196, 92, 0.38);
   border-radius: 16px;
   color: var(--pin-white);
-  background: linear-gradient(145deg, rgba(8, 20, 35, 0.95), rgba(7, 17, 31, 0.82));
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  background: linear-gradient(145deg, rgba(61, 76, 78, 0.96), rgba(48, 62, 65, 0.92));
+  box-shadow: 0 16px 40px rgba(22, 29, 30, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.06);
   backdrop-filter: blur(12px);
   text-shadow: 0 2px 8px #000000;
   pointer-events: none;
@@ -486,7 +488,7 @@ canvas {
   border: 1px solid var(--line);
   border-radius: 9px;
   color: var(--pin-white);
-  background: linear-gradient(135deg, rgba(19, 42, 61, 0.96), rgba(11, 27, 45, 0.96));
+  background: linear-gradient(135deg, rgba(73, 89, 89, 0.98), rgba(54, 70, 72, 0.98));
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
   font-size: 0.78rem;
   letter-spacing: 0.1em;
@@ -498,7 +500,7 @@ canvas {
 #lane-settings summary:hover,
 #ball-settings summary:hover {
   border-color: var(--lane-gold);
-  background: linear-gradient(135deg, rgba(27, 59, 79, 0.98), rgba(14, 35, 54, 0.98));
+  background: linear-gradient(135deg, rgba(111, 91, 64, 0.96), rgba(78, 83, 72, 0.96));
   transform: translateY(-1px);
 }
 
@@ -537,7 +539,7 @@ input[type="range"]:focus-visible {
 
 .toggle-track {
   border-color: rgba(82, 212, 197, 0.46);
-  background: rgba(4, 15, 26, 0.9);
+  background: rgba(37, 49, 52, 0.86);
 }
 
 .toggle-track span {
@@ -561,7 +563,7 @@ input[type="range"]:focus-visible {
   border-color: rgba(82, 212, 197, 0.42);
   border-radius: 6px;
   color: var(--pin-white);
-  background: rgba(4, 15, 26, 0.9);
+  background: rgba(37, 49, 52, 0.86);
 }
 
 .ball-setting output {
@@ -586,8 +588,8 @@ input[type="range"]:focus-visible {
   z-index: 3;
   inset: 0;
   display: none;
-  background: rgba(2, 8, 16, 0.52);
-  backdrop-filter: blur(11px) brightness(0.58) saturate(0.82);
+  background: rgba(32, 43, 45, 0.42);
+  backdrop-filter: blur(11px) brightness(0.72) saturate(0.72);
 }
 
 body.settings-open #settings-backdrop {
@@ -610,7 +612,7 @@ body.settings-open #hud {
   overflow-y: auto;
   padding: 20px;
   border-color: rgba(255, 196, 92, 0.62);
-  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.58), 0 0 0 1px rgba(82, 212, 197, 0.12);
+  box-shadow: 0 24px 70px rgba(22, 29, 30, 0.5), 0 0 0 1px rgba(148, 177, 168, 0.16);
   pointer-events: auto;
   transform: translate(-50%, -50%);
   animation: settings-rise-in 180ms ease-out;
