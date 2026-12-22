@@ -8110,10 +8110,11 @@ function enterGameFromStartScreen(mode = "single") {
   selectLaneMode(mode);
   startScreenActive = false;
   document.body.classList.add("start-screen-dismissed");
+  const activeRackCenterX = getActiveRackCenterX();
   camera.position.set(
-    BALL_RETURN_CENTER_X + 1.35,
+    activeRackCenterX + 1.35,
     PLAYER_HEIGHT_WORLD,
-    BALL_RETURN_HOUSING_BASE_Z + BALL_RETURN_HOUSING_DEPTH_WORLD * 0.55
+    BALL_RETURN_RACK_Z + 1.5
   );
   yaw = 0;
   pitch = -0.08;
