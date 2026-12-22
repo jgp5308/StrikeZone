@@ -5224,6 +5224,9 @@ for (const side of [-1, 1]) {
   );
   sweepArm.castShadow = true;
   sweepArm.receiveShadow = true;
+  sweepArm.userData.baseY = sweepArm.position.y;
+  sweepArm.userData.baseZ = sweepArm.position.z;
+  sweepArm.userData.baseScaleZ = sweepArm.scale.z;
   sweepArms.push(sweepArm);
   scene.add(sweepArm);
 }
@@ -6432,13 +6435,13 @@ for (const laneCenterX of playableLaneCenters.slice(1)) {
     const clone = piece.clone();
     clone.position.x += laneCenterX;
     scene.add(clone);
-    visualPinsetterCopies.push(clone);
+    visualPinsetterCopies.push({ clone, laneCenterX });
   }
   for (const part of [pinSweep, ...sweepArms]) {
     const clone = part.clone();
     clone.position.x += laneCenterX;
     scene.add(clone);
-    visualSweepCopies.push({ clone, isSweepBar: part === pinSweep });
+    visualSweepCopies.push({ clone, isSweepBar: part === pinSweep, laneCenterX });
   }
 }
 
@@ -6472,7 +6475,7 @@ for (const laneCenterX of playableLaneCenters) {
 
   housing.position.x = laneCenterX;
   scene.add(housing);
-  visualPinsetterHousings.push(housing);
+  visualPinsetterHousings.push({ housing, laneCenterX });
 }
 
 createConnectedSeatingFloor();
@@ -7324,33 +7327,55 @@ function finishRoll() {
 
 function setPinsetterOffset(offsetY) {
   for (const piece of pinsetterPieces) {
-    piece.position.y = piece.userData.baseY + offsetY;
+    piece.position.y = piece.userData.baseY + (Math.abs(activeLaneCenterX) < 0.001 ? offsetY : 0);
   }
-  for (const piece of visualPinsetterCopies) {
-    piece.position.y = piece.userData.baseY + offsetY;
+  for (const { clone, laneCenterX } of visualPinsetterCopies) {
+    const laneOffset = Math.abs(laneCenterX - activeLaneCenterX) < 0.001 ? offsetY : 0;
+    clone.position.y = clone.userData.baseY + laneOffset;
   }
-  for (const housing of visualPinsetterHousings) {
-    housing.position.y = offsetY * 0.7;
+  for (const { housing, laneCenterX } of visualPinsetterHousings) {
+    housing.position.y = Math.abs(laneCenterX - activeLaneCenterX) < 0.001
+      ? offsetY * 0.7
+      : 0;
   }
 }
 
 function setSweepPose(y, z) {
-  pinSweep.position.y = y;
-  pinSweep.position.z = z;
-  const armLength = z - sweepArmEndZ;
-  for (const arm of sweepArms) {
-    arm.scale.z = armLength / sweepArmLength;
-    arm.position.y = y;
-    arm.position.z = (z + sweepArmEndZ) / 2;
+  const applySweepPose = (bar, arms) => {
+    bar.position.y = y;
+    bar.position.z = z;
+    const armLength = z - sweepArmEndZ;
+    for (const arm of arms) {
+      arm.scale.z = armLength / sweepArmLength;
+      arm.position.y = y;
+      arm.position.z = (z + sweepArmEndZ) / 2;
+    }
+  };
+  const restoreSweepPart = (part, isSweepBar) => {
+    part.position.y = part.userData.baseY;
+    part.position.z = part.userData.baseZ;
+    if (!isSweepBar) part.scale.z = part.userData.baseScaleZ;
+  };
+  if (Math.abs(activeLaneCenterX) < 0.001) {
+    applySweepPose(pinSweep, sweepArms);
+  } else {
+    restoreSweepPart(pinSweep, true);
+    for (const arm of sweepArms) restoreSweepPart(arm, false);
   }
-  for (const { clone, isSweepBar } of visualSweepCopies) {
+  for (const { clone, isSweepBar, laneCenterX } of visualSweepCopies) {
+    const isActiveLane = Math.abs(laneCenterX - activeLaneCenterX) < 0.001;
     if (isSweepBar) {
-      clone.position.y = y;
-      clone.position.z = z;
+      if (isActiveLane) applySweepPose(clone, []);
+      else restoreSweepPart(clone, true);
     } else {
-      clone.scale.z = armLength / sweepArmLength;
-      clone.position.y = y;
-      clone.position.z = (z + sweepArmEndZ) / 2;
+      if (isActiveLane) {
+        const armLength = z - sweepArmEndZ;
+        clone.scale.z = armLength / sweepArmLength;
+        clone.position.y = y;
+        clone.position.z = (z + sweepArmEndZ) / 2;
+      } else {
+        restoreSweepPart(clone, false);
+      }
     }
   }
 }
