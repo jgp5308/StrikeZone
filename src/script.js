@@ -6766,33 +6766,36 @@ function createOilHeatmap() {
     }
   }
 
-  for (const { oilDensity, positions } of tilesByDensity.values()) {
-    const material = new THREE.MeshBasicMaterial({
-      color: oilMaterialColor,
-      transparent: true,
-      opacity: 0.04 + oilDensity * 0.1,
-      depthWrite: false,
-    });
-    const tiles = new THREE.InstancedMesh(
-      oilHeatmapGeometry,
-      material,
-      positions.length
-    );
-    const tileMatrix = new THREE.Matrix4();
-    for (const [index, position] of positions.entries()) {
-      tileMatrix.makeTranslation(
-        position.x,
-        LANE_SURFACE_Y + 0.014,
-        position.z
+  for (const laneCenterX of playableLaneCenters) {
+    for (const { oilDensity, positions } of tilesByDensity.values()) {
+      const material = new THREE.MeshBasicMaterial({
+        color: oilMaterialColor,
+        transparent: true,
+        opacity: 0.04 + oilDensity * 0.1,
+        depthWrite: false,
+      });
+      const tiles = new THREE.InstancedMesh(
+        oilHeatmapGeometry,
+        material,
+        positions.length
       );
-      tiles.setMatrixAt(index, tileMatrix);
+      const tileMatrix = new THREE.Matrix4();
+      for (const [index, position] of positions.entries()) {
+        tileMatrix.makeTranslation(
+          laneCenterX + position.x,
+          LANE_SURFACE_Y + 0.014,
+          position.z
+        );
+        tiles.setMatrixAt(index, tileMatrix);
+      }
+      tiles.instanceMatrix.setUsage(THREE.StaticDrawUsage);
+      tiles.instanceMatrix.needsUpdate = true;
+      tiles.computeBoundingSphere();
+      tiles.renderOrder = 1;
+      tiles.visible = false;
+      oilBandMaterials.push({ material, oilDensity, laneCenterX, mesh: tiles });
+      scene.add(tiles);
     }
-    tiles.instanceMatrix.setUsage(THREE.StaticDrawUsage);
-    tiles.instanceMatrix.needsUpdate = true;
-    tiles.computeBoundingSphere();
-    tiles.renderOrder = 1;
-    oilBandMaterials.push({ material, oilDensity });
-    scene.add(tiles);
   }
 }
 
@@ -6935,7 +6938,18 @@ updateBallSettings();
 function updateOilVisualization() {
   const lightBlue = new THREE.Color(0xb9efff);
   const darkBlue = new THREE.Color(0x075985);
-  for (const { material, oilDensity } of oilBandMaterials) {
+  const activePairStart = activePairIndex * 2;
+  const isLaneInPlay = (laneCenterX) => {
+    if (laneMode === "pair") {
+      return [
+        playableLaneCenters[activePairStart],
+        playableLaneCenters[activePairStart + 1],
+      ].some((pairLaneCenter) => Math.abs(pairLaneCenter - laneCenterX) < 0.001);
+    }
+    return Math.abs(laneCenterX - activeLaneCenterX) < 0.001;
+  };
+  for (const { material, oilDensity, laneCenterX, mesh } of oilBandMaterials) {
+    mesh.visible = isLaneInPlay(laneCenterX);
     if (oilToggle.checked) {
       material.color.copy(lightBlue).lerp(darkBlue, oilDensity);
       material.opacity = 0.12 + oilDensity * 0.24;
@@ -6947,6 +6961,7 @@ function updateOilVisualization() {
 }
 
 oilToggle.addEventListener("change", updateOilVisualization);
+updateOilVisualization();
 
 function loadPattern(patternId) {
   if (patternId !== "house-shot") return;
@@ -7113,6 +7128,7 @@ function setActiveLane(centerX, resetPins = false) {
   if (deltaX === 0 && !resetPins) return;
   activeLaneCenterX = centerX;
   updateActiveLaneVisualPins();
+  updateOilVisualization();
   const ballTranslation = ballPhysicsBody.translation();
   ballPhysicsBody.setTranslation(
     { x: ballTranslation.x + deltaX, y: ballTranslation.y, z: ballTranslation.z },
