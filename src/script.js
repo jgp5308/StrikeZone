@@ -856,11 +856,13 @@ function createAdjacentLaneVisual(centerX, laneIndex = 1) {
     const clone = piece.clone();
     clone.position.x += centerX;
     scene.add(clone);
+    visualPinsetterCopies.push(clone);
   }
   for (const part of [pinSweep, ...sweepArms]) {
     const clone = part.clone();
     clone.position.x += centerX;
     scene.add(clone);
+    visualSweepCopies.push({ clone, isSweepBar: part === pinSweep });
   }
 
   const adjacentOverhead = overheadRectangle.clone();
@@ -5239,6 +5241,9 @@ for (const side of [-1, 1]) {
   scene.add(sweepArm);
 }
 
+const visualPinsetterCopies = [];
+const visualSweepCopies = [];
+
 const channel = new THREE.Mesh(
   new THREE.BoxGeometry(
     LANE_WIDTH + 2 * GUTTER_WIDTH_WORLD,
@@ -6394,10 +6399,8 @@ for (const section of LANE_DESIGN.brownSections) {
   );
 }
 createRightGutterCap();
-createBallReturnSystem();
 createSeatingArea(visualLanePairStartX);
 createRightGutterCap(visualLanePairStartX);
-createBallReturnSystem(visualLanePairStartX);
 
 // Add the remaining visual lane pairs using the same spacing and fixtures as
 // the existing pair. These lanes are display-only; gameplay remains on lanes 1-2.
@@ -6423,7 +6426,12 @@ for (let pairIndex = 1; pairIndex < visualLanePairStarts.length; pairIndex += 1)
   }
   createSeatingArea(pairStartX);
   createRightGutterCap(pairStartX);
-  createBallReturnSystem(pairStartX);
+}
+
+// Give every lane its own visible ball rack. The rack factory is centered on
+// the lane origin, so offset each instance to the corresponding lane center.
+for (const laneCenterX of playableLaneCenters) {
+  createBallReturnSystem(laneCenterX - BALL_RETURN_CENTER_X);
 }
 
 createConnectedSeatingFloor();
@@ -6966,9 +6974,7 @@ function advancePairLane() {
 }
 
 function getActiveRackCenterX() {
-  const laneIndex = playableLaneCenters.indexOf(activeLaneCenterX);
-  const pairStartX = playableLaneCenters[Math.floor(laneIndex / 2) * 2] ?? 0;
-  return pairStartX + SECOND_LANE_CENTER_X / 2;
+  return activeLaneCenterX;
 }
 
 function placeBallOnRack() {
@@ -7131,6 +7137,9 @@ function setPinsetterOffset(offsetY) {
   for (const piece of pinsetterPieces) {
     piece.position.y = piece.userData.baseY + offsetY;
   }
+  for (const piece of visualPinsetterCopies) {
+    piece.position.y = piece.userData.baseY + offsetY;
+  }
 }
 
 function setSweepPose(y, z) {
@@ -7141,6 +7150,16 @@ function setSweepPose(y, z) {
     arm.scale.z = armLength / sweepArmLength;
     arm.position.y = y;
     arm.position.z = (z + sweepArmEndZ) / 2;
+  }
+  for (const { clone, isSweepBar } of visualSweepCopies) {
+    if (isSweepBar) {
+      clone.position.y = y;
+      clone.position.z = z;
+    } else {
+      clone.scale.z = armLength / sweepArmLength;
+      clone.position.y = y;
+      clone.position.z = (z + sweepArmEndZ) / 2;
+    }
   }
 }
 
