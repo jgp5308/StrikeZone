@@ -7078,6 +7078,18 @@ function recordBowlingRoll(knockedDown) {
 
 renderScorecard();
 
+function resetBowlingGameState() {
+  shotsThisFrame = 0;
+  frameCompleteAfterRoll = false;
+  resetPinsAfterRoll = false;
+  pinsStandingBeforeRoll = 10;
+  currentFrameIndex = 0;
+  currentFrameRolls = [];
+  scoreFrames = Array.from({ length: 10 }, () => ({ rolls: [] }));
+  gameComplete = false;
+  renderScorecard();
+}
+
 function resetPinsOnActiveLane() {
   pinsStandingBeforeRoll = 10;
   for (const pin of pins) {
@@ -8132,6 +8144,7 @@ function animate(currentTime = 0) {
 }
 
 function enterGameFromStartScreen(mode = "single") {
+  resetBowlingGameState();
   selectLaneMode(mode);
   startScreenActive = false;
   document.body.classList.add("start-screen-dismissed");
@@ -8165,8 +8178,27 @@ startSettingsButton.addEventListener("click", () => {
 });
 
 exitSettingsButton.addEventListener("click", () => {
+  document.exitPointerLock?.();
   document.body.classList.remove("settings-open");
+  document.body.classList.remove("start-screen-dismissed");
+  startScreenActive = true;
+  settingsMenu.open = false;
+  ballSettingsPanel.open = false;
   pressedKeys.clear();
+  ballInPlay = false;
+  resetTimer = 0;
+  pinResetAnimation = null;
+  ballReturnAnimation = null;
+  followBallDuringRoll = false;
+  isPinCameraActive = false;
+  aimControls.classList.remove("visible");
+  launchGuide.visible = false;
+  setPinsetterOffset(0);
+  setSweepPose(pinSweep.userData.baseY, pinSweep.userData.baseZ);
+  resetBowlingGameState();
+  resetPinsOnActiveLane();
+  placeBallOnRack();
+  syncPhysicsToScene();
 });
 
 animate();
