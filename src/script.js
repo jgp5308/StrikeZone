@@ -7821,24 +7821,21 @@ function animate(currentTime = 0) {
   }
 
   if (startScreenActive) {
-    const orbitAngle = currentTime * 0.00012;
-    const menuOrbitCenterX = SECOND_LANE_CENTER_X / 2;
-    const menuOrbitCenterZ = (WALL_START_Z + WALL_END_Z) / 2;
-    const menuOrbitRadiusX =
-      SECOND_LANE_CENTER_X / 2 + WALL_OUTER_EDGE_X - 0.35;
-    const menuOrbitRadiusZ = Math.max(
-      0.5,
-      Math.min(5, (WALL_START_Z - WALL_END_Z) / 2 - 0.75)
-    );
+    const panPhase = currentTime * 0.00016;
+    const menuViewCenterX = SECOND_LANE_CENTER_X / 2;
+    const menuCameraZ = APPROACH_END_Z - 0.8;
+    const viewBlend = (Math.sin(panPhase) + 1) / 2;
+    const eatingAreaTargetZ = APPROACH_END_Z + 4.5;
+    const laneTargetZ = LANE_FRONT_Z - 12;
     camera.position.set(
-      menuOrbitCenterX + Math.sin(orbitAngle) * menuOrbitRadiusX,
-      PLAYER_HEIGHT_WORLD + 1.7,
-      menuOrbitCenterZ + Math.cos(orbitAngle) * menuOrbitRadiusZ
+      menuViewCenterX,
+      PLAYER_HEIGHT_WORLD + 1.35,
+      menuCameraZ
     );
     camera.lookAt(
-      menuOrbitCenterX,
+      menuViewCenterX,
       PLAYER_HEIGHT_WORLD * 0.72,
-      menuOrbitCenterZ
+      THREE.MathUtils.lerp(eatingAreaTargetZ, laneTargetZ, viewBlend)
     );
   } else {
     camera.rotation.set(pitch, yaw, 0, "YXZ");
