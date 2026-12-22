@@ -6868,7 +6868,7 @@ function placeBallOnRack() {
 placeBallOnRack();
 syncPhysicsToScene();
 updateShotLights();
-setRollStatus("Ready to roll");
+setRollStatus("");
 
 function setRollStatus(message) {
   rollStatus.textContent = message;
@@ -6965,7 +6965,7 @@ function exitBallView() {
   isBallView = false;
   aimControls.classList.remove("visible");
   launchGuide.visible = false;
-  setRollStatus(ballInPlay ? "Rolling…" : "Ready to roll");
+  setRollStatus(ballInPlay ? "Rolling…" : "");
 }
 
 function finishRoll() {
@@ -7095,7 +7095,7 @@ function updateBallReturnAnimation(deltaSeconds) {
   if (animation.hold < 0.35) return;
   ballReturnAnimation = null;
   syncPhysicsToScene();
-  setRollStatus("Ready to roll");
+  setRollStatus("");
 }
 
 function startPinResetAnimation(cameraOnPins) {
