@@ -240,10 +240,10 @@ canvas {
 #scorecard {
   position: fixed;
   z-index: 4;
-  top: 14px;
+  top: 8px;
   left: 50%;
-  width: min(850px, calc(100vw - 32px));
-  padding: 9px 10px 8px;
+  width: min(650px, calc(100vw - 32px));
+  padding: 5px 6px 4px;
   border: 1px solid rgba(255, 196, 92, 0.48);
   border-radius: 12px;
   color: var(--pin-white);
@@ -255,7 +255,7 @@ canvas {
 }
 
 .scorecard-title {
-  margin-bottom: 6px;
+  display: none;
   color: var(--lane-gold-bright);
   font-size: 0.68rem;
   font-weight: 700;
@@ -266,13 +266,13 @@ canvas {
 
 .scorecard-frames {
   display: grid;
-  grid-template-columns: repeat(10, minmax(54px, 1fr));
-  gap: 3px;
+  grid-template-columns: repeat(10, minmax(42px, 1fr));
+  gap: 2px;
 }
 
 .score-frame {
-  min-height: 54px;
-  padding: 3px 4px 4px;
+  min-height: 38px;
+  padding: 2px 3px 3px;
   border: 1px solid rgba(229, 218, 196, 0.25);
   border-radius: 5px;
   background: rgba(7, 17, 31, 0.58);
@@ -288,15 +288,15 @@ canvas {
 .score-frame-number {
   display: block;
   color: var(--muted);
-  font-size: 0.62rem;
+  font-size: 0.52rem;
   font-weight: 700;
 }
 
 .score-frame-rolls {
   display: block;
-  min-height: 1.1rem;
+  min-height: 0.9rem;
   color: var(--pin-white);
-  font-size: 0.84rem;
+  font-size: 0.7rem;
   font-weight: 700;
   letter-spacing: 0.08em;
 }
@@ -304,13 +304,13 @@ canvas {
 .score-frame-total {
   display: block;
   color: var(--lane-teal);
-  font-size: 0.78rem;
+  font-size: 0.64rem;
 }
 
 .scorecard-total-label {
-  margin-top: 5px;
+  margin-top: 2px;
   color: var(--muted);
-  font-size: 0.68rem;
+  font-size: 0.58rem;
   text-align: right;
   text-transform: uppercase;
 }
@@ -318,7 +318,7 @@ canvas {
 .scorecard-total-label strong {
   margin-left: 4px;
   color: var(--lane-gold-bright);
-  font-size: 0.9rem;
+  font-size: 0.72rem;
 }
 
 #hud {
@@ -340,13 +340,13 @@ canvas {
 
 @media (max-width: 760px) {
   #scorecard {
-    top: 8px;
+    top: 5px;
     width: calc(100vw - 16px);
     overflow-x: auto;
   }
 
   .scorecard-frames {
-    min-width: 620px;
+    min-width: 500px;
   }
 }
 

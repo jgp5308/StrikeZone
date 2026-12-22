@@ -7425,8 +7425,8 @@ function updateBallReturnAnimation(deltaSeconds) {
   setRollStatus("");
 }
 
-function startPinResetAnimation(cameraOnPins) {
-  const standingPins = pins.filter(isPinOnSpot).map((pin) => {
+function startPinResetAnimation(cameraOnPins, replaceRack = false) {
+  const standingPins = replaceRack ? [] : pins.filter(isPinOnSpot).map((pin) => {
     const translation = pin.physicsBody.translation();
     const rotation = pin.physicsBody.rotation();
     return {
@@ -7435,7 +7435,7 @@ function startPinResetAnimation(cameraOnPins) {
       rotation: { x: rotation.x, y: rotation.y, z: rotation.z, w: rotation.w },
     };
   });
-  const fallenPins = pins.filter((pin) => !isPinOnSpot(pin));
+  const fallenPins = replaceRack ? [...pins] : pins.filter((pin) => !isPinOnSpot(pin));
   for (const pin of pins) {
     pin.physicsBody.setGravityScale(PIN_GRAVITY_SCALE, true);
     pin.physicsBody.setLinvel({ x: 0, y: 0, z: 0 }, true);
@@ -7445,6 +7445,7 @@ function startPinResetAnimation(cameraOnPins) {
     elapsed: 0,
     standingPins,
     fallenPins,
+    replaceRack,
     fallenPinsHidden: false,
     cameraOnPins,
     startSweepY: pinSweep.position.y,
@@ -7593,16 +7594,18 @@ function updatePinResetAnimation(deltaSeconds) {
     pin.physicsBody.setLinvel({ x: 0, y: 0, z: 0 }, true);
     pin.physicsBody.setAngvel({ x: 0, y: 0, z: 0 }, true);
   }
+  if (animation.replaceRack) resetPinsOnActiveLane();
   pinResetAnimation = null;
   syncPhysicsToScene();
   if (isBallView && isPinCameraActive) exitBallView();
   isPinCameraActive = false;
-  startBallReturnAnimation();
+  startBallReturnAnimation(animation.replaceRack);
 }
 
 function resetRoll() {
   const completedFrame = frameCompleteAfterRoll;
   const resetPins = frameCompleteAfterRoll || resetPinsAfterRoll;
+  const cameraOnPins = followBallDuringRoll && isPinCameraActive;
   if (!frameCompleteAfterRoll && !resetPinsAfterRoll) {
     const cameraOnPins = followBallDuringRoll && isPinCameraActive;
     if (isBallView && (!followBallDuringRoll || !isPinCameraActive)) exitBallView();
@@ -7630,10 +7633,11 @@ function resetRoll() {
   ballPhysicsBody.setAngvel({ x: 0, y: 0, z: 0 }, true);
   if (completedFrame) shotsThisFrame = 0;
   syncPhysicsToScene();
-  if (shouldExitFollowView) exitBallView();
+  if (shouldExitFollowView && !resetPins) exitBallView();
   if (resetPins) {
     updateShotLights();
-    startBallReturnAnimation(true);
+    if (isBallView && !cameraOnPins) exitBallView();
+    startPinResetAnimation(cameraOnPins, true);
   } else {
     setRollStatus("Shot 2 ready");
   }
@@ -8099,7 +8103,11 @@ function enterGameFromStartScreen(mode = "single") {
   selectLaneMode(mode);
   startScreenActive = false;
   document.body.classList.add("start-screen-dismissed");
-  camera.position.set(activeLaneCenterX, PLAYER_HEIGHT_WORLD, 8);
+  camera.position.set(
+    BALL_RETURN_CENTER_X + 1.35,
+    PLAYER_HEIGHT_WORLD,
+    BALL_RETURN_HOUSING_BASE_Z + BALL_RETURN_HOUSING_DEPTH_WORLD * 0.55
+  );
   yaw = 0;
   pitch = -0.08;
   camera.rotation.set(pitch, yaw, 0, "YXZ");
